@@ -1,0 +1,145 @@
+import { photos } from "@/content/images"
+import { Clock, Mail, MapPin, Phone } from "@/components/site/icons"
+import { necCatering, site } from "@/content/site"
+import { pageMetadata } from "@/lib/seo"
+import { PageHero } from "@/components/site/page-hero"
+import { Section, SectionHeading } from "@/components/site/section"
+import { ContactForm } from "@/components/forms/contact-form"
+import { WhatsAppButton } from "@/components/site/whatsapp-button"
+import { FacebookLink } from "@/components/site/facebook-link"
+import { Text } from "@/components/site/text"
+
+export const metadata = pageMetadata({
+  title: "Contact",
+  description:
+    "Contact the Catering Employers' Association of Zimbabwe by email, phone or WhatsApp. NEC Catering contact details are listed separately.",
+  path: "/contact",
+})
+
+export default function ContactPage() {
+  return (
+    <>
+      <PageHero
+        title="Contact CEAZ"
+        photo={photos.cafeOwner}
+        breadcrumbs={[{ label: "Contact" }]}
+        intro={<p>Questions about membership, the agreement or an event? We are here to help.</p>}
+      />
+
+      <Section>
+        <div className="grid gap-16 lg:grid-cols-[1fr_400px] lg:gap-20">
+          <div>
+            <SectionHeading title="Write to us" className="lg:mb-10" />
+            <ContactForm />
+          </div>
+
+          <aside className="space-y-10" aria-label="CEAZ contact details">
+            <div>
+              <h2 className="mb-6 text-xl font-semibold">CEAZ contacts</h2>
+              <ul className="space-y-5">
+                <li className="flex gap-4">
+                  <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <div>
+                    <a href={`mailto:${site.emails.general}`} className="text-primary underline underline-offset-4">
+                      {site.emails.general}
+                    </a>
+                    <p className="text-sm text-muted-foreground">General enquiries</p>
+                  </div>
+                </li>
+                <li className="flex gap-4">
+                  <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <div>
+                    <a
+                      href={`mailto:${site.emails.accounts}`}
+                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+                    >
+                      {site.emails.accounts}
+                    </a>
+                    <p className="text-sm text-muted-foreground">Membership and fees</p>
+                  </div>
+                </li>
+                {site.phones.map((p) => (
+                  <li key={p} className="flex gap-4">
+                    <Phone aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                    <Text value={p} />
+                  </li>
+                ))}
+                <li className="flex gap-4">
+                  <MapPin aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <address className="not-italic">
+                    {site.address.lines.map((l) => (
+                      <span key={l} className="block">
+                        <Text value={l} />
+                      </span>
+                    ))}
+                    <span className="block">
+                      {site.address.city}, {site.address.country}
+                    </span>
+                  </address>
+                </li>
+                <li className="flex gap-4">
+                  <Clock aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <Text value={site.officeHours} />
+                </li>
+              </ul>
+              <div className="mt-8 space-y-3">
+                <WhatsAppButton message="Hello CEAZ," className="w-full" />
+                <FacebookLink withLabel className="-ml-2" />
+              </div>
+            </div>
+
+            <div className="aspect-[4/3] w-full overflow-hidden border border-border bg-muted">
+              {site.mapEmbedUrl ? (
+                <iframe
+                  title="Map showing the CEAZ office"
+                  src={site.mapEmbedUrl}
+                  className="h-full w-full"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              ) : (
+                <div className="grid h-full place-items-center p-6 text-center text-sm">
+                  <Text value="[CEAZ to supply: office location for the map]" />
+                </div>
+              )}
+            </div>
+
+            <div className="border-2 border-border p-6">
+              <h2 className="mb-1 font-semibold text-xl">{necCatering.shortName} contacts</h2>
+              <p className="mb-5 text-sm text-muted-foreground">
+                The NEC is a separate body. Contact it directly for registration, cases, levies and official circulars.
+              </p>
+              <ul className="space-y-3 text-sm">
+                <li className="flex gap-3">
+                  <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  {necCatering.address}
+                </li>
+                <li className="flex gap-3">
+                  <Phone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  {necCatering.phones.join(" / ")}
+                </li>
+                <li className="flex gap-3">
+                  <Mail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <a
+                    href={`mailto:${necCatering.email}`}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
+                    {necCatering.email}
+                  </a>
+                </li>
+              </ul>
+              <a
+                href={necCatering.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-4"
+              >
+                neccatering.co.zw<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </Section>
+    </>
+  )
+}

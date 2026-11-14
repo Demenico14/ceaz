@@ -1,0 +1,166 @@
+# CONTENT TODO: what CEAZ must supply before launch
+
+Every item below appears on the site as a dashed, highlighted placeholder that reads
+`[CEAZ to supply: …]` or `[CEAZ to confirm: …]`. Replace it in the file shown.
+To find any that are left, search the `content/` folder for `tbc(` and `confirm(`.
+
+**Launch blockers** are marked 🔴. Do not go live until they are done.
+
+---
+
+## 1. Organisation details (`content/site.ts`)
+
+| | Item | Where |
+|---|---|---|
+| 🔴 | Main office phone number | `site.phones` |
+| 🔴 | Physical address | `site.address.lines` |
+| | Office hours | `site.officeHours` |
+| | WhatsApp number for the Labour Desk (digits only, e.g. `2637XXXXXXXX`) | `site.whatsappNumber` (also update `whatsappDisplay`) |
+| | Facebook Page URL (create the Page first) | `site.social.facebook` |
+| | Map embed URL for the office (Google Maps → Share → Embed a map → `src`) | `site.mapEmbedUrl` |
+| 🔴 | Data Protection Officer: name and email | `site.dataProtectionOfficer` |
+| 🔴 | POTRAZ data controller licence number | `site.potrazLicence` |
+| ✅ | Logo and brand colour: received and applied (maroon `#5F0403`) | `public/brand/`, `app/globals.css` |
+| | Logo as SVG (sharper on large screens) and a version for light backgrounds | `public/brand/` |
+| | Confirm the logo artwork's tagline: it reads "CATERING EMPLOYERS ASSOCIATION" without the apostrophe used everywhere else | (artwork) |
+| | Confirm who controls the `ceaz.co.zw` domain registration and DNS | (not in code) |
+| | Google Search Console and Bing Webmaster Tools verification codes | `.env` → `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` |
+| | Security contact: confirm admin@ceaz.co.zw (or a dedicated address) and renew the date each year | `public/.well-known/security.txt` |
+
+## 2. Wages (`content/wages.ts`) 🔴
+
+| | Item |
+|---|---|
+| 🔴 | Current minimum wages for **every grade × Class 1A / 1 / 2**, from the latest NEC circular, typed and **signed off** by someone with authority at CEAZ or the NEC (fill in `verifiedBy`). |
+| 🔴 | Current allowances (transport, accommodation, and any new allowances from the July 2026 circular). |
+| | Effective date and source instrument or circular for the schedule. |
+| | Job examples for each grade (optional, `examples`). |
+| | The full grade table for the archived S.I. 51/2023 schedule (only Grade 1 is reproduced now). |
+
+Until this is done, the site shows **"Current schedule: to be published"**. That is safe to launch with.
+
+## 3. CBA library (`content/documents.ts`)
+
+| | Item |
+|---|---|
+| 🔴 | Status of **"CBA 53 of 2026"**: is it in force? Its NEC file is empty and no gazette copy was found. Supply the summary and effective date, or remove the entry. |
+| | PDF copies of each instrument, saved in `public/documents/` (then set `file:` on each entry). |
+| | Effective dates for: S.I. 25/2022, S.I. 31/2021, S.I. 109/2022, S.I. 119/2022, S.I. 123/2026, Circular NEC02/2025, July 2026 allowances circular. |
+| | One-line descriptions of what S.I. 31/2021, S.I. 109/2022 (Norm), S.I. 119/2022 and Circular NEC02/2025 change. |
+| | Links to gazetted copies for S.I. 31/2021, 109/2022 and 119/2022 (`sourceUrl`). |
+| | Confirm the titles of the NEC circulars as listed: "Circular NEC02/2025", "Updated Wages January to March 2026", "New Circular July 2026 – New Allowances". |
+| | Confirm which NEC council(s) CEAZ sits on (catering only, or also tourism). |
+
+## 4. About and leadership (`content/about.ts`, `content/leadership.ts`)
+
+| | Item |
+|---|---|
+| | Founding year and a short founding history |
+| | Mission and vision statements |
+| | Constitution, code of conduct and latest annual report (PDFs) |
+| | Registration number |
+| 🔴 | **Approval of the President's bio and photo** (Kennedy Dera), and term of office |
+| | A short quote from the President |
+| | Executive committee: names, roles, organisations, photos and **consent to publish** (5 placeholder cards) |
+| | Secretariat: names and roles (e.g. Executive Director) |
+
+## 5. Services (`content/services.ts`)
+
+| | Item |
+|---|---|
+| | Confirm each service is actually offered, as described |
+| | Scope of the labour-relations advisory service: who can use it and the response time |
+| | Training calendar and formats |
+
+## 6. Membership (`content/membership.ts`)
+
+| | Item |
+|---|---|
+| 🔴 | Annual fees for each category, in USD and ZiG (4 categories) |
+| | Confirm the four categories (hotel groups; restaurants and fast food; clubs and venues; SMEs) |
+| | Response time after an application is received |
+
+## 7. Partners (`content/partners.ts`)
+
+| | Item |
+|---|---|
+| | Confirm each partnership (NEC Catering, HAZ, TBCZ, ZCT, ROAZ) and the wording of each relationship |
+| | Website links for HAZ, TBCZ, ZCT and ROAZ |
+| | Logos, only with each partner's permission |
+| | **Do not add EMCOZ** unless CEAZ confirms an affiliation |
+
+## 8. Compliance hub (`content/compliance.ts`)
+
+Rates must be checked against the primary body before they are shown. Then set `verified: true`.
+
+| | Item |
+|---|---|
+| | NSSA contribution rates and earnings ceiling (verify with NSSA) |
+| | PAYE bands and AIDS levy (verify with ZIMRA) |
+| | ZIMDEF levy rate and the ZIMDEF website address |
+| | ZTA tourism levy rate |
+| | POTRAZ licence tiers and fees |
+| | Link to the gazetted SI 191 of 2024 (retrenchment) |
+| | Check all external links still work (NSSA, ZIMRA, ZTA, POTRAZ, Veritas) |
+
+## 9. News and events (`content/news.ts`, `content/events.ts`)
+
+| | Item |
+|---|---|
+| 🔴 | Replace or delete the **sample** articles and events (marked `isSample: true`) |
+| | AGM date and venue |
+| | Any HR briefings or training: dates and venues |
+| | CEAZ's own position statements (e.g. 15.5% VAT on tourism services, licence rationalisation, levies) |
+
+## 10. Legal pages (`content/legal.ts`) 🔴
+
+| | Item |
+|---|---|
+| 🔴 | Hosting provider and the country where data is stored (**must match the POTRAZ licence application**) |
+| 🔴 | Email provider |
+| | Analytics provider and cookie names, if analytics will be switched on |
+| 🔴 | Retention periods: unsuccessful applications, member records, contact messages, server logs |
+| 🔴 | Review all three legal pages by a qualified data protection practitioner, then set `isDraft: false` |
+| | Processor agreements with each vendor (host, email, WhatsApp/Meta, analytics) |
+
+## 11. Photos (`content/images.ts`, `public/images/`)
+
+The site currently uses **10 free-licence stock photos from Pexels** as placeholders
+(free for commercial use; attribution not required). Replace them with CEAZ's own photos of
+real members' staff at work, with each person's consent. Keep the same file names, or update
+`src` in `content/images.ts`.
+
+| File | Shows | Used on | Credit |
+|---|---|---|---|
+| hero-chef-fire.jpg | Chef cooking over flames | Home hero, share image | Karl Rayson / Pexels |
+| kitchen-team.jpg | Cooks in a commercial kitchen | Who is covered?, Membership (restaurants) | Jajemelo Pizzake / Pexels |
+| barista-kampala.jpg | Barista at a café counter | Membership hero | iam_ magezi / Pexels |
+| cafe-owner.jpg | Café owner in apron | Membership (SMEs) | Andrea Piacquadio / Pexels |
+| hr-documents.jpg | Colleagues reviewing documents | Labour Desk | Gustavo Fring / Pexels |
+| team-discussion.jpg | Team around a laptop | Home "our role", About | Mikhail Nilov / Pexels |
+| housekeeping-towels.jpg | Housekeeper with towels | Membership (hotel groups) | cottonbro studio / Pexels |
+| waiter-tray.jpg | Waiter with tray | Membership (clubs and venues), Services | Andrea Piacquadio / Pexels |
+| waitress-order.jpg | Waitress taking an order | Contact, closing band | Andrea Piacquadio / Pexels |
+| professionals-talking.jpg | Two professionals talking | Services | Katrin Bolovtsova / Pexels |
+
+| | Item |
+|---|---|
+| | CEAZ's own photographs to replace the stock set (members' kitchens, front desks, service) |
+| | Leadership portraits (`public/images/leadership/`, then set `photo:` in `content/leadership.ts`) |
+| | **Never caption stock photos as CEAZ members.** The Pexels licence forbids implying endorsement. |
+
+---
+
+### Facts already verified and in use
+
+These are used on the site now. CEAZ should still review the wording:
+
+- Name, role as employer party to the NEC for the Catering Industry, opposite ZCHWU.
+- Party to industry agreements since at least 1980 (Pension Fund, S.I. 359 of 1980).
+- President Kennedy Dera, HR Executive, Tsebo Zimbabwe.
+- Mandate, priorities and membership range, as described by the President.
+- CBA instruments S.I. 25/2022, 31/2021, 109/2022, 119/2022, 51/2023 and 123/2026.
+- Scope, exclusions and class grading; the conditions summary; NEC levy and declaration fee.
+- NEC Catering contact details and portals.
+- Emails admin@ceaz.co.zw and accounts@ceaz.co.zw.
+- Archived 2022 Grade 1 wages (S.I. 51/2023), shown only as superseded.

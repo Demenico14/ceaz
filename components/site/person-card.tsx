@@ -1,0 +1,82 @@
+import Image from "next/image"
+import type { Leader } from "@/content/leadership"
+import { isPlaceholder } from "@/content/placeholder"
+import { Text } from "./text"
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+}
+
+/**
+ * A person in the leadership pages. Shows a portrait (or initials until a
+ * photo arrives). People not yet confirmed render as a compact text row
+ * instead of an empty portrait tile, so placeholders don't dominate the page.
+ * On phones, cards are horizontal (small portrait beside the name) to keep the list short.
+ */
+export function PersonCard({
+  person,
+  large = false,
+  showName = true,
+  headingAs: Heading = "h3",
+}: {
+  person: Leader
+  large?: boolean
+  /** Hide the name when a nearby heading already shows it. */
+  showName?: boolean
+  headingAs?: "h2" | "h3" | "p"
+}) {
+  if (isPlaceholder(person.name)) {
+    return (
+      <article className="rounded-lg border border-dashed border-input p-5">
+        <p className="font-medium">
+          <Text value={person.role} />
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">To be announced</p>
+      </article>
+    )
+  }
+
+  const portrait = person.photo ? (
+    <Image
+      src={person.photo}
+      alt={`Portrait of ${person.name}`}
+      fill
+      sizes="(max-width: 768px) 30vw, 33vw"
+      className="object-cover"
+    />
+  ) : (
+    <div className="grid h-full place-items-center bg-tint text-primary">
+      <span className={large ? "text-3xl font-semibold sm:text-7xl" : "text-2xl font-semibold sm:text-5xl"} aria-hidden>
+        {initials(person.name)}
+      </span>
+      <span className="absolute bottom-3 left-3 hidden rounded-full bg-white/80 px-2.5 py-0.5 text-sm text-muted-foreground sm:inline">
+        Photo to come
+      </span>
+    </div>
+  )
+
+  return (
+    <article className="flex items-center gap-5 sm:block">
+      <div className="photo relative aspect-square w-24 shrink-0 rounded-full sm:mb-5 sm:aspect-[4/5] sm:w-full sm:rounded-xl">
+        {portrait}
+      </div>
+      <div>
+        {showName && (
+          <Heading className={large ? "mb-1 text-3xl font-semibold" : "mb-1 text-xl font-semibold lg:text-2xl"}>
+            <Text value={person.name} />
+          </Heading>
+        )}
+        <p className="mb-1 font-medium text-primary">
+          <Text value={person.role} />
+        </p>
+        <p className="text-sm text-muted-foreground">
+          <Text value={person.organisation} />
+        </p>
+      </div>
+    </article>
+  )
+}

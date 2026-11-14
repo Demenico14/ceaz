@@ -1,0 +1,38 @@
+import { services, servicesIntro } from "@/content/services"
+import { photos } from "@/content/images"
+import { pageMetadata } from "@/lib/seo"
+import { PageHero } from "@/components/site/page-hero"
+import { Section } from "@/components/site/section"
+import { ServicesList } from "@/components/site/services-list"
+import { CtaBand } from "@/components/site/cta-band"
+
+export const metadata = pageMetadata({
+  title: "Services",
+  description:
+    "Collective bargaining representation, labour-relations and disciplinary advice, SME compliance help, workforce and pension guidance, policy advocacy and training for hospitality employers.",
+  path: "/services",
+})
+
+export default function ServicesPage() {
+  return (
+    <>
+      <PageHero
+        title="Services"
+        breadcrumbs={[{ label: "Services" }]}
+        intro={<p>{servicesIntro}</p>}
+        photo={photos.professionals}
+      />
+      <Section>
+        <h2 className="sr-only">Our services</h2>
+        <ServicesList services={services} detailed />
+      </Section>
+      <CtaBand
+        title="Need help with a labour question?"
+        body="Members can contact the CEAZ Labour Desk for guidance on the agreement, disputes and compliance."
+        primary={{ label: "Ask the Labour Desk", href: "/contact" }}
+        secondary={{ label: "Become a member", href: "/membership#apply" }}
+        photo={photos.waiter}
+      />
+    </>
+  )
+}

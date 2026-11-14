@@ -1,0 +1,343 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ *  CEAZ THEME: "Oxblood", taken from the CEAZ logo (#5F0403).
+ *  The ONLY place colours are defined. Built the way "UI Design
+ *  Principles" sets out:
+ *   1. one primary colour: the logo's deep maroon (calm, established);
+ *   2. notification colours whose hues stay clear of the maroon
+ *      (error is a brighter orange-red, so it never looks like branding);
+ *   3. tints and shades of the primary;
+ *   4. a warm grayscale tinted from the primary (no pure black text);
+ *   5. every colour has one job (see comments).
+ *  All text pairs meet WCAG AA (4.5:1), most AAA.
+ * ─────────────────────────────────────────────────────────────
+ */
+:root {
+  /* Primary: logo maroon, plus tints and shades */
+  --brand-50: #fbf6f5;
+  --brand-100: #f4eae8; /* soft rose-stone tint: hero bands, highlights */
+  --brand-200: #e7d3d0;
+  --brand-300: #d3b0ab;
+  --brand-500: #8c2420;
+  --brand-600: #5f0403; /* PRIMARY = logo colour: buttons, links, header (13.9:1 with white) */
+  --brand-700: #4b0302; /* hover */
+  --brand-800: #3e0302; /* footer */
+  --brand-900: #2b0201;
+
+  /* Warm grayscale tinted from the primary */
+  --ink: #231a19; /* text (16:1) */
+  --ink-muted: #675a57; /* secondary text (5.9:1 on page, 5.2:1 on tint) */
+  --line: #e7dfdc; /* borders, dividers */
+  --line-strong: #cdc1bd; /* input borders */
+  --stone: #f7f4f1; /* page background: warm stone grey, low glare */
+  --stone-2: #f0eae6; /* alternate band */
+  --white: #ffffff; /* cards */
+
+  /* Accent: muted ochre, used sparingly (never for small text) */
+  --clay: #b7793a;
+  --clay-ink: #8a5520; /* ochre as text (6.2:1) */
+  --clay-soft: #f8efe4;
+
+  /* Notification colours (hues kept apart from the maroon) */
+  --success: #2e7d32;
+  --success-soft: #e8f4e8;
+  --warning: #8a5a00;
+  --warning-soft: #fbf1dc;
+  --error: #c2410c; /* orange-red, distinct from brand maroon */
+  --error-soft: #fdeee6;
+  --info: #285f86;
+  --info-soft: #e8f1f7;
+
+  /* Semantic roles used by components */
+  --background: var(--stone);
+  --foreground: var(--ink);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --popover: var(--white);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-600);
+  --primary-hover: var(--brand-700);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-100);
+  --secondary-foreground: var(--brand-800);
+  --muted: var(--stone-2);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--brand-50);
+  --accent-foreground: var(--ink);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--brand-600);
+  --destructive: var(--error);
+  --destructive-foreground: #ffffff;
+  --brand-accent: var(--clay);
+  --brand-accent-ink: var(--clay-ink);
+  --brand-accent-soft: var(--clay-soft);
+  --inverse: var(--brand-600); /* header bar and closing band: matches the logo artwork */
+  --inverse-deep: var(--brand-800); /* footer */
+  --inverse-foreground: #fbf3f1;
+  --inverse-muted: #e8cfcb; /* 9.4:1 on the maroon */
+
+  /* Shape: gently rounded (friendlier and easier on the eye) */
+  --radius-sm: 6px;
+  --radius: 8px; /* buttons, inputs */
+  --radius-lg: 12px; /* cards */
+  --radius-xl: 16px; /* photos */
+
+  /* Soft, warm-tinted shadows (never pure black) */
+  --shadow-card: 0 1px 2px rgb(35 26 25 / 0.04), 0 8px 24px -10px rgb(35 26 25 / 0.12);
+  --shadow-raised: 0 2px 4px rgb(35 26 25 / 0.05), 0 18px 36px -14px rgb(35 26 25 / 0.2);
+  --shadow-button: 0 6px 16px -8px rgb(95 4 3 / 0.55);
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-ink: var(--brand-accent-ink);
+  --color-brand-accent-soft: var(--brand-accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error-soft: var(--error-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-inverse: var(--inverse);
+  --color-inverse-deep: var(--inverse-deep);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-tint: var(--brand-100);
+  --color-tint-strong: var(--brand-200);
+  --color-error: var(--error);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-button: var(--shadow-button);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--line-strong) var(--stone);
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1rem; /* 16px base, 1.6 line height */
+    line-height: 1.6;
+    caret-color: var(--primary);
+  }
+  /* One typeface; hierarchy from size and weight (Regular body, Semibold/Bold headings). */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  h3,
+  h4 {
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--brand-200);
+    color: var(--ink);
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  /* Visible keyboard focus everywhere (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .inverse :focus-visible {
+    outline-color: #ffffff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Motion: short and calm (under 400ms, ease-out). Scroll reveal is pure CSS
+ * scroll-driven animation; browsers without support just show the content.
+ */
+@keyframes ceaz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes ceaz-hero {
+  from {
+    transform: translateY(14px);
+  }
+}
+/* Content reveals start from an already-visible state: never hide what people came to read. */
+@keyframes ceaz-settle {
+  from {
+    opacity: 0.6;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: ceaz-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+  /* The one authored entrance: home hero text settles into place (transform only, always readable). */
+  .rise,
+  .rise-soft {
+    animation: ceaz-hero 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Breathing loader (components/site/breathing-loader.tsx) */
+@keyframes ceaz-breathe {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+@keyframes ceaz-halo {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+@keyframes ceaz-fade {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.breathe {
+  animation: ceaz-breathe 1.6s ease-in-out infinite;
+}
+/* Only show a loader for real waits: it appears after 300ms, so quick page changes don't flash it. */
+@keyframes ceaz-appear {
+  from {
+    opacity: 0;
+  }
+}
+.loader-appear {
+  animation: ceaz-appear 0.3s ease-out 0.3s both;
+}
+.breathe-halo {
+  animation: ceaz-halo 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .breathe {
+    animation: ceaz-fade 2.4s ease-in-out infinite !important;
+    animation-duration: 2.4s !important;
+  }
+  .breathe-halo {
+    display: none;
+  }
+}
+
+/* Cookie choices: hidden unless the boot script found no stored choice (works before JS loads). */
+.consent-banner {
+  display: none;
+}
+html[data-consent="unset"] .consent-banner {
+  display: block;
+}
+
+@layer components {
+  /* Small label (dt, meta). Sentence case: easier to read than tracked capitals. */
+  .eyebrow {
+    @apply text-sm font-medium;
+  }
+  /* Consistent photo treatment: same radius, a touch less saturation so stock photos sit together. */
+  .photo {
+    @apply overflow-hidden rounded-xl bg-tint;
+  }
+  .photo img {
+    filter: saturate(0.88) contrast(1.02);
+  }
+  /* Clickable card: lifts slightly on hover. */
+  .card-link {
+    @apply rounded-lg bg-card shadow-card transition-[box-shadow,transform] duration-200 ease-out;
+  }
+  .card-link:hover {
+    @apply -translate-y-0.5 shadow-raised;
+  }
+  /* Long-form text: legal pages, news articles. 65–75 characters a line. */
+  .prose-ceaz {
+    @apply max-w-[68ch] text-base leading-relaxed text-foreground lg:text-[17px];
+  }
+  .prose-ceaz h2 {
+    @apply mt-12 mb-4 text-2xl text-foreground;
+  }
+  .prose-ceaz h3 {
+    @apply mt-8 mb-3 text-xl text-foreground;
+  }
+  .prose-ceaz p {
+    @apply mb-4;
+  }
+  .prose-ceaz ul {
+    @apply mb-4 list-disc space-y-2 pl-6 marker:text-primary;
+  }
+  .prose-ceaz a {
+    @apply font-medium text-primary underline hover:no-underline;
+  }
+}

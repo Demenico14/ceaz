@@ -1,0 +1,7 @@
+# Security contact for ceaz.co.zw (RFC 9116).
+# Found a security problem with this website? Please tell us privately.
+Contact: mailto:admin@ceaz.co.zw
+Expires: 2027-11-14T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://ceaz.co.zw/.well-known/security.txt
+Policy: https://ceaz.co.zw/terms

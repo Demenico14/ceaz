@@ -1,0 +1,76 @@
+import { site } from "@/content/site"
+
+const base = site.url.replace(/\/$/, "")
+
+/** Inline a schema.org object. JSON.stringify output with "<" escaped is safe to inline. */
+export function JsonLd({ data }: { data: object }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  )
+}
+
+/**
+ * Site-wide structured data: the organisation (with its logo) and the website,
+ * including a search action that points at the CBA library's search (?q=).
+ * Only confirmed details are included.
+ */
+export function OrganizationJsonLd() {
+  const organisation = {
+    "@type": "Organization",
+    "@id": `${base}/#organization`,
+    name: site.name,
+    alternateName: site.shortName,
+    url: base,
+    logo: { "@type": "ImageObject", url: `${base}/brand/icon-512.png`, width: 512, height: 512 },
+    email: site.emails.general,
+    description: site.description,
+    areaServed: { "@type": "Country", name: "Zimbabwe" },
+    contactPoint: [
+      { "@type": "ContactPoint", contactType: "general enquiries", email: site.emails.general },
+      { "@type": "ContactPoint", contactType: "membership and fees", email: site.emails.accounts },
+    ],
+    ...(site.social.facebook ? { sameAs: [site.social.facebook] } : {}),
+  }
+  const website = {
+    "@type": "WebSite",
+    "@id": `${base}/#website`,
+    name: site.name,
+    url: base,
+    inLanguage: "en-GB",
+    publisher: { "@id": `${base}/#organization` },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${base}/labour-desk/cba-library?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  }
+  return <JsonLd data={{ "@context": "https://schema.org", "@graph": [organisation, website] }} />
+}
+
+/** Breadcrumb trail for search results. `items` excludes Home (added here). */
+export function BreadcrumbJsonLd({
+  items,
+  currentPath,
+}: {
+  items: { label: string; href?: string }[]
+  currentPath?: string
+}) {
+  const list = [{ label: "Home", href: "/" }, ...items]
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: list.map((c, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: c.label,
+          ...(c.href || (i === list.length - 1 && currentPath) ? { item: `${base}${c.href ?? currentPath}` } : {}),
+        })),
+      }}
+    />
+  )
+}

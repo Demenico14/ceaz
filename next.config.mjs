@@ -1,0 +1,106 @@
+/**
+ * Deployment modes (see README.md → Deploy):
+ *   default                → Node server (`next start`), Vercel, or cPanel "Setup Node.js App".
+ *   NEXT_OUTPUT=standalone → self-contained Node bundle in .next/standalone.
+ *   NEXT_OUTPUT=export     → static HTML in /out for plain shared hosting.
+ *                            Server actions cannot run there, so the form
+ *                            actions are swapped for stubs and the forms POST
+ *                            to NEXT_PUBLIC_FORMS_ENDPOINT instead. Security
+ *                            headers must then be set by the web server:
+ *                            see deploy/apache-security.htaccess.
+ */
+const output = process.env.NEXT_OUTPUT
+const isExport = output === "export"
+const isProd = process.env.NODE_ENV === "production"
+
+const exportAliases = isExport
+  ? {
+      "@/app/actions/membership": "./lib/static-actions.ts",
+      "@/app/actions/contact": "./lib/static-actions.ts",
+    }
+  : {}
+
+/** Origin of an optional URL from the environment, e.g. analytics or the forms endpoint. */
+function originOf(value) {
+  try {
+    return value ? new URL(value).origin : ""
+  } catch {
+    return ""
+  }
+}
+
+const analyticsOrigin = originOf(process.env.NEXT_PUBLIC_ANALYTICS_SRC)
+const formsOrigin = originOf(process.env.NEXT_PUBLIC_FORMS_ENDPOINT)
+
+/**
+ * Content Security Policy. Only this site's own files run, plus the few
+ * third parties the site actually uses: the Facebook Page plugin (only after
+ * cookie consent), a Google Maps embed (once a map URL is set), and optional
+ * analytics and forms endpoints from .env.
+ * 'unsafe-inline' for scripts is needed because Next.js inlines its page data
+ * and the cookie-consent boot script; nonces would force every page to be
+ * rendered per request instead of served as static HTML.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' ${analyticsOrigin}`.trim(),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  `connect-src 'self' ${analyticsOrigin} ${formsOrigin}`.replace(/\s+/g, " ").trim(),
+  "frame-src https://www.facebook.com https://www.google.com https://maps.google.com",
+  `form-action 'self' ${formsOrigin}`.trim(),
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join("; ")
+
+const securityHeaders = [
+  // Content Security Policy only in production: the dev server needs eval for hot reload.
+  ...(isProd ? [{ key: "Content-Security-Policy", value: csp }] : []),
+  // Browsers only honour HSTS over HTTPS; harmless on localhost.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+]
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  ...(output === "export" || output === "standalone" ? { output } : {}),
+  ...(isExport ? { trailingSlash: true } : {}),
+  images: {
+    // The image optimiser needs a Node server; a static export serves files as-is.
+    unoptimized: isExport,
+  },
+  poweredByHeader: false,
+  turbopack: { resolveAlias: exportAliases },
+  experimental: {
+    serverActions: {
+      // Form submissions are small; reject anything bigger before it is parsed.
+      bodySizeLimit: "64kb",
+    },
+  },
+  // Headers are ignored in a static export (the web server sets them instead).
+  ...(isExport
+    ? {}
+    : {
+        async headers() {
+          return [
+            { source: "/:path*", headers: securityHeaders },
+            {
+              source: "/.well-known/security.txt",
+              headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+            },
+          ]
+        },
+      }),
+}
+
+export default nextConfig
