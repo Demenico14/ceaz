@@ -1,87 +1,97 @@
+import "server-only"
+import { readSingle } from "@/lib/content-store"
+import { publicClient } from "@/lib/supabase/public"
+import { supabaseConfigured } from "@/lib/supabase/env"
+import { wageScheduleSchema, wagesFileSchema, type WageSchedule } from "./schema"
+
 /**
- * WAGES AND ALLOWANCES
+ * WAGES AND ALLOWANCES — edited in the dashboard (/admin → Wages). Read from
+ * Supabase; without Supabase settings, from content/data/wages.json.
  *
- * How to publish a new wage schedule:
- *  1. Copy the example in README.md → "Update wages".
- *  2. Fill in every grade × class figure from the signed NEC instrument or circular.
- *  3. Set `currentWageSchedule` to the new schedule.
- *  4. Move the previous current schedule into `archivedWageSchedules` with status "superseded".
- *  5. Have someone with authority at CEAZ check the typed figures against the source
- *     document and record their name in `verifiedBy` before deploying.
+ * How a new schedule goes live:
+ *  1. An editor types it in as a draft, every grade × class figure from the
+ *     signed NEC instrument or circular.
+ *  2. Someone with authority at CEAZ checks the figures against the source and
+ *     their name and the date go in "Checked by".
+ *  3. An admin makes it current; the previous current schedule moves to the
+ *     archive as superseded. The database refuses a current schedule without
+ *     a checker, and allows only one.
  *
  * NEVER show an old schedule as current. A wrong minimum wage published under
  * the employer party's name does more harm than no wage page at all.
  */
 
-export type EstablishmentClass = "1A" | "1" | "2"
-export const establishmentClasses: EstablishmentClass[] = ["1A", "1", "2"]
+export {
+  establishmentClasses,
+  type Allowance,
+  type EstablishmentClass,
+  type WageRow,
+  type WageSchedule,
+} from "./schema"
 
-export type WageRow = {
-  /** e.g. "Grade 1" */
-  grade: string
-  /** Optional job examples for the grade, e.g. "General hand, cleaner". */
-  examples?: string
-  /** Monthly minimum per class. null = not reproduced here / not known. */
-  rates: Record<EstablishmentClass, number | null>
-}
-
-export type Allowance = {
-  name: string
-  amount: number
-  /** e.g. "per month" */
-  unit: string
-  note?: string
-}
-
-export type WageSchedule = {
-  id: string
+type ScheduleRow = {
+  code: string
   title: string
   status: "current" | "superseded"
-  /** ISO dates (YYYY-MM-DD). */
-  effectiveFrom: string
-  effectiveTo?: string
-  /** e.g. "S.I. 51 of 2023" or "NEC Circular NEC02/2025" */
-  sourceInstrument: string
-  /** Slug of the matching entry in content/documents.ts, if any. */
-  sourceDocumentSlug?: string
-  currency: "USD" | "ZiG"
-  paymentNote?: string
-  rows: WageRow[]
-  allowances: Allowance[]
-  notes?: string[]
-  /** Who at CEAZ/NEC checked the typed figures against the source, and when. */
-  verifiedBy?: string
+  effective_from: string
+  effective_to: string | null
+  source_instrument: string
+  source_document_slug: string | null
+  currency: string
+  payment_note: string | null
+  rows: unknown
+  allowances: unknown
+  notes: string[] | null
+  verified_by: string | null
+}
+
+async function load(): Promise<{ current: WageSchedule | null; archived: WageSchedule[] }> {
+  if (!supabaseConfigured()) return readSingle("wages.json", wagesFileSchema)
+  const { data, error } = await publicClient()
+    .from("wage_schedules")
+    .select(
+      "code, title, status, effective_from, effective_to, source_instrument, source_document_slug, currency, payment_note, rows, allowances, notes, verified_by",
+    )
+    .in("status", ["current", "superseded"])
+    .order("effective_from", { ascending: false })
+  if (error) throw new Error(`Could not load wage schedules from Supabase: ${error.message}`)
+  const toSchedule = (r: ScheduleRow): WageSchedule => ({
+    ...wageScheduleSchema.parse({
+      id: r.code,
+      title: r.title,
+      effectiveFrom: r.effective_from,
+      effectiveTo: r.effective_to,
+      sourceInstrument: r.source_instrument,
+      sourceDocumentSlug: r.source_document_slug,
+      currency: r.currency,
+      paymentNote: r.payment_note,
+      rows: r.rows,
+      allowances: r.allowances,
+      notes: r.notes,
+      verifiedBy: r.verified_by,
+    }),
+    status: r.status,
+  })
+  const rows = data as ScheduleRow[]
+  const current = rows.find((r) => r.status === "current")
+  return {
+    current: current ? toSchedule(current) : null,
+    archived: rows.filter((r) => r.status === "superseded").map(toSchedule),
+  }
 }
 
 /**
- * The schedule in force now. Leave as null until CEAZ or the NEC supplies
- * typed, signed-off figures; the site then shows "to be published".
+ * The schedule in force now, or null until CEAZ or the NEC supplies typed,
+ * signed-off figures; the site then shows "to be published".
  */
-export const currentWageSchedule: WageSchedule | null = null
+export async function getCurrentWageSchedule(): Promise<WageSchedule | null> {
+  return (await load()).current
+}
 
-/** Superseded schedules. Shown only in the clearly labelled archive. */
-export const archivedWageSchedules: WageSchedule[] = [
-  {
-    id: "si-51-2023",
-    title: "Minimum wages, 1 April to 31 December 2022",
-    status: "superseded",
-    effectiveFrom: "2022-04-01",
-    effectiveTo: "2022-12-31",
-    sourceInstrument: "S.I. 51 of 2023",
-    sourceDocumentSlug: "si-51-2023",
-    currency: "USD",
-    paymentNote: "Payable in local currency at the prevailing interbank rate.",
-    rows: [{ grade: "Grade 1", rates: { "1A": 237.62, "1": 218, "2": 200 } }],
-    allowances: [
-      { name: "Transport allowance", amount: 70, unit: "per month" },
-      { name: "Accommodation allowance", amount: 25, unit: "per month" },
-    ],
-    notes: [
-      "Only the Grade 1 figures are reproduced here. See the gazetted instrument for all grades.",
-      "These figures are superseded. Do not use them to pay staff today.",
-    ],
-  },
-]
+/** Superseded schedules, newest first. Shown only in the clearly labelled archive. */
+export async function getArchivedWageSchedules(): Promise<WageSchedule[]> {
+  return (await load()).archived
+}
 
 export const wageSources = {
   necDownloads: "https://neccatering.co.zw/downloads/",

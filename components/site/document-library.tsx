@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react"
 import { Search } from "@/components/site/icons"
-import { documentTypeLabels, type CbaDocument, type DocumentType } from "@/content/documents"
+import { documentTypeLabels, type CbaDocument, type DocumentType } from "@/content/schema"
 import { cn } from "@/lib/utils"
 import { DocumentRow } from "./document-row"
 import { Pagination } from "./pagination"

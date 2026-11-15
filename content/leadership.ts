@@ -1,49 +1,40 @@
-import { confirm, tbc } from "./placeholder"
+import "server-only"
+import { readSingle } from "@/lib/content-store"
+import { publicClient } from "@/lib/supabase/public"
+import { supabaseConfigured } from "@/lib/supabase/env"
+import { leaderSchema, leadershipFileSchema, type Leader } from "./schema"
 
-export type Leader = {
-  name: string
-  role: string
-  organisation: string
-  bio: string[]
-  /** Photo in /public/images/leadership/. Null shows initials. */
-  photo: string | null
-  /** Shown as a note until CEAZ approves the entry. */
-  approvalNote?: string
+/**
+ * LEADERSHIP — edited in the dashboard (/admin → Leadership). Read from
+ * Supabase; without Supabase settings, from content/data/leadership.json.
+ * Use only names, bios, photos and quotes CEAZ has approved.
+ */
+export type { Leader } from "./schema"
+
+type Leadership = {
+  president: Leader
+  presidentQuote: { text: string; attribution: string }
+  executive: Leader[]
+  secretariat: Leader[]
 }
 
-export const president: Leader = {
-  name: "Kennedy Dera",
-  role: "President",
-  organisation: "HR Executive, Tsebo Zimbabwe",
-  bio: [
-    "Kennedy Dera leads CEAZ as President. He is HR Executive at Tsebo Zimbabwe.",
-    "His priorities for the association are regulatory reform with labour partners, skills development to slow skills migration, a service-delivery code for the industry, and environmental, social and governance standards.",
-  ],
-  photo: null,
-  approvalNote: "Bio and photo awaiting CEAZ approval. " + confirm("term of office"),
-}
-
-/** Other executive members. Replace each placeholder with a confirmed person. */
-export const executive: Leader[] = [1, 2, 3, 4, 5].map(() => ({
-  name: tbc("name"),
-  role: tbc("executive role"),
-  organisation: tbc("organisation"),
-  bio: [],
-  photo: null,
-}))
-
-export const secretariat: Leader[] = [
-  {
-    name: tbc("name"),
-    role: tbc("secretariat role, e.g. Executive Director"),
-    organisation: "CEAZ secretariat",
-    bio: [],
-    photo: null,
-  },
-]
-
-/** Quote for the About page. Use only wording CEAZ approves. */
-export const presidentQuote = {
-  text: tbc("short quote from the President, approved by CEAZ"),
-  attribution: "Kennedy Dera, President",
+/** President, the President's quote, the other executive members and the secretariat. */
+export async function getLeadership(): Promise<Leadership> {
+  if (!supabaseConfigured()) return readSingle("leadership.json", leadershipFileSchema)
+  const client = publicClient()
+  const [leaders, quote] = await Promise.all([
+    client.from("leaders").select("section, name, role, organisation, bio, photo_url, approval_note, position").order("position"),
+    client.from("settings").select("value").eq("key", "president_quote").maybeSingle(),
+  ])
+  if (leaders.error) throw new Error(`Could not load leadership from Supabase: ${leaders.error.message}`)
+  if (quote.error) throw new Error(`Could not load the President's quote from Supabase: ${quote.error.message}`)
+  const toLeader = (r: (typeof leaders.data)[number]) =>
+    leaderSchema.parse({ ...r, photo: r.photo_url, approvalNote: r.approval_note })
+  const bySection = (s: string) => leaders.data.filter((r) => r.section === s).map(toLeader)
+  return leadershipFileSchema.parse({
+    president: bySection("president")[0] ?? { name: "[CEAZ to supply: President]", role: "President", organisation: "-" },
+    presidentQuote: quote.data?.value ?? { text: "[CEAZ to supply: quote]", attribution: "President" },
+    executive: bySection("executive"),
+    secretariat: bySection("secretariat"),
+  })
 }

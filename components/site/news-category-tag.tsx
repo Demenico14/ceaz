@@ -1,4 +1,4 @@
-import type { NewsCategory } from "@/content/news"
+import type { NewsCategory } from "@/content/schema"
 import { Badge, type BadgeTone } from "./badge"
 
 /**

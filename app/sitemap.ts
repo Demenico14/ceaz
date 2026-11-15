@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next"
 import { site } from "@/content/site"
-import { documents } from "@/content/documents"
-import { news } from "@/content/news"
-import { events } from "@/content/events"
+import { getDocuments } from "@/content/documents"
+import { getNews } from "@/content/news"
+import { getEvents } from "@/content/events"
 
 export const dynamic = "force-static"
 
@@ -31,7 +31,10 @@ const staticRoutes = [
 /** Build time: static pages change only when the site is rebuilt. */
 const BUILT = new Date()
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const documents = await getDocuments()
+  const news = await getNews()
+  const events = await getEvents()
   const base = site.url.replace(/\/$/, "")
   return [
     ...staticRoutes.map((p) => ({

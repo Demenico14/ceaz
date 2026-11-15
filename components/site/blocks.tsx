@@ -1,4 +1,4 @@
-import type { Block } from "@/content/news"
+import type { Block } from "@/content/schema"
 import { Text } from "./text"
 
 /** Renders article body blocks from content files. */

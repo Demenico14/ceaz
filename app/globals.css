@@ -94,6 +94,22 @@
 
 @theme inline {
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  /* Content dashboard (/admin): a calm, document-like workspace. */
+  --color-ws-side: #f7f7f5;
+  --color-ws-page: #ffffff;
+  --color-ws-ink: #2c2b29;
+  --color-ws-muted: #686660;
+  --color-ws-faint: #a3a19c;
+  --color-ws-line: #ebeae6;
+  --color-ws-hover: #efeeea;
+  --color-ws-select: #f6e9e8;
+  --color-ws-draft: #f1f0ed;
+  --color-ws-draft-ink: #5b5953;
+  --color-ws-live: #e5f2e9;
+  --color-ws-live-ink: #1c6a39;
+  --color-ws-check: #fbf0db;
+  --color-ws-check-ink: #855700;
+  --color-ws-danger: #b42318;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -483,4 +499,28 @@ html[data-consent="unset"] .consent-banner {
   .prose-ceaz a {
     @apply font-medium text-primary underline hover:no-underline;
   }
+}
+
+/* Content dashboard: browser surfaces in the workspace palette. */
+.ws ::selection {
+  background: #f1d3d1;
+  color: #2c2b29;
+}
+.ws {
+  caret-color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: #d6d4cf transparent;
+}
+.ws :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* Borderless document inputs: the field is the page. */
+.ws-doc-input {
+  @apply w-full resize-none border-0 bg-transparent p-0 text-ws-ink outline-none placeholder:text-ws-faint;
+}
+/* Focus stays visible without a box: a maroon rule under the field being typed in. */
+.ws-doc-input:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 0 var(--primary);
 }

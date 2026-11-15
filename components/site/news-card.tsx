@@ -1,5 +1,5 @@
 import Link from "next/link"
-import type { NewsItem } from "@/content/news"
+import type { NewsItem } from "@/content/schema"
 import { formatDate } from "@/lib/format"
 import { ArrowRight } from "./icons"
 import { Badge } from "./badge"

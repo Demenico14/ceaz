@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ArrowRight, CalendarClock } from "@/components/site/icons"
-import { currentWageSchedule } from "@/content/wages"
+import { getCurrentWageSchedule } from "@/content/wages"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils"
  * `pinned` lifts it onto the bottom edge of the home hero, so the most
  * important current item is part of the first screen.
  */
-export function WageScheduleBanner({ pinned = false }: { pinned?: boolean }) {
-  const s = currentWageSchedule
+export async function WageScheduleBanner({ pinned = false }: { pinned?: boolean }) {
+  const s = await getCurrentWageSchedule()
   return (
     <section aria-labelledby="wage-banner-title" className={cn("px-6 lg:px-8", pinned && "relative z-10 -mt-8 lg:-mt-12")}>
       <div

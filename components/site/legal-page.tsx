@@ -1,13 +1,13 @@
-import type { LegalDoc } from "@/content/legal"
+import type { LegalPageContent } from "@/content/legal-pages"
 import { formatDate } from "@/lib/format"
 import { PageHero } from "./page-hero"
 import { Section } from "./section"
 import { Notice } from "./notice"
-import { Blocks } from "./blocks"
+import { Markdown } from "./markdown"
 import { LongRead } from "./reading-progress"
 
 /** Shared layout for privacy, cookie and terms pages, with the draft banner. */
-export function LegalPage({ doc, children }: { doc: LegalDoc; children?: React.ReactNode }) {
+export function LegalPage({ doc, children }: { doc: LegalPageContent; children?: React.ReactNode }) {
   return (
     <>
       <LongRead />
@@ -43,7 +43,7 @@ export function LegalPage({ doc, children }: { doc: LegalDoc; children?: React.R
               <h2 id={`s-${i + 1}`} className="scroll-mt-28">
                 {i + 1}. {s.heading}
               </h2>
-              <Blocks blocks={s.blocks} />
+              <Markdown>{s.body}</Markdown>
             </section>
           ))}
         </div>

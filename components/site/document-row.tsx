@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ExternalLink, FilePdf, FileX } from "@/components/site/icons"
-import { documentTypeLabels, type CbaDocument } from "@/content/documents"
+import { documentTypeLabels, type CbaDocument } from "@/content/schema"
 import { Badge } from "./badge"
 import { Text } from "./text"
 

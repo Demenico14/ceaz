@@ -1,0 +1,355 @@
+"use client"
+
+import { useEffect, useId, useRef, useState, useTransition } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { deleteEntry, saveEntry, type ActionResult } from "@/app/admin/actions"
+import { collections, type Collection } from "@/lib/admin/collections"
+import { slugify } from "@/lib/admin/validation"
+import { cn } from "@/lib/utils"
+import { AutoGrow, BodyEditor, PropertyControl } from "./fields"
+import { StatusPill, buttonClass, shortDate } from "./ui"
+import { ArrowSquareOut, CaretRight, CircleNotch, Trash, Warning } from "./icons"
+
+type Value = string | boolean | string[]
+type Values = Record<string, Value>
+
+function toValues(c: Collection, row: Record<string, unknown> | null): Values {
+  const v: Values = { title: String(row?.title ?? ""), slug: String(row?.slug ?? "") }
+  for (const f of c.fields) {
+    const raw = row?.[f.name]
+    if (f.kind === "boolean") v[f.name] = raw === true
+    else if (f.kind === "list") v[f.name] = Array.isArray(raw) ? (raw as string[]) : []
+    else v[f.name] = raw === null || raw === undefined ? "" : String(raw)
+  }
+  if (c.bodyField) v[c.bodyField.name] = String(row?.[c.bodyField.name] ?? "")
+  if (!row) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Harare" })
+    if (c.key === "news") v.date = today
+    if (c.key === "documents") {
+      v.year = String(new Date().getFullYear())
+      v.sort_date = today
+    }
+  }
+  return v
+}
+
+/**
+ * One entry as a document: big title, a block of properties, then the body.
+ * Saves as a draft, publishes to the website, or takes it back off. Asks
+ * before leaving with unsaved changes; Ctrl/⌘+S saves.
+ */
+export function EntryEditor({
+  collectionKey,
+  initial,
+  editedBy,
+  canDelete,
+}: {
+  collectionKey: Collection["key"]
+  initial: Record<string, unknown> | null
+  editedBy: string | null
+  canDelete: boolean
+}) {
+  const c = collections[collectionKey]
+  const router = useRouter()
+  const formId = useId()
+  const [values, setValues] = useState<Values>(() => toValues(c, initial))
+  const [saved, setSaved] = useState<Values>(() => toValues(c, initial))
+  const [status, setStatus] = useState(String(initial?.status ?? "draft"))
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial))
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const summaryRef = useRef<HTMLDivElement>(null)
+
+  const id = (initial?.id as string | undefined) ?? null
+  const dirty = JSON.stringify(values) !== JSON.stringify(saved)
+  const errors = result && !result.ok ? (result.fields ?? {}) : {}
+  const isLive = status === "published"
+
+  // Ask before leaving with unsaved changes.
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [dirty])
+
+  function set(name: string, v: Value) {
+    setValues((prev) => {
+      const next = { ...prev, [name]: v }
+      if (name === "title" && !slugTouched) next.slug = slugify(String(v))
+      return next
+    })
+  }
+
+  function run(intent: "save" | "publish" | "unpublish") {
+    start(async () => {
+      const r = await saveEntry(c.key, id, values, intent)
+      setResult(r)
+      if (r.ok) {
+        const next = { ...values, slug: r.slug ?? values.slug }
+        setValues(next)
+        setSaved(next)
+        if (intent !== "save") setStatus(intent === "publish" ? "published" : "draft")
+        if (!id && r.id) router.replace(`/admin/${c.key}/${r.id}`)
+        else router.refresh()
+      } else {
+        // Take the reader to the problem.
+        requestAnimationFrame(() => {
+          const first = r.fields && Object.keys(r.fields)[0]
+          const el = first ? document.getElementById(`${formId}-${first}`) : null
+          ;(el ?? summaryRef.current)?.focus()
+        })
+      }
+    })
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault()
+        if (!pending) run("save")
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  })
+
+  const fieldId = (name: string) => `${formId}-${name}`
+  const errorId = (name: string) => (errors[name] ? `${formId}-${name}-error` : undefined)
+  const saveState = pending ? "Saving…" : dirty ? "Unsaved changes" : id ? "All changes saved" : "Not saved yet"
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        run("save")
+      }}
+      noValidate
+    >
+      <h1 className="sr-only">{id ? `Edit ${c.singular}: ${values.title || "Untitled"}` : `New ${c.singular}`}</h1>
+      {/* Top bar: where you are, status, and what you can do. */}
+      <div className="sticky top-12 z-20 -mx-5 mb-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-ws-line bg-ws-page/95 px-5 py-2.5 backdrop-blur-[2px] sm:-mx-10 sm:px-10 lg:top-0 lg:-mx-16 lg:px-16">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-ws-muted">
+          <Link href={`/admin/${c.key}`} className="rounded px-1 hover:bg-ws-hover hover:text-ws-ink">
+            {c.label}
+          </Link>
+          <CaretRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="truncate text-ws-ink" aria-current="page">
+            {values.title || `New ${c.singular}`}
+          </span>
+        </nav>
+        <StatusPill status={isLive ? "published" : "draft"} />
+        <span className={cn("text-[13px]", dirty ? "text-ws-check-ink" : "text-ws-muted")} aria-live="polite">
+          {saveState}
+        </span>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {isLive && values.slug && (
+            <a href={c.publicPath(String(values.slug))} target="_blank" rel="noopener noreferrer" className={buttonClass("quiet")}>
+              <ArrowSquareOut className="h-4 w-4" aria-hidden /> View<span className="sr-only"> on the website (opens in a new tab)</span>
+            </a>
+          )}
+          {isLive && (
+            <button type="button" disabled={pending} onClick={() => run("unpublish")} className={buttonClass("quiet")}>
+              Unpublish
+            </button>
+          )}
+          <button type="submit" disabled={pending || (!dirty && Boolean(id))} className={buttonClass("outline")}>
+            {isLive ? "Save changes" : "Save draft"}
+          </button>
+          {!isLive && (
+            <button type="button" disabled={pending} onClick={() => run("publish")} className={buttonClass("primary")}>
+              {pending && <CircleNotch className="h-4 w-4 animate-spin" aria-hidden />} Publish
+            </button>
+          )}
+        </div>
+      </div>
+
+      {result && (
+        <div
+          ref={summaryRef}
+          tabIndex={-1}
+          role={result.ok ? "status" : "alert"}
+          className={cn(
+            "mb-8 flex items-start gap-2 rounded-md px-3.5 py-2.5 text-sm outline-none",
+            result.ok ? "bg-ws-live text-ws-live-ink" : "bg-[#fdecea] text-ws-danger",
+          )}
+        >
+          {!result.ok && <Warning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
+          <span>{result.ok ? result.message : result.error}</span>
+        </div>
+      )}
+
+      {/* Title */}
+      <label htmlFor={fieldId("title")} className="sr-only">
+        Title
+      </label>
+      <AutoGrow
+        id={fieldId("title")}
+        value={String(values.title)}
+        onChange={(e) => set("title", e.target.value.replace(/\n/g, " "))}
+        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        placeholder="Untitled"
+        aria-invalid={Boolean(errors.title) || undefined}
+        aria-describedby={errorId("title")}
+        className="ws-doc-input text-[2.25rem] font-bold leading-[1.15] tracking-[-0.015em] sm:text-[2.5rem]"
+      />
+      {errors.title && (
+        <p id={errorId("title")} className="mt-1 text-sm text-ws-danger">
+          {errors.title}
+        </p>
+      )}
+
+      {/* Properties */}
+      <dl className="mt-6 space-y-0.5 border-b border-ws-line pb-6">
+        <Property label="Web address" htmlFor={fieldId("slug")} error={errors.slug} errorId={errorId("slug")}>
+          <div className="flex min-w-0 items-center">
+            <span className="shrink-0 pl-2 text-[15px] text-ws-muted">{c.publicPath("").replace(/\/$/, "/")}</span>
+            <input
+              id={fieldId("slug")}
+              value={String(values.slug)}
+              onChange={(e) => {
+                setSlugTouched(true)
+                set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))
+              }}
+              aria-invalid={Boolean(errors.slug) || undefined}
+              aria-describedby={errorId("slug") ?? `${fieldId("slug")}-hint`}
+              className="min-h-9 w-full min-w-0 rounded-md bg-transparent px-1 py-1.5 text-[15px] hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line)]"
+            />
+          </div>
+          {isLive && (
+            <p id={`${fieldId("slug")}-hint`} className="px-2 text-[13px] text-ws-muted">
+              Changing it breaks links people have already shared.
+            </p>
+          )}
+        </Property>
+        {c.fields.map((f) => (
+          <Property
+            key={f.name}
+            label={f.label}
+            required={f.required}
+            htmlFor={f.kind === "boolean" ? undefined : fieldId(f.name)}
+            labelId={`${fieldId(f.name)}-label`}
+            error={errors[f.name]}
+            errorId={errorId(f.name)}
+            hint={f.hint}
+            hintId={`${fieldId(f.name)}-hint`}
+          >
+            <PropertyControl
+              field={f}
+              id={fieldId(f.name)}
+              value={values[f.name]}
+              onChange={(v) => set(f.name, v)}
+              invalid={Boolean(errors[f.name])}
+              describedBy={
+                [f.kind === "boolean" ? `${fieldId(f.name)}-label` : "", errorId(f.name), f.hint ? `${fieldId(f.name)}-hint` : ""]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+            />
+          </Property>
+        ))}
+      </dl>
+
+      {c.bodyField && (
+        <div className="mt-8">
+          <BodyEditor
+            label={c.key === "news" ? "Story" : "Details"}
+            value={String(values[c.bodyField.name])}
+            onChange={(v) => set(c.bodyField!.name, v)}
+            placeholder={c.bodyField.placeholder}
+            invalid={Boolean(errors[c.bodyField.name])}
+            error={errors[c.bodyField.name]}
+          />
+        </div>
+      )}
+
+      <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-ws-line pt-6 text-[13px] text-ws-muted">
+        <p>
+          {initial?.updated_at
+            ? `Last edited ${shortDate(String(initial.updated_at))}${editedBy ? ` by ${editedBy}` : ""}.`
+            : "A new draft. Nothing shows on the website until you publish it."}
+        </p>
+        {id && canDelete && !confirmDelete && (
+          <button type="button" onClick={() => setConfirmDelete(true)} className={buttonClass("danger")}>
+            <Trash className="h-4 w-4" aria-hidden /> Delete {c.singular}
+          </button>
+        )}
+        {id && canDelete && confirmDelete && (
+          <div role="group" aria-label="Confirm delete" className="flex flex-wrap items-center gap-2 text-sm text-ws-ink">
+            <span>Delete permanently? This can&rsquo;t be undone.</span>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await deleteEntry(c.key, id)
+                  if (r.ok) router.replace(`/admin/${c.key}?deleted=1`)
+                  else setResult(r)
+                })
+              }
+              className={buttonClass("primary", "bg-ws-danger hover:bg-[#912018]")}
+            >
+              Delete
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(false)} className={buttonClass("quiet")} autoFocus>
+              Keep it
+            </button>
+          </div>
+        )}
+      </footer>
+    </form>
+  )
+}
+
+/** A property row: quiet label on the left, the value on the right. */
+function Property({
+  label,
+  htmlFor,
+  labelId,
+  required,
+  error,
+  errorId,
+  hint,
+  hintId,
+  children,
+}: {
+  label: string
+  htmlFor?: string
+  labelId?: string
+  required?: boolean
+  error?: string
+  errorId?: string
+  hint?: string
+  hintId?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="grid gap-x-3 sm:grid-cols-[168px_minmax(0,1fr)]">
+      <dt className="pt-2 text-[14px] text-ws-muted">
+        {htmlFor ? (
+          <label htmlFor={htmlFor} id={labelId}>
+            {label}
+            {required && <span className="sr-only"> (required)</span>}
+          </label>
+        ) : (
+          <span id={labelId}>{label}</span>
+        )}
+      </dt>
+      <dd className="min-w-0">
+        {children}
+        {error && (
+          <p id={errorId} className="px-2 pb-1 text-sm text-ws-danger">
+            {error}
+          </p>
+        )}
+        {hint && !error && (
+          <p id={hintId} className="px-2 pb-1 text-[13px] text-ws-muted">
+            {hint}
+          </p>
+        )}
+      </dd>
+    </div>
+  )
+}

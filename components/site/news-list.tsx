@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useState } from "react"
-import { newsCategories, type NewsCategory, type NewsItem } from "@/content/news"
+import { newsCategories, type NewsCategory, type NewsItem } from "@/content/schema"
 import { cn } from "@/lib/utils"
 import { NewsCard } from "./news-card"
 import { Pagination } from "./pagination"

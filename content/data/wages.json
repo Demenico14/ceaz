@@ -1,0 +1,42 @@
+{
+  "current": null,
+  "archived": [
+    {
+      "id": "si-51-2023",
+      "title": "Minimum wages, 1 April to 31 December 2022",
+      "status": "superseded",
+      "effectiveFrom": "2022-04-01",
+      "effectiveTo": "2022-12-31",
+      "sourceInstrument": "S.I. 51 of 2023",
+      "sourceDocumentSlug": "si-51-2023",
+      "currency": "USD",
+      "paymentNote": "Payable in local currency at the prevailing interbank rate.",
+      "rows": [
+        {
+          "grade": "Grade 1",
+          "rates": {
+            "1": 218,
+            "2": 200,
+            "1A": 237.62
+          }
+        }
+      ],
+      "allowances": [
+        {
+          "name": "Transport allowance",
+          "amount": 70,
+          "unit": "per month"
+        },
+        {
+          "name": "Accommodation allowance",
+          "amount": 25,
+          "unit": "per month"
+        }
+      ],
+      "notes": [
+        "Only the Grade 1 figures are reproduced here. See the gazetted instrument for all grades.",
+        "These figures are superseded. Do not use them to pay staff today."
+      ]
+    }
+  ]
+}

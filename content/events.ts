@@ -1,69 +1,39 @@
-import { tbc } from "./placeholder"
-import type { Block } from "./news"
+import "server-only"
+import { readCollection } from "@/lib/content-store"
+import { publicClient } from "@/lib/supabase/public"
+import { supabaseConfigured } from "@/lib/supabase/env"
+import { eventSchema, type EventItem } from "./schema"
 
 /**
- * EVENTS AND TRAINING — add entries below.
- * `date` is ISO (YYYY-MM-DD); use null with `dateLabel` when the date is not set.
+ * EVENTS AND TRAINING — edited in the dashboard (/admin → Events). Read from
+ * Supabase (published only); without Supabase settings, from content/data/events/.
+ * Leave the date empty and fill in "Date to show" while the date is not set.
  */
-export type EventItem = {
-  slug: string
-  title: string
-  date: string | null
-  dateLabel?: string
-  time?: string
-  location: string
-  type: "AGM" | "Training" | "Forum" | "Briefing"
-  excerpt: string
-  body: Block[]
-  /** External registration link, or null if registration is by email. */
-  registrationUrl: string | null
-  isSample?: boolean
+export { eventTypes, type EventItem } from "./schema"
+
+async function load(): Promise<EventItem[]> {
+  if (!supabaseConfigured()) return readCollection("events", eventSchema)
+  const { data, error } = await publicClient()
+    .from("events")
+    .select("slug, title, type, date, date_label, time, location, excerpt, body, registration_url, is_sample")
+    .eq("status", "published")
+  if (error) throw new Error(`Could not load events from Supabase: ${error.message}`)
+  return data.map((r) => ({
+    ...eventSchema.parse({
+      ...r,
+      dateLabel: r.date_label,
+      registrationUrl: r.registration_url,
+      isSample: r.is_sample,
+    }),
+    slug: r.slug,
+  }))
 }
 
-export const events: EventItem[] = [
-  {
-    slug: "sample-annual-general-meeting",
-    title: "CEAZ Annual General Meeting",
-    date: null,
-    dateLabel: tbc("AGM date"),
-    location: tbc("AGM venue"),
-    type: "AGM",
-    excerpt: "Members meet to review the year, receive reports and elect the executive.",
-    registrationUrl: null,
-    isSample: true,
-    body: [
-      { type: "p", text: "The AGM is open to members in good standing. Notice and papers will be sent to members." },
-      { type: "p", text: "This is a sample event to show the layout. Replace it with the confirmed AGM details." },
-    ],
-  },
-  {
-    slug: "sample-hr-briefing-cba",
-    title: "HR briefing: applying the industry agreement",
-    date: null,
-    dateLabel: tbc("briefing date"),
-    location: tbc("venue or online link"),
-    type: "Briefing",
-    excerpt: "A practical session on hours, overtime, leave and NEC levies under the catering industry agreement.",
-    registrationUrl: null,
-    isSample: true,
-    body: [
-      {
-        type: "ul",
-        items: [
-          "Who is covered and how classes work",
-          "Overtime, leave and casual work",
-          "Wage exemptions and the 14-day rule",
-        ],
-      },
-      { type: "p", text: "This is a sample event to show the layout." },
-    ],
-  },
-]
-
-export function getEvents(): EventItem[] {
-  return [...events].sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"))
+/** Published events, soonest first; events without a date go last. */
+export async function getEvents(): Promise<EventItem[]> {
+  return (await load()).sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"))
 }
 
-export function getEvent(slug: string) {
-  return events.find((e) => e.slug === slug)
+export async function getEvent(slug: string) {
+  return (await getEvents()).find((e) => e.slug === slug)
 }

@@ -1,5 +1,5 @@
 import Image from "next/image"
-import type { Leader } from "@/content/leadership"
+import type { Leader } from "@/content/schema"
 import { isPlaceholder } from "@/content/placeholder"
 import { photoPlaceholders } from "@/content/photo-placeholders"
 import { Text } from "./text"

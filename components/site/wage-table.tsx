@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { establishmentClasses, type WageSchedule } from "@/content/wages"
+import { establishmentClasses, type WageSchedule } from "@/content/schema"
 import { formatDate, formatMoney } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { Badge } from "./badge"

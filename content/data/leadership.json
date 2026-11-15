@@ -1,0 +1,63 @@
+{
+  "president": {
+    "name": "Kennedy Dera",
+    "role": "President",
+    "organisation": "HR Executive, Tsebo Zimbabwe",
+    "bio": [
+      "Kennedy Dera leads CEAZ as President. He is HR Executive at Tsebo Zimbabwe.",
+      "His priorities for the association are regulatory reform with labour partners, skills development to slow skills migration, a service-delivery code for the industry, and environmental, social and governance standards."
+    ],
+    "photo": null,
+    "approvalNote": "Bio and photo awaiting CEAZ approval. [CEAZ to confirm: term of office]"
+  },
+  "presidentQuote": {
+    "text": "[CEAZ to supply: short quote from the President, approved by CEAZ]",
+    "attribution": "Kennedy Dera, President"
+  },
+  "executive": [
+    {
+      "name": "[CEAZ to supply: name]",
+      "role": "[CEAZ to supply: executive role]",
+      "organisation": "[CEAZ to supply: organisation]",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "[CEAZ to supply: name]",
+      "role": "[CEAZ to supply: executive role]",
+      "organisation": "[CEAZ to supply: organisation]",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "[CEAZ to supply: name]",
+      "role": "[CEAZ to supply: executive role]",
+      "organisation": "[CEAZ to supply: organisation]",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "[CEAZ to supply: name]",
+      "role": "[CEAZ to supply: executive role]",
+      "organisation": "[CEAZ to supply: organisation]",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "[CEAZ to supply: name]",
+      "role": "[CEAZ to supply: executive role]",
+      "organisation": "[CEAZ to supply: organisation]",
+      "bio": [],
+      "photo": null
+    }
+  ],
+  "secretariat": [
+    {
+      "name": "[CEAZ to supply: name]",
+      "role": "[CEAZ to supply: secretariat role, e.g. Executive Director]",
+      "organisation": "CEAZ secretariat",
+      "bio": [],
+      "photo": null
+    }
+  ]
+}

@@ -2,14 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Figtree } from "next/font/google"
 import "./globals.css"
 import { site } from "@/content/site"
-import { SiteHeader } from "@/components/site/site-header"
-import { ReadingProgressBar } from "@/components/site/reading-progress"
-import { SiteFooter } from "@/components/site/site-footer"
-import { CookieBanner } from "@/components/site/cookie-banner"
 import { CONSENT_BOOT_SCRIPT } from "@/lib/consent-boot"
-import { Analytics } from "@/components/site/analytics"
-import { OrganizationJsonLd } from "@/components/site/json-ld"
-import { NavigationLoader } from "@/components/site/navigation-loader"
 
 // One typeface for everything (UI Design Principles: "stick with one if possible").
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" })
@@ -69,19 +62,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOT_SCRIPT }} />
       </head>
-      <body className="font-sans antialiased">
-        {/* First in the page, so it is the first thing seen and the first thing a keyboard or screen reader reaches. */}
-        <CookieBanner />
-        <OrganizationJsonLd />
-        <SiteHeader />
-        <ReadingProgressBar />
-        <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">
-          {children}
-        </main>
-        <SiteFooter />
-        <NavigationLoader />
-        <Analytics />
-      </body>
+      {/* The public site's frame is in app/(site)/layout.tsx; the dashboard's in app/admin/layout.tsx. */}
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }

@@ -1,0 +1,196 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import Image from "next/image"
+import { usePathname } from "next/navigation"
+import type { Staff } from "@/lib/admin/session"
+import { signOut } from "@/app/admin/actions"
+import { cn } from "@/lib/utils"
+import { NavLink } from "./nav-link"
+import {
+  ArrowSquareOut,
+  Books,
+  CalendarBlank,
+  ClockCounterClockwise,
+  Coins,
+  House,
+  IdentificationCard,
+  List,
+  Newspaper,
+  Question,
+  Scales,
+  SignOut,
+  UsersThree,
+  User,
+  X,
+} from "./icons"
+
+const content = [
+  { href: "/admin/news", label: "News", Icon: Newspaper },
+  { href: "/admin/events", label: "Events", Icon: CalendarBlank },
+  { href: "/admin/documents", label: "CBA library", Icon: Books },
+  { href: "/admin/wages", label: "Wages", Icon: Coins },
+  { href: "/admin/faqs", label: "FAQs", Icon: Question },
+  { href: "/admin/leadership", label: "Leadership", Icon: User },
+  { href: "/admin/legal", label: "Legal pages", Icon: Scales },
+]
+
+/**
+ * Workspace sidebar: the content types as pages. On phones it folds behind a
+ * menu button and opens over the page.
+ */
+export function Sidebar({ staff, newApplications }: { staff: Staff; newApplications: number }) {
+  const [open, setOpen] = useState(false)
+  const path = usePathname()
+  // Close the drawer after moving to another page.
+  const [lastPath, setLastPath] = useState(path)
+  if (path !== lastPath) {
+    setLastPath(path)
+    setOpen(false)
+  }
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open])
+
+  const close = () => setOpen(false)
+  const icon = "h-[18px] w-[18px] shrink-0 text-ws-muted"
+
+  return (
+    <>
+      {/* Phone bar */}
+      <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-ws-line bg-ws-page px-3 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={open}
+          aria-controls="ws-sidebar"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-ws-hover"
+        >
+          <List className="h-5 w-5" aria-hidden />
+          <span className="sr-only">Open menu</span>
+        </button>
+        <span className="text-[15px] font-semibold">CEAZ dashboard</span>
+      </header>
+
+      {open && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={close} aria-hidden />}
+
+      <nav
+        id="ws-sidebar"
+        aria-label="Dashboard"
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0",
+          open ? "translate-x-0 shadow-[0_8px_32px_rgb(0_0_0/0.16)]" : "-translate-x-full",
+        )}
+      >
+        <div className="mb-3 flex items-center gap-2.5 px-2 py-1.5">
+          <Image src="/brand/ceaz-mark.png" alt="" width={28} height={28} className="rounded" />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[15px] font-semibold">CEAZ</p>
+            <p className="truncate text-xs text-ws-muted">Website content</p>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-ws-hover lg:hidden"
+          >
+            <X className="h-4 w-4" aria-hidden />
+            <span className="sr-only">Close menu</span>
+          </button>
+        </div>
+
+        <ul className="space-y-0.5">
+          <li>
+            <NavLink href="/admin" exact onNavigate={close}>
+              <House className={icon} aria-hidden /> Home
+            </NavLink>
+          </li>
+        </ul>
+
+        <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Members</p>
+        <ul>
+          <li>
+            <NavLink href="/admin/applications" onNavigate={close}>
+              <IdentificationCard className={icon} aria-hidden /> Applications
+              {newApplications > 0 && (
+                <span className="ml-auto rounded bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground tabular-nums">
+                  {newApplications}
+                  <span className="sr-only"> new</span>
+                </span>
+              )}
+            </NavLink>
+          </li>
+        </ul>
+
+        <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Content</p>
+        <ul className="space-y-0.5">
+          {content.map(({ href, label, Icon }) => (
+            <li key={href}>
+              <NavLink href={href} onNavigate={close}>
+                <Icon className={icon} aria-hidden /> {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+
+        {staff.role === "admin" && (
+          <>
+            <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Admin</p>
+            <ul className="space-y-0.5">
+              <li>
+                <NavLink href="/admin/people" onNavigate={close}>
+                  <UsersThree className={icon} aria-hidden /> People
+                </NavLink>
+              </li>
+              <li>
+                <NavLink href="/admin/activity" onNavigate={close}>
+                  <ClockCounterClockwise className={icon} aria-hidden /> Audit log
+                </NavLink>
+              </li>
+            </ul>
+          </>
+        )}
+
+        <div className="mt-auto space-y-0.5 border-t border-ws-line pt-3">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-9 items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover"
+          >
+            <ArrowSquareOut className={icon} aria-hidden /> View the website
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <div className="flex items-center gap-2.5 px-2.5 py-2">
+            <span
+              aria-hidden
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ws-select text-xs font-semibold text-primary"
+            >
+              {initials(staff.name)}
+            </span>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-sm font-medium">{staff.name}</p>
+              <p className="truncate text-xs text-ws-muted">{staff.role === "admin" ? "Admin" : "Editor"}</p>
+            </div>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+              >
+                <SignOut className="h-4 w-4" aria-hidden />
+                <span className="sr-only">Sign out</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </nav>
+    </>
+  )
+}
+
+function initials(name: string) {
+  const parts = name.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean)
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "C"
+}

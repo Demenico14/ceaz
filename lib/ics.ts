@@ -1,4 +1,4 @@
-import type { EventItem } from "@/content/events"
+import type { EventItem } from "@/content/schema"
 import { site } from "@/content/site"
 
 /** Escape text for iCalendar (RFC 5545). */

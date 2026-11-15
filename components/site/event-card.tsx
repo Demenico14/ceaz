@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { MapPin } from "@/components/site/icons"
-import type { EventItem } from "@/content/events"
+import type { EventItem } from "@/content/schema"
 import { formatDate } from "@/lib/format"
 import { Badge } from "./badge"
 import { Text } from "./text"

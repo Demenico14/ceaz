@@ -31,6 +31,8 @@ function originOf(value) {
 
 const analyticsOrigin = originOf(process.env.NEXT_PUBLIC_ANALYTICS_SRC)
 const formsOrigin = originOf(process.env.NEXT_PUBLIC_FORMS_ENDPOINT)
+// Supabase: PDFs and photos uploaded from the dashboard, and direct uploads from it.
+const supabaseOrigin = originOf(process.env.NEXT_PUBLIC_SUPABASE_URL)
 
 /**
  * Content Security Policy. Only this site's own files run, plus the few
@@ -45,9 +47,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${analyticsOrigin}`.trim(),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
   "font-src 'self'",
-  `connect-src 'self' ${analyticsOrigin} ${formsOrigin}`.replace(/\s+/g, " ").trim(),
+  `connect-src 'self' ${analyticsOrigin} ${formsOrigin} ${supabaseOrigin}`.replace(/\s+/g, " ").trim(),
   "frame-src https://www.facebook.com https://www.google.com https://maps.google.com",
   `form-action 'self' ${formsOrigin}`.trim(),
   "frame-ancestors 'none'",
@@ -78,6 +80,10 @@ const nextConfig = {
   images: {
     // The image optimiser needs a Node server; a static export serves files as-is.
     unoptimized: isExport,
+    // Photos uploaded in the dashboard are stored in Supabase Storage.
+    remotePatterns: supabaseOrigin
+      ? [{ protocol: "https", hostname: new URL(supabaseOrigin).hostname, pathname: "/storage/v1/object/public/**" }]
+      : [],
     // AVIF where the browser supports it (roughly a third smaller than WebP), WebP otherwise.
     formats: ["image/avif", "image/webp"],
   },
@@ -101,6 +107,14 @@ const nextConfig = {
               source,
               headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
             })),
+            // The content dashboard is private: never indexed, never cached by browsers.
+            {
+              source: "/admin/:path*",
+              headers: [
+                { key: "X-Robots-Tag", value: "noindex, nofollow" },
+                { key: "Cache-Control", value: "private, no-store" },
+              ],
+            },
             {
               source: "/.well-known/security.txt",
               headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],

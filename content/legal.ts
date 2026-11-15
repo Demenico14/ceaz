@@ -1,6 +1,6 @@
 import { site } from "./site"
 import { tbc } from "./placeholder"
-import type { Block } from "./news"
+import type { Block } from "./schema"
 
 /**
  * LEGAL PAGES — DRAFTS. Have them reviewed by a qualified data protection

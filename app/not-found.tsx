@@ -4,6 +4,7 @@ import { Section } from "@/components/site/section"
 import { ButtonLink } from "@/components/site/button-link"
 import { LinkCard } from "@/components/site/link-card"
 import { Search } from "@/components/site/icons"
+import { SiteChrome } from "@/components/site/site-chrome"
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <>
+    <SiteChrome>
       <PageHero
         title="We can't find that page"
         intro={<p>It may have moved, or the link may be wrong. These pages might help.</p>}
@@ -70,6 +71,6 @@ export default function NotFound() {
           </li>
         </ul>
       </Section>
-    </>
+    </SiteChrome>
   )
 }

@@ -1,0 +1,42 @@
+/** Words for the audit log: which part of the site a change was in, and where to open it. */
+export const auditAreas: Record<string, { label: string; href?: (rowId: string) => string }> = {
+  news: { label: "News", href: (id) => `/admin/news/${id}` },
+  events: { label: "Events", href: (id) => `/admin/events/${id}` },
+  documents: { label: "CBA library", href: (id) => `/admin/documents/${id}` },
+  wage_schedules: { label: "Wages", href: (id) => `/admin/wages/${id}` },
+  faq_groups: { label: "FAQs", href: () => "/admin/faqs" },
+  faq_items: { label: "FAQs", href: () => "/admin/faqs" },
+  leaders: { label: "Leadership", href: (id) => `/admin/leadership/${id}` },
+  settings: { label: "Leadership", href: () => "/admin/leadership" },
+  legal_pages: { label: "Legal pages", href: (slug) => `/admin/legal/${slug}` },
+  membership_applications: { label: "Applications", href: (id) => `/admin/applications/${id}` },
+  profiles: { label: "People", href: () => "/admin/people" },
+}
+
+const fieldNames: Record<string, string> = {
+  title: "title",
+  slug: "web address",
+  body: "text",
+  excerpt: "summary",
+  summary: "summary",
+  sections: "sections",
+  rows: "wage figures",
+  allowances: "allowances",
+  verified_by: "checker",
+  notes: "notes",
+  status: "status",
+  file_url: "PDF",
+  photo_url: "photo",
+  question: "question",
+  answer: "answer",
+  position: "order",
+  full_name: "name",
+}
+
+/** "title, text and PDF" from the changed-field list. */
+export function describeChanges(changes: Record<string, unknown> | null): string {
+  const keys = Object.keys(changes ?? {}).filter((k) => k !== "status" && k !== "role")
+  if (!keys.length) return ""
+  const names = [...new Set(keys.map((k) => fieldNames[k] ?? k.replace(/_/g, " ")))]
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+}

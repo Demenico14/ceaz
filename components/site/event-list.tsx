@@ -1,7 +1,7 @@
 "use client"
 
 import { useId } from "react"
-import type { EventItem } from "@/content/events"
+import type { EventItem } from "@/content/schema"
 import { rangeLabel, usePagination } from "@/lib/use-pagination"
 import { EventCard } from "./event-card"
 import { Pagination } from "./pagination"

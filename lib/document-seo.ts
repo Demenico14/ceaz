@@ -1,4 +1,4 @@
-import type { CbaDocument } from "@/content/documents"
+import type { CbaDocument } from "@/content/schema"
 
 /** Search title: "S.I. 25 of 2022: Catering CBA (General Conditions)", without repeating the number. */
 export function seoTitle(doc: Pick<CbaDocument, "title" | "type" | "siNumber">) {

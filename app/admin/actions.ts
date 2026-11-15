@@ -1,0 +1,528 @@
+"use server"
+
+import { revalidatePath, updateTag } from "next/cache"
+import { z } from "zod"
+import { getStaff } from "@/lib/admin/session"
+import { collections, isCollectionKey } from "@/lib/admin/collections"
+import { entrySchemas, fieldErrors, slugify } from "@/lib/admin/validation"
+import { staffClient } from "@/lib/supabase/server"
+import { CONTENT_TAG } from "@/lib/supabase/env"
+
+/**
+ * Dashboard actions. Each one checks who is signed in, validates the input,
+ * and writes as that person, so Row Level Security applies too. After any
+ * change the public site's cached pages are expired, so the change shows on
+ * the next visit.
+ */
+
+export type ActionResult =
+  | { ok: true; id?: string; slug?: string; message?: string }
+  | { ok: false; error: string; fields?: Record<string, string> }
+
+const NOT_SIGNED_IN: ActionResult = { ok: false, error: "Your session has ended. Sign in again, then retry." }
+const ADMINS_ONLY: ActionResult = { ok: false, error: "Only admins can do this. Ask an admin." }
+
+/** Expire every cached public page that could show content. */
+async function refreshSite() {
+  updateTag(CONTENT_TAG)
+  revalidatePath("/", "layout")
+}
+
+/** Database errors in words staff can act on. */
+function explain(error: { code?: string; message: string }): string {
+  if (error.code === "23505") {
+    if (error.message.includes("slug")) return "Another entry already uses this web address. Change it and save again."
+    if (error.message.includes("one_main_agreement"))
+      return "Another document is already the current main agreement. Untick it there first."
+    if (error.message.includes("one_current")) return "Another schedule is already current. Archive it first."
+    return "This would create a duplicate. Change it and save again."
+  }
+  if (error.code === "42501") return "You don't have permission to do this. Ask an admin."
+  if (error.code === "23514" && error.message.includes("current_needs_checker"))
+    return "A current wage schedule must name who checked the figures."
+  return `Could not save: ${error.message}`
+}
+
+/* ------------------------------------------------------------ news, events, CBA library */
+
+export async function saveEntry(
+  key: string,
+  id: string | null,
+  values: Record<string, unknown>,
+  intent: "save" | "publish" | "unpublish" = "save",
+): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
+
+  const input = { ...values }
+  if (!input.slug && typeof input.title === "string") input.slug = slugify(input.title)
+  const parsed = entrySchemas[key].safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: "Some fields need attention.", fields: fieldErrors(parsed.error) }
+  }
+
+  const row: Record<string, unknown> = { ...parsed.data }
+  if (intent === "publish") row.status = "published"
+  if (intent === "unpublish") row.status = "draft"
+
+  const supabase = await staffClient()
+  const table = collections[key].table
+  const query = id
+    ? supabase.from(table).update(row).eq("id", id).select("id, slug").single()
+    : supabase.from(table).insert(row).select("id, slug").single()
+  const { data, error } = await query
+  if (error) return { ok: false, error: explain(error), fields: error.message.includes("slug") ? { slug: explain(error) } : undefined }
+
+  await refreshSite()
+  const message =
+    intent === "publish" ? "Published. It's on the site now." : intent === "unpublish" ? "Moved back to draft. It's off the site." : "Saved."
+  return { ok: true, id: data.id, slug: data.slug, message }
+}
+
+export async function deleteEntry(key: string, id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
+  const supabase = await staffClient()
+  const { error, count } = await supabase.from(collections[key].table).delete({ count: "exact" }).eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  if (!count) return { ok: false, error: "Nothing was deleted. It may already be gone." }
+  await refreshSite()
+  return { ok: true, message: "Deleted." }
+}
+
+/* ------------------------------------------------------------ uploads */
+
+const uploadSchema = z.object({
+  bucket: z.enum(["documents", "images"]),
+  name: z.string().min(1).max(200),
+  type: z.string(),
+  size: z.number().positive(),
+})
+
+/**
+ * A one-time upload address for a PDF or photo. The browser sends the file
+ * straight to Supabase Storage, so large PDFs don't pass through this server.
+ */
+export async function createUpload(
+  input: z.input<typeof uploadSchema>,
+): Promise<ActionResult & { uploadUrl?: string; publicUrl?: string }> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  const parsed = uploadSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: "That file can't be uploaded." }
+  const { bucket, name, type, size } = parsed.data
+  const rules =
+    bucket === "documents"
+      ? { types: ["application/pdf"], max: 25 * 1024 * 1024, words: "a PDF under 25 MB" }
+      : { types: ["image/jpeg", "image/png", "image/webp"], max: 8 * 1024 * 1024, words: "a JPEG, PNG or WebP photo under 8 MB" }
+  if (!rules.types.includes(type) || size > rules.max) return { ok: false, error: `Choose ${rules.words}.` }
+
+  const ext = bucket === "documents" ? "pdf" : (type.split("/")[1] ?? "jpg").replace("jpeg", "jpg")
+  const base = slugify(name.replace(/\.[a-z0-9]+$/i, "")) || "file"
+  const path = `${new Date().toISOString().slice(0, 10)}/${base}-${crypto.randomUUID().slice(0, 8)}.${ext}`
+
+  const supabase = await staffClient()
+  const { data, error } = await supabase.storage.from(bucket).createSignedUploadUrl(path)
+  if (error) return { ok: false, error: `Upload could not start: ${error.message}` }
+  const { data: pub } = supabase.storage.from(bucket).getPublicUrl(path)
+  return { ok: true, uploadUrl: data.signedUrl, publicUrl: pub.publicUrl }
+}
+
+/* ------------------------------------------------------------ sign out */
+
+export async function signOut() {
+  const supabase = await staffClient()
+  await supabase.auth.signOut()
+  const { redirect } = await import("next/navigation")
+  redirect("/admin/login")
+}
+
+/* ------------------------------------------------------------ legal pages */
+
+const legalInput = z.object({
+  title: z.string().trim().min(2, "Add a title"),
+  intro: z.string().trim(),
+  lastUpdated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date of this version"),
+  isDraft: z.boolean(),
+  sections: z
+    .array(z.object({ heading: z.string().trim().min(1, "Every section needs a heading"), body: z.string().trim() }))
+    .min(1, "Keep at least one section"),
+})
+
+export async function saveLegalPage(slug: string, input: z.input<typeof legalInput>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (!["privacy", "terms", "cookies"].includes(slug)) return { ok: false, error: "Unknown page." }
+  const parsed = legalInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
+  const { title, intro, lastUpdated, isDraft, sections } = parsed.data
+  const supabase = await staffClient()
+  const { error } = await supabase
+    .from("legal_pages")
+    .update({ title, intro, last_updated: lastUpdated, is_draft: isDraft, sections })
+    .eq("slug", slug)
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  return { ok: true, message: "Saved. The page on the website is updated." }
+}
+
+/* ------------------------------------------------------------ FAQs */
+
+const faqInput = z.array(
+  z.object({
+    id: z.string().uuid().optional(),
+    title: z.string().trim().min(2, "Every group needs a title"),
+    items: z.array(
+      z.object({
+        id: z.string().uuid().optional(),
+        question: z.string().trim().min(5, "Every question needs at least 5 characters"),
+        answer: z.string().trim().min(5, "Every question needs an answer"),
+        links: z.array(z.object({ label: z.string().trim().min(1), href: z.string().trim().min(1) })).default([]),
+      }),
+    ),
+  }),
+)
+
+/** Saves the whole FAQ page in its new order. Removing questions or groups is for admins. */
+export async function saveFaqs(input: z.input<typeof faqInput>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  const parsed = faqInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const supabase = await staffClient()
+
+  const [{ data: oldGroups }, { data: oldItems }] = await Promise.all([
+    supabase.from("faq_groups").select("id"),
+    supabase.from("faq_items").select("id"),
+  ])
+  const keepGroups = new Set(parsed.data.flatMap((g) => (g.id ? [g.id] : [])))
+  const keepItems = new Set(parsed.data.flatMap((g) => g.items.flatMap((i) => (i.id ? [i.id] : []))))
+  const goneGroups = (oldGroups ?? []).filter((g) => !keepGroups.has(g.id)).map((g) => g.id)
+  const goneItems = (oldItems ?? []).filter((i) => !keepItems.has(i.id)).map((i) => i.id)
+  if ((goneGroups.length || goneItems.length) && staff.role !== "admin") {
+    return { ok: false, error: "Only admins can remove questions or groups. Ask an admin, or put them back." }
+  }
+
+  for (const [gi, g] of parsed.data.entries()) {
+    const groupRow = { title: g.title, position: gi }
+    const res = g.id
+      ? await supabase.from("faq_groups").update(groupRow).eq("id", g.id).select("id").single()
+      : await supabase.from("faq_groups").insert(groupRow).select("id").single()
+    if (res.error) return { ok: false, error: explain(res.error) }
+    const groupId = res.data.id
+    for (const [ii, item] of g.items.entries()) {
+      const row = { group_id: groupId, question: item.question, answer: item.answer, links: item.links, position: ii }
+      const r = item.id
+        ? await supabase.from("faq_items").update(row).eq("id", item.id)
+        : await supabase.from("faq_items").insert(row)
+      if (r.error) return { ok: false, error: explain(r.error) }
+    }
+  }
+  if (goneItems.length) {
+    const { error } = await supabase.from("faq_items").delete().in("id", goneItems)
+    if (error) return { ok: false, error: explain(error) }
+  }
+  if (goneGroups.length) {
+    const { error } = await supabase.from("faq_groups").delete().in("id", goneGroups)
+    if (error) return { ok: false, error: explain(error) }
+  }
+  await refreshSite()
+  return { ok: true, message: "Saved. The FAQ page is updated." }
+}
+
+/* ------------------------------------------------------------ leadership */
+
+const leaderInput = z.object({
+  section: z.enum(["president", "executive", "secretariat"]),
+  name: z.string().trim().min(2, "Add the name"),
+  role: z.string().trim().min(2, "Add the role"),
+  organisation: z.string().trim(),
+  bio: z.array(z.string()).transform((v) => v.map((p) => p.trim()).filter(Boolean)),
+  photo_url: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
+  approval_note: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
+  position: z.number().int().min(0).default(0),
+})
+
+export async function saveLeader(id: string | null, input: z.input<typeof leaderInput>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  const parsed = leaderInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
+  const supabase = await staffClient()
+  const res = id
+    ? await supabase.from("leaders").update(parsed.data).eq("id", id).select("id").single()
+    : await supabase.from("leaders").insert(parsed.data).select("id").single()
+  if (res.error) {
+    if (res.error.code === "23505") return { ok: false, error: "There is already a President. Edit that entry instead." }
+    return { ok: false, error: explain(res.error) }
+  }
+  await refreshSite()
+  return { ok: true, id: res.data.id, message: "Saved. The Leadership page is updated." }
+}
+
+export async function deleteLeader(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  const supabase = await staffClient()
+  const { error } = await supabase.from("leaders").delete().eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  return { ok: true, message: "Removed." }
+}
+
+export async function saveQuote(input: { text: string; attribution: string }): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  const parsed = z
+    .object({ text: z.string().trim().min(1, "Add the quote"), attribution: z.string().trim().min(1, "Add who said it") })
+    .safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const supabase = await staffClient()
+  const { error } = await supabase.from("settings").upsert({ key: "president_quote", value: parsed.data })
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  return { ok: true, message: "Quote saved." }
+}
+
+/* ------------------------------------------------------------ wages */
+
+const rateInput = z
+  .union([z.number(), z.string()])
+  .nullish()
+  .transform((v, ctx) => {
+    if (v === null || v === undefined || v === "") return null
+    const n = typeof v === "number" ? v : Number(String(v).replace(/,/g, ""))
+    if (!Number.isFinite(n) || n < 0) {
+      ctx.addIssue({ code: "custom", message: "Rates must be numbers, with no currency sign" })
+      return z.NEVER
+    }
+    return Math.round(n * 100) / 100
+  })
+
+const scheduleInput = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Short ID: lowercase letters, numbers and hyphens, e.g. nec-circular-july-2026"),
+  title: z.string().trim().min(5, "Add a title, e.g. Minimum wages from 1 July 2026"),
+  effective_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date it takes effect"),
+  effective_to: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v : null)),
+  source_instrument: z.string().trim().min(2, "Name the instrument or circular the figures come from"),
+  source_document_slug: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
+  currency: z.enum(["USD", "ZiG"]),
+  payment_note: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
+  rows: z
+    .array(
+      z.object({
+        grade: z.string().trim().min(1, "Every row needs a grade"),
+        examples: z
+          .string()
+          .nullish()
+          .transform((v) => (v && v.trim() ? v.trim() : undefined)),
+        rates: z.object({ "1A": rateInput, "1": rateInput, "2": rateInput }),
+      }),
+    )
+    .min(1, "Add at least one grade"),
+  allowances: z.array(
+    z.object({
+      name: z.string().trim().min(1, "Every allowance needs a name"),
+      amount: z.coerce.number().nonnegative("Allowance amounts must be numbers"),
+      unit: z.string().trim().min(1),
+      note: z
+        .string()
+        .nullish()
+        .transform((v) => (v && v.trim() ? v.trim() : undefined)),
+    }),
+  ),
+  notes: z.array(z.string()).transform((v) => v.map((n) => n.trim()).filter(Boolean)),
+  verified_by: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
+})
+
+/**
+ * Saves a wage schedule. Editors keep schedules as drafts; making one current
+ * (and archiving the one it replaces) is for admins, and needs a named checker.
+ */
+export async function saveSchedule(
+  id: string | null,
+  input: z.input<typeof scheduleInput>,
+  intent: "save" | "make-current" | "archive" | "back-to-draft" = "save",
+): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (intent !== "save" && staff.role !== "admin") return ADMINS_ONLY
+  const parsed = scheduleInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
+  if (intent === "make-current" && !parsed.data.verified_by) {
+    return {
+      ok: false,
+      error: "Before it goes live, add who checked every figure against the signed source, and when.",
+      fields: { verified_by: "Required before the schedule goes live" },
+    }
+  }
+  const supabase = await staffClient()
+  const row: Record<string, unknown> = { ...parsed.data }
+  if (intent === "archive") row.status = "superseded"
+  if (intent === "back-to-draft") row.status = "draft"
+
+  const saved = id
+    ? await supabase.from("wage_schedules").update(row).eq("id", id).select("id").single()
+    : await supabase.from("wage_schedules").insert({ ...row, status: "draft" }).select("id").single()
+  if (saved.error) return { ok: false, error: explain(saved.error) }
+
+  if (intent === "make-current") {
+    // The schedule it replaces moves to the archive, ending the day before.
+    const { data: live } = await supabase.from("wage_schedules").select("id, effective_to").eq("status", "current").neq("id", saved.data.id)
+    for (const old of live ?? []) {
+      const dayBefore = new Date(`${parsed.data.effective_from}T12:00:00Z`)
+      dayBefore.setUTCDate(dayBefore.getUTCDate() - 1)
+      const { error } = await supabase
+        .from("wage_schedules")
+        .update({ status: "superseded", effective_to: old.effective_to ?? dayBefore.toISOString().slice(0, 10) })
+        .eq("id", old.id)
+      if (error) return { ok: false, error: explain(error) }
+    }
+    const { error } = await supabase.from("wage_schedules").update({ status: "current" }).eq("id", saved.data.id)
+    if (error) return { ok: false, error: explain(error) }
+  }
+
+  await refreshSite()
+  const message = {
+    save: "Saved.",
+    "make-current": "Live. The wages page and home page banner now show this schedule.",
+    archive: "Moved to the archive.",
+    "back-to-draft": "Back to draft. It's off the website.",
+  }[intent]
+  return { ok: true, id: saved.data.id, message }
+}
+
+export async function deleteSchedule(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  const supabase = await staffClient()
+  const { error } = await supabase.from("wage_schedules").delete().eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  return { ok: true, message: "Deleted." }
+}
+
+/* ------------------------------------------------------------ people (admins only) */
+
+const inviteInput = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  name: z.string().trim().min(2, "Add their name").max(80),
+  role: z.enum(["editor", "admin"]),
+})
+
+/** Emails an invitation; the person chooses their own password from the link. */
+export async function inviteStaff(input: z.input<typeof inviteInput>, origin: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  const parsed = inviteInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
+  let service
+  try {
+    const { serviceClient } = await import("@/lib/supabase/service")
+    service = serviceClient()
+  } catch {
+    return { ok: false, error: "Invitations aren't set up yet: the server needs SUPABASE_SERVICE_ROLE_KEY (see docs/content-dashboard.md)." }
+  }
+  const site = /^https?:\/\//.test(origin) ? origin : (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+  const { error } = await service.auth.admin.inviteUserByEmail(parsed.data.email, {
+    data: { full_name: parsed.data.name, role: parsed.data.role },
+    redirectTo: `${site}/admin/auth/confirm?next=/admin/set-password`,
+  })
+  if (error) {
+    return {
+      ok: false,
+      error: /already/i.test(error.message) ? "That email already has an account." : `Could not send the invitation: ${error.message}`,
+    }
+  }
+  return { ok: true, message: `Invitation sent to ${parsed.data.email}. The link works once and expires in 24 hours.` }
+}
+
+export async function setStaffRole(id: string, role: "editor" | "admin"): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (id === staff.id) return { ok: false, error: "You can't change your own role. Ask another admin." }
+  if (role !== "editor" && role !== "admin") return { ok: false, error: "Unknown role." }
+  const supabase = await staffClient()
+  const { error } = await supabase.from("profiles").update({ role }).eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  revalidatePath("/admin/people")
+  return { ok: true, message: role === "admin" ? "Now an admin." : "Now an editor." }
+}
+
+export async function removeStaff(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (id === staff.id) return { ok: false, error: "You can't remove yourself. Ask another admin." }
+  let service
+  try {
+    const { serviceClient } = await import("@/lib/supabase/service")
+    service = serviceClient()
+  } catch {
+    return { ok: false, error: "Removing people needs SUPABASE_SERVICE_ROLE_KEY on the server." }
+  }
+  const { error } = await service.auth.admin.deleteUser(id)
+  if (error) return { ok: false, error: `Could not remove them: ${error.message}` }
+  revalidatePath("/admin/people")
+  return { ok: true, message: "Removed. They can no longer sign in." }
+}
+
+/* ------------------------------------------------------------ membership applications */
+
+const applicationUpdate = z.object({
+  status: z.enum(["new", "contacted", "approved", "declined"]),
+  notes: z.string().max(5000, "Keep notes under 5,000 characters"),
+})
+
+/** Staff record where an application stands, with internal notes (never shown to the applicant). */
+export async function updateApplication(id: string, input: z.input<typeof applicationUpdate>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  const parsed = applicationUpdate.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const supabase = await staffClient()
+  const { error, count } = await supabase.from("membership_applications").update(parsed.data, { count: "exact" }).eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  if (!count) return { ok: false, error: "That application no longer exists." }
+  revalidatePath("/admin/applications", "layout")
+  return { ok: true, message: "Saved." }
+}
+
+export async function deleteApplication(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  const supabase = await staffClient()
+  const { error } = await supabase.from("membership_applications").delete().eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  revalidatePath("/admin/applications", "layout")
+  return { ok: true, message: "Deleted." }
+}

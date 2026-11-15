@@ -63,7 +63,13 @@ app/globals.css   THEME: all colours and fonts in one place
 
 ## Editing content
 
-Open the file in `content/`, change the text between the quotes, save, and redeploy.
+**News, events, the CBA library, wages, FAQs, leadership and the legal pages are
+edited in the content dashboard at `/admin`** (Supabase-backed, no redeploy
+needed). Setup and how-to: [docs/content-dashboard.md](docs/content-dashboard.md).
+Membership applications from the website also arrive there.
+
+Everything else (home page text, services, navigation, contact details and so on):
+open the file in `content/`, change the text between the quotes, save, and redeploy.
 TypeScript checks the structure for you: if `pnpm typecheck` fails, a comma or quote is missing.
 
 **Placeholders.** Anything unconfirmed is written as `tbc("what is needed")` or
@@ -207,6 +213,10 @@ See `.env.example`. Never commit `.env.local`.
 | `NEXT_PUBLIC_ANALYTICS_SRC`, `NEXT_PUBLIC_ANALYTICS_DOMAIN` | Optional analytics, consent-gated |
 | `NEXT_PUBLIC_FORMS_ENDPOINT` | Static export only: URL the forms POST JSON to |
 | `NEXT_OUTPUT` | `standalone` or `export` (see below); empty for a normal Node build |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Content dashboard and site content (Supabase) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Stores membership applications; invites and removes dashboard users |
+
+The dashboard needs a server (Vercel or Node). A static export (`NEXT_OUTPUT=export`) has no dashboard.
 
 ## Deploy
 
@@ -293,12 +303,12 @@ Built in, nothing to switch on:
 
 Out of scope for this build, in suggested order:
 
-1. **Database.** Tables for membership applications, contact messages and alert subscriptions
-   (Supabase or MySQL), connected in `lib/adapters/*`. Store data where the POTRAZ licence says.
+1. **Database.** Membership applications are stored in Supabase (done). Still to do: contact
+   messages and alert subscriptions, in `lib/adapters/*`. Store data where the POTRAZ licence says.
 2. **Email notifications.** Alert admin@ceaz.co.zw on each application or message, and send an
    acknowledgement to the applicant.
-3. **Admin approval dashboard.** Review, approve or reject applications, record payment status,
-   export lists. Role-based access.
+3. **Applications follow-up.** The dashboard lists applications with status and notes (done).
+   Still to do: payment status and exporting lists.
 4. **Member login and portal.** Members-only downloads (templates, full documents), profile
    updates, Labour Desk query history.
 5. **Paynow payments.** Membership fees and event tickets in USD and ZiG (EcoCash, OneMoney,
@@ -306,5 +316,4 @@ Out of scope for this build, in suggested order:
    members. Never store card data.
 6. **Opt-in alerts.** Email wage-gazette alerts, with unsubscribe.
 7. **Shared rate limiting** (database or Redis) once more than one server runs.
-8. **Content management.** If non-developers will edit often, move `content/` into a CMS.
 9. **Wage calculator**, once structured wage data is published.

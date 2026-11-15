@@ -161,3 +161,13 @@ These are used on the site now. CEAZ should still review the wording:
 - NEC Catering contact details and portals.
 - Emails admin@ceaz.co.zw and accounts@ceaz.co.zw.
 - Archived 2022 Grade 1 wages (S.I. 51/2023), shown only as superseded.
+
+## Content dashboard setup (see docs/content-dashboard.md)
+
+| | Item |
+|---|---|
+| 🔴 | Add `SUPABASE_SERVICE_ROLE_KEY` (Supabase secret key) to Vercel and `.env.local`. Without it, membership applications are not stored and invitations can't be sent |
+| 🔴 | Supabase Auth: set the Site URL and redirect URLs, turn off public sign-ups, update the Invite and Reset password email templates |
+| 🔴 | Supabase Auth: set up custom SMTP so invitations and password resets arrive reliably |
+| | Turn on leaked-password protection in Supabase Auth if the plan allows |
+
