@@ -42,7 +42,7 @@ const components: Components = {
   h3: ({ children }) => <h3>{children}</h3>,
   a: ({ href = "", children }) => {
     const label = Children.count(children) > 0 ? children : href
-    if (href.startsWith("/") || href.startsWith("#")) {
+    if ((href.startsWith("/") && !href.startsWith("//")) || href.startsWith("#")) {
       return (
         <Link href={href} className="text-primary underline underline-offset-4">
           {label}

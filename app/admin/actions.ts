@@ -270,6 +270,13 @@ export async function saveFaqs(input: z.input<typeof faqInput>): Promise<ActionR
 
 /* ------------------------------------------------------------ leadership */
 
+/** A photo uploaded through the dashboard, or one of the site's own images. */
+function isSafePhoto(url: string) {
+  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")
+  if (supabase && url.startsWith(`${supabase}/storage/v1/object/public/images/`)) return true
+  return /^\/images\/[\w./-]+$/.test(url) && !url.includes("..")
+}
+
 const leaderInput = z.object({
   section: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Choose a section"),
   name: z.string().trim().min(2, "Add the name"),
@@ -279,7 +286,8 @@ const leaderInput = z.object({
   photo_url: z
     .string()
     .nullish()
-    .transform((v) => (v && v.trim() ? v.trim() : null)),
+    .transform((v) => (v && v.trim() ? v.trim() : null))
+    .refine((v) => v === null || isSafePhoto(v), "Upload the photo here; links to photos on other websites can't be used."),
   approval_note: z
     .string()
     .nullish()
@@ -808,7 +816,12 @@ export async function searchDashboard(query: string): Promise<SearchHit[]> {
   const [news, events, docs, wages, faqs, leaders, apps, msgs] = await Promise.all([
     supabase.from("news").select("id, title, status").ilike("title", like).limit(n),
     supabase.from("events").select("id, title, status").ilike("title", like).limit(n),
-    supabase.from("documents").select("id, title, status").ilike("title", like).limit(n),
+    supabase
+      .from("documents")
+      .select("id, title, status, si_number, year")
+      .or(`title.ilike.${like},si_number.ilike.${like},summary.ilike.${like},type.ilike.${like},effective_date.ilike.${like}`)
+      .order("sort_date", { ascending: false })
+      .limit(8),
     supabase.from("wage_schedules").select("id, title, status").ilike("title", like).limit(n),
     supabase.from("faq_items").select("id, question").ilike("question", like).limit(n),
     supabase.from("leaders").select("id, name, role").ilike("name", like).limit(n),
@@ -827,7 +840,12 @@ export async function searchDashboard(query: string): Promise<SearchHit[]> {
   return [
     ...(news.data ?? []).map((r) => ({ kind: "News", title: r.title || "Untitled", detail: state(r.status), href: `/admin/news/${r.id}` })),
     ...(events.data ?? []).map((r) => ({ kind: "Events", title: r.title || "Untitled", detail: state(r.status), href: `/admin/events/${r.id}` })),
-    ...(docs.data ?? []).map((r) => ({ kind: "CBA library", title: r.title || "Untitled", detail: state(r.status), href: `/admin/documents/${r.id}` })),
+    ...(docs.data ?? []).map((r) => ({
+      kind: "CBA library",
+      title: r.title || "Untitled",
+      detail: [r.si_number, r.year, state(r.status)].filter(Boolean).join(" · "),
+      href: `/admin/documents/${r.id}`,
+    })),
     ...(wages.data ?? []).map((r) => ({ kind: "Wages", title: r.title || "Wage schedule", detail: state(r.status), href: `/admin/wages/${r.id}` })),
     ...(faqs.data ?? []).map((r) => ({ kind: "FAQs", title: r.question, detail: "Question", href: "/admin/faqs" })),
     ...(leaders.data ?? []).map((r) => ({ kind: "Leadership", title: r.name, detail: r.role, href: `/admin/leadership/${r.id}` })),

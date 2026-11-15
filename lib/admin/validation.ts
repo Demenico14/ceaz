@@ -18,7 +18,7 @@ const optional = z
   .nullish()
   .transform((v) => (v && v.trim() ? v.trim() : null))
 const optionalUrl = optional.refine(
-  (v) => v === null || /^(https?:\/\/|\/)/.test(v),
+  (v) => v === null || /^(https?:\/\/|\/(?!\/))/.test(v),
   "Use a full web address starting https://",
 )
 const bool = z.union([z.boolean(), z.enum(["true", "false"]).transform((v) => v === "true")])

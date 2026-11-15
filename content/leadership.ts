@@ -46,8 +46,12 @@ export async function getLeadership(): Promise<Leadership> {
   if (leaders.error) throw new Error(`Could not load leadership from Supabase: ${leaders.error.message}`)
   if (quote.error) throw new Error(`Could not load the President's quote from Supabase: ${quote.error.message}`)
   if (sections.error) throw new Error(`Could not load leadership sections from Supabase: ${sections.error.message}`)
+  // A photo from anywhere but our own storage or images would break the page: show initials instead.
+  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? ""
+  const safePhoto = (url: string | null) =>
+    url && ((supabase && url.startsWith(`${supabase}/storage/v1/object/public/images/`)) || /^\/images\/[\w./-]+$/.test(url)) ? url : null
   const toLeader = (r: (typeof leaders.data)[number]) =>
-    leaderSchema.parse({ ...r, photo: r.photo_url, approvalNote: r.approval_note })
+    leaderSchema.parse({ ...r, photo: safePhoto(r.photo_url), approvalNote: r.approval_note })
   const bySection = (s: string) => leaders.data.filter((r) => r.section === s).map(toLeader)
   const president = bySection("president")[0] ?? leaderSchema.parse({ name: "[CEAZ to supply: President]", role: "President", organisation: "-" })
   const presidentQuote = leadershipFileSchema.shape.presidentQuote.parse(

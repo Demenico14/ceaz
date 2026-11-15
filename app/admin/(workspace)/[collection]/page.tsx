@@ -42,7 +42,12 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     .order(sortColumns[sort.key], { ascending: sort.asc, nullsFirst: false })
     .order("updated_at", { ascending: false })
   const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
-  if (term) query = query.ilike("title", `%${term}%`)
+  if (term) {
+    query =
+      c.key === "documents"
+        ? query.or(`title.ilike.%${term}%,si_number.ilike.%${term}%,summary.ilike.%${term}%,effective_date.ilike.%${term}%`)
+        : query.ilike("title", `%${term}%`)
+  }
   if (status === "draft" || status === "published") query = query.eq("status", status)
   if (status === "review") query = query.eq("status", "draft").not("review_requested_at", "is", null)
   const { data, count, error } = await query.range(...pageRange(p))
@@ -76,8 +81,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
         filters={filters}
         q={q}
         filterLabel="Filter by status"
-        searchLabel={`Search ${c.label.toLowerCase()} by title`}
-        placeholder="Search titles"
+        searchLabel={c.key === "documents" ? "Search the CBA library" : `Search ${c.label.toLowerCase()} by title`}
+        placeholder={c.key === "documents" ? "Title, S.I. number or summary" : "Search titles"}
         keep={keep}
         aside={<ViewToggle view={view} href={(v) => here({ view: v === "table" ? "table" : undefined })} />}
       />

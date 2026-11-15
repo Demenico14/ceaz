@@ -29,22 +29,22 @@ const pages = (isAdmin: boolean) =>
     ["Contacts", "/admin/contacts"],
     ["News", "/admin/news"],
     ["Events", "/admin/events"],
-    ["CBA library", "/admin/documents"],
-    ["Wages", "/admin/wages"],
+    ["CBA library", "/admin/documents", "documents circulars agreements pdf statutory instruments"],
+    ["Wages", "/admin/wages", "minimum wages schedules grades"],
     ["FAQs", "/admin/faqs"],
-    ["Leadership", "/admin/leadership"],
-    ["Legal pages", "/admin/legal"],
+    ["Leadership", "/admin/leadership", "president executive secretariat"],
+    ["Legal pages", "/admin/legal", "privacy terms cookies"],
     ...(isAdmin
       ? [
           ["People", "/admin/people"],
           ["Audit log", "/admin/activity"],
         ]
       : []),
-  ] as [string, string][]
+  ] as [string, string, string?][]
 
 const creates: [string, string][] = [
   ["Write a news story", "/admin/news/new"],
-  ["Add an NEC circular or document", "/admin/documents/new"],
+  ["Add a document or NEC circular", "/admin/documents/new"],
   ["Add an event", "/admin/events/new"],
   ["Type in new wages", "/admin/wages/new"],
 ]
@@ -129,7 +129,7 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
     }
     creates.filter(([t]) => match(t)).forEach(([t, href]) => out.push({ id: `c${href}`, group: "Start something", title: t, href, Icon: Plus }))
     pages(isAdmin)
-      .filter(([t]) => match(t))
+      .filter(([t, , words]) => match(t) || Boolean(lower && words?.includes(lower)))
       .forEach(([t, href]) => out.push({ id: `p${href}`, group: "Go to", title: t, href, Icon: FileText }))
     hits.forEach((h, i) => out.push({ id: `h${i}${h.href}`, group: h.kind, title: h.title, detail: h.detail, href: h.href, Icon: FileText }))
     return out
@@ -189,7 +189,7 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
           aria-activedescendant={items[current] ? `${listId}-${current}` : undefined}
           aria-autocomplete="list"
           aria-label="Search or jump to"
-          placeholder="Search or jump to… (a title, a name, a reference)"
+          placeholder="Search documents, stories, people… (a title, name, S.I. number or reference)"
           className="h-14 w-full bg-transparent text-[17px] placeholder:text-ws-muted focus:outline-none"
         />
       </div>

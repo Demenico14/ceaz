@@ -22,6 +22,27 @@ what changed, and what is left for CEAZ to switch on.
 | 11 | Form spam: no bot check; per-connection limits too tight for shared Wi-Fi | Medium | Fixed: Cloudflare Turnstile on both forms; membership 10 an hour per connection and 3 per email |
 | 12 | Scripts allowed inline by the security policy | Low | Accepted: needed for static pages; mitigated below |
 | 13 | Weak passwords allowed (10 characters, no other rules) | Medium | Fixed: password standard below, checked in the browser and on the server |
+| 14 | Editors and admins had almost the same rights (editors could publish, change live pages and legal pages) | High | Fixed: editors write drafts, admins publish; enforced by the database |
+| 15 | No way to cut off someone's access without deleting their account | Medium | Fixed: Revoke access, enforced by the database; the last admin can't be removed |
+| 16 | Any staff member could overwrite an uploaded file in place, changing a live PDF without publishing | Medium | Fixed: only admins can replace files; new uploads always get a new address |
+| 17 | Links and file addresses starting with `//` passed as "on this site" but led to other websites | Medium | Fixed: only `https://` addresses or paths on this site |
+| 18 | A leader's photo could be any web address; one from another site would break the Leadership page | Low | Fixed: uploaded photos or the site's own images only, checked on save and again on the page |
+| 19 | Visitors (anon) still held the database's default write permissions (blocked by row rules) | Low | Fixed: removed; the audit log can't be written by any request either |
+
+## Second audit (15 November 2026, after roles, access, search and tables)
+
+Checked again: every server action (each checks sign-in with the authenticator
+code, and admin-only actions check the role), database rules on all tables
+including the new Leadership sections and the review queue, storage rules,
+the quick search (staff only; plain words reach the filter), redirects after
+sign-in (dashboard addresses only), security headers, and dependencies
+(`pnpm audit`: no known vulnerabilities). Findings 14 to 19 above came from
+this pass. Supabase's security advisor still reports only finding 10.
+
+Accepted: uploaded files live in public storage buckets, so a draft's PDF can
+be opened by anyone who has its exact address (each has a random part and
+the buckets can't be listed). Keep anything confidential out of uploads until
+it is ready to publish.
 
 ## What was checked and how it stands
 
@@ -44,7 +65,9 @@ what changed, and what is left for CEAZ to switch on.
 - **Staff** rights apply only after **password + authenticator code** (`aal2`):
   this is checked inside the database, so a stolen password plus direct API
   calls still gets nothing (finding 2).
-- **Admins only**: deleting, putting wages live, managing people, the audit log.
+- **Editors** write drafts and ask for them to be published; they can't publish, change anything live, legal pages or the President's quote.
+- **Admins only**: publishing, changing live content, legal pages, deleting, putting wages live, replacing files, managing people, the audit log.
+- **Revoked people** get no staff rights at all, from their next click.
 - **New accounts get nothing** unless an admin invited them (finding 1). Before
   this fix, Supabase's default open sign-up plus the old sign-up trigger meant a
   stranger could create an account and become an editor, or an admin. No such

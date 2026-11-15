@@ -22,7 +22,7 @@ const optionalUrl = z
   .string()
   .nullish()
   .transform((v) => (v && v.trim() ? v.trim() : null))
-  .refine((v) => v === null || /^(https?:\/\/|\/)/.test(v), "Use a full web address (https://…) or a path starting with /")
+  .refine((v) => v === null || /^(https?:\/\/|\/(?!\/))/.test(v), "Use a full web address (https://…) or a path starting with /")
 
 /* ---------- Article bodies (legal pages still use blocks) ---------- */
 
