@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Banner } from "@/components/admin/list-toolbar"
 import { Pagination, PAGE_SIZE, listHref, pageNumber } from "@/components/admin/pagination"
 import { requireAdmin } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
@@ -70,9 +71,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
       </nav>
 
       {error && (
-        <p role="alert" className="mb-4 text-sm text-ws-danger">
-          Could not load the audit log: {error.message}
-        </p>
+        <Banner kind="error">Could not load the audit log: {error.message}</Banner>
       )}
       {entries.length === 0 ? (
         <EmptyState title="Nothing recorded yet" body="Changes appear here as soon as anyone saves, publishes or deletes something." />

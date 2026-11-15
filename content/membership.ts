@@ -32,10 +32,12 @@ export const benefits = [
 ]
 
 export type MembershipCategory = {
+  /** Stable key for this category's fees (edited in the dashboard). */
+  key: string
   name: string
   who: string
   examples: string[]
-  /** Fees are not confirmed. Keep placeholders until CEAZ supplies them. */
+  /** Placeholders here; the real figures are edited in the dashboard (Membership fees). */
   feeUsd: string
   feeZig: string
   photo: Photo
@@ -43,6 +45,7 @@ export type MembershipCategory = {
 
 export const categories: MembershipCategory[] = [
   {
+    key: "hotel-groups",
     name: "Hotel groups",
     who: "Hotel chains, resorts and lodges, including international brands.",
     examples: ["Hotel groups", "Resorts and lodges", "Conference venues"],
@@ -51,6 +54,7 @@ export const categories: MembershipCategory[] = [
     photo: photos.housekeeping,
   },
   {
+    key: "restaurants",
     name: "Restaurants and fast food",
     who: "Restaurants, cafés, takeaways and quick-service franchises.",
     examples: ["Restaurants", "Fast-food franchises", "Cafés and takeaways"],
@@ -59,6 +63,7 @@ export const categories: MembershipCategory[] = [
     photo: photos.kitchenTeam,
   },
   {
+    key: "clubs",
     name: "Clubs and venues",
     who: "Night clubs, bars, casinos and entertainment venues.",
     examples: ["Night clubs and bars", "Casinos", "Entertainment venues"],
@@ -67,6 +72,7 @@ export const categories: MembershipCategory[] = [
     photo: photos.waiter,
   },
   {
+    key: "sme",
     name: "Small and medium enterprises",
     who: "Family businesses, boarding houses, canteens and small caterers.",
     examples: ["Family-run businesses", "Boarding and guest houses", "Canteens and caterers"],

@@ -1,5 +1,6 @@
 import { photos } from "@/content/images"
-import { applicationSteps, benefits, categories, feesNote, membershipIntro } from "@/content/membership"
+import { applicationSteps, benefits, feesNote, membershipIntro } from "@/content/membership"
+import { getMembershipCategories } from "@/content/membership-fees"
 import { site } from "@/content/site"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
@@ -18,7 +19,8 @@ export const metadata = pageMetadata({
   path: "/membership",
 })
 
-export default function MembershipPage() {
+export default async function MembershipPage() {
+  const { categories, note } = await getMembershipCategories()
   return (
     <>
       <PageHero
@@ -91,6 +93,7 @@ export default function MembershipPage() {
         </ul>
         <Notice kind="info" title="CEAZ fees are not NEC charges" className="mt-10">
           <p>{feesNote}</p>
+          {note && <p className="mt-2">{note}</p>}
         </Notice>
       </Section>
 

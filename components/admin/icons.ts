@@ -49,6 +49,7 @@ export {
   SignOut,
   Star,
   Table,
+  Tag,
   TextB,
   TextHThree,
   TextHTwo,

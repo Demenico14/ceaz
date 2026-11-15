@@ -31,6 +31,7 @@ const pages = (isAdmin: boolean) =>
     ["Events", "/admin/events"],
     ["CBA library", "/admin/documents", "documents circulars agreements pdf statutory instruments"],
     ["Wages", "/admin/wages", "minimum wages schedules grades"],
+    ["Membership fees", "/admin/membership-fees", "annual fees subscriptions prices usd zig"],
     ["FAQs", "/admin/faqs"],
     ["Leadership", "/admin/leadership", "president executive secretariat"],
     ["Legal pages", "/admin/legal", "privacy terms cookies"],

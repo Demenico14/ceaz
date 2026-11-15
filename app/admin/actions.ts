@@ -417,6 +417,32 @@ export async function deleteLeadershipSection(key: string): Promise<ActionResult
   return { ok: true, message: `Section "${data.title}" deleted.` }
 }
 
+/* ------------------------------------------------------------ membership fees (admins) */
+
+const feeText = z.string().trim().max(40, "Keep each fee short, e.g. 250 or On request")
+const feesInput = z.object({
+  fees: z.record(z.string().regex(/^[a-z0-9-]{1,40}$/), z.object({ usd: feeText, zig: feeText })),
+  note: z.string().trim().max(300, "Keep the note under 300 characters"),
+})
+
+/** Annual membership fees on the Membership page. Admins only: they are money figures, like wages. */
+export async function saveMembershipFees(input: z.input<typeof feesInput>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return { ok: false, error: "Membership fees are changed by admins only. Ask an admin." }
+  const parsed = feesInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const { categories } = await import("@/content/membership")
+  const known = new Set(categories.map((c) => c.key))
+  const fees = Object.fromEntries(Object.entries(parsed.data.fees).filter(([k]) => known.has(k)))
+  const supabase = await staffClient()
+  const { error } = await supabase.from("settings").upsert({ key: "membership_fees", value: { fees, note: parsed.data.note } })
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  revalidatePath("/admin/membership-fees")
+  return { ok: true, message: "Saved. The Membership page shows the new fees." }
+}
+
 /* ------------------------------------------------------------ wages */
 
 const rateInput = z

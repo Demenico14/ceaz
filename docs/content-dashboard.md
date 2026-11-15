@@ -26,6 +26,7 @@ Security details and the settings CEAZ must switch on: [security-audit.md](secur
 | **Messages** | Messages from the Contact page. Read the message, press **Reply by email** (subject and reference filled in), then mark it Replied or Closed |
 | **News, Events, CBA library** | Each entry opens like a document: title, a block of properties, then the text. **Save draft** keeps it private. Admins **Publish** and **Unpublish**; editors press **Ask to publish** instead |
 | **Wages** | Type a schedule in as a draft, name the person who checked every figure against the signed source, then an admin presses **Make current**. The schedule it replaces moves to the archive |
+| **Membership fees** (admins edit) | The annual fee for each membership category, in USD and ZiG, plus an optional note. Empty fees show as "to be confirmed" on the Membership page |
 | **FAQs** | Edit questions and answers in place, reorder them, save once |
 | **Leadership** | Sections (President, Executive committee, Secretariat, and any you add) with their people and photos, plus the President's quote. Click a heading to rename it; **Add a section** at the bottom adds one; each section's **⋯** menu moves it up or down or deletes it (admins; deleting also removes its people). The President section can be renamed but not deleted. A new section shows on the website once it has someone in it |
 | **Legal pages** | Privacy notice, terms of use and cookie notice, section by section |

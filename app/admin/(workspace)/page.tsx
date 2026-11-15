@@ -4,7 +4,8 @@ import Link from "next/link"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { auditAreas } from "@/lib/admin/audit"
-import { StatusPill, shortDate } from "@/components/admin/ui"
+import { Callout, StatusPill, shortDate } from "@/components/admin/ui"
+import { Banner } from "@/components/admin/list-toolbar"
 import { photoPlaceholders } from "@/content/photo-placeholders"
 import {
   ArrowSquareOut,
@@ -14,6 +15,8 @@ import {
   EnvelopeSimple,
   IdentificationCard,
   Info,
+  Lock,
+  Tag,
   Newspaper,
   Question,
   Scales,
@@ -123,6 +126,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { href: "/admin/events", label: "Events", note: `${eventsLive.count ?? 0} published`, Icon: CalendarBlank },
     { href: "/admin/documents", label: "CBA library", note: `${docsLive.count ?? 0} documents`, Icon: Books },
     { href: "/admin/wages", label: "Wages", note: current ? `In force from ${shortDate(current.effective_from)}` : "None live", Icon: Coins },
+    { href: "/admin/membership-fees", label: "Membership fees", note: "Annual fees by category", Icon: Tag },
     { href: "/admin/faqs", label: "FAQs", note: "Questions and answers", Icon: Question },
     { href: "/admin/leadership", label: "Leadership", note: "President and executive", Icon: User },
     { href: "/admin/legal", label: "Legal pages", note: "Privacy, terms, cookies", Icon: Scales },
@@ -164,14 +168,14 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </p>
 
       {welcome && (
-        <p role="status" className="mt-6 rounded-md bg-ws-live px-3.5 py-2.5 text-sm text-ws-live-ink">
-          Your password is set and you&rsquo;re signed in. Welcome to the team.
-        </p>
+        <div className="mt-6">
+          <Banner>Your password is set and you&rsquo;re signed in. Welcome to the team.</Banner>
+        </div>
       )}
       {denied && (
-        <p role="alert" className="mt-6 rounded-md bg-ws-check px-3.5 py-2.5 text-sm text-ws-check-ink">
+        <Callout icon={Lock} tone="wait" className="mt-6">
           That page is for admins. Ask an admin if you need it.
-        </p>
+        </Callout>
       )}
 
       {/* The four jobs people come here for. */}
