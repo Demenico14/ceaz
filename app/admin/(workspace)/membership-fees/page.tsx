@@ -1,34 +1,43 @@
 import type { Metadata } from "next"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
-import { categories } from "@/content/membership"
+import { photos } from "@/content/images"
 import { shortDate } from "@/components/admin/ui"
-import { FeesEditor } from "@/components/admin/fees-editor"
+import { FeesEditor, type CategoryDraft } from "@/components/admin/fees-editor"
 
 export const metadata: Metadata = { title: "Membership fees" }
 
-/** The annual fees shown on the website's Membership page, per category. */
+/** Membership categories and their annual fees, as shown on the website's Membership page. */
 export default async function MembershipFeesPage() {
   const staff = await requireStaff()
   const supabase = await staffClient()
-  const { data } = await supabase.from("settings").select("value, updated_at, updated_by").eq("key", "membership_fees").maybeSingle()
-  const saved = (data?.value ?? {}) as { fees?: Record<string, { usd?: string; zig?: string }>; note?: string }
+  const [{ data: rows }, { data: settings }] = await Promise.all([
+    supabase.from("membership_categories").select("id, name, who, examples, fee_usd, fee_zig, photo, updated_at, updated_by").order("position").order("name"),
+    supabase.from("settings").select("value").eq("key", "membership_fees").maybeSingle(),
+  ])
+  const latest = [...(rows ?? [])].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0]
   let by: string | null = null
-  if (data?.updated_by) {
-    const { data: who } = await supabase.from("profiles").select("full_name").eq("id", data.updated_by).maybeSingle()
+  if (latest?.updated_by) {
+    const { data: who } = await supabase.from("profiles").select("full_name").eq("id", latest.updated_by).maybeSingle()
     by = who?.full_name || null
   }
+  const sitePhotos = Object.entries(photos).map(([key, p]) => ({ key, src: p.src, label: p.alt.length > 48 ? `${p.alt.slice(0, 46)}…` : p.alt }))
+  const initial: CategoryDraft[] = (rows ?? []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    who: r.who,
+    examples: r.examples ?? [],
+    fee_usd: r.fee_usd,
+    fee_zig: r.fee_zig,
+    photo: r.photo,
+  }))
   return (
-    <>
-      <FeesEditor
-        canEdit={staff.role === "admin"}
-        categories={categories.map((c) => ({ key: c.key, name: c.name, who: c.who }))}
-        initial={{
-          fees: Object.fromEntries(categories.map((c) => [c.key, { usd: saved.fees?.[c.key]?.usd ?? "", zig: saved.fees?.[c.key]?.zig ?? "" }])),
-          note: saved.note ?? "",
-        }}
-        lastSaved={data?.updated_at ? `Last changed ${shortDate(data.updated_at, { relative: true })}${by ? ` by ${by}` : ""}.` : "Not set yet."}
-      />
-    </>
+    <FeesEditor
+      canEdit={staff.role === "admin"}
+      initial={initial}
+      note={String((settings?.value as { note?: string } | null)?.note ?? "")}
+      sitePhotos={sitePhotos}
+      lastSaved={latest ? `Last changed ${shortDate(latest.updated_at, { relative: true })}${by ? ` by ${by}` : ""}.` : "No categories yet."}
+    />
   )
 }

@@ -1,24 +1,44 @@
 import "server-only"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
-import { categories, type MembershipCategory } from "./membership"
+import { photos, type Photo } from "./images"
+import { categories as fallback, type MembershipCategory } from "./membership"
+import { tbc } from "./placeholder"
 
 /**
- * MEMBERSHIP FEES — edited by admins in the dashboard (/admin → Membership
- * fees), stored in settings under "membership_fees". A category with no
- * figure keeps its "[CEAZ to supply: …]" placeholder on the website.
+ * MEMBERSHIP CATEGORIES AND FEES — added, edited and removed by admins in the
+ * dashboard (/admin → Membership fees). An empty fee keeps its
+ * "[CEAZ to supply: …]" placeholder on the website.
  */
-export type FeeTable = { fees: Record<string, { usd: string; zig: string }>; note: string }
+
+/** A category's photo: one of the site's own photos by key, or an uploaded photo's address. */
+export function categoryPhoto(photo: string | null | undefined, name: string): Photo {
+  if (photo && photo in photos) return photos[photo as keyof typeof photos]
+  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "") ?? ""
+  if (photo && supabase && photo.startsWith(`${supabase}/storage/v1/object/public/images/`)) {
+    return { src: photo, alt: `${name}: a CEAZ member's workplace`, credit: "CEAZ", sourceUrl: "" }
+  }
+  return photos.professionals
+}
 
 export async function getMembershipCategories(): Promise<{ categories: MembershipCategory[]; note: string }> {
-  if (!supabaseConfigured()) return { categories, note: "" }
-  const { data } = await publicClient().from("settings").select("value").eq("key", "membership_fees").maybeSingle()
-  const saved = (data?.value ?? { fees: {}, note: "" }) as Partial<FeeTable>
+  if (!supabaseConfigured()) return { categories: fallback, note: "" }
+  const client = publicClient()
+  const [rows, settings] = await Promise.all([
+    client.from("membership_categories").select("id, name, who, examples, fee_usd, fee_zig, photo, position").order("position").order("name"),
+    client.from("settings").select("value").eq("key", "membership_fees").maybeSingle(),
+  ])
+  if (rows.error) throw new Error(`Could not load membership categories from Supabase: ${rows.error.message}`)
   return {
-    categories: categories.map((c) => {
-      const f = saved.fees?.[c.key]
-      return { ...c, feeUsd: f?.usd?.trim() || c.feeUsd, feeZig: f?.zig?.trim() || c.feeZig }
-    }),
-    note: saved.note?.trim() ?? "",
+    categories: rows.data.map((r) => ({
+      key: r.id,
+      name: r.name,
+      who: r.who,
+      examples: (r.examples ?? []).filter(Boolean),
+      feeUsd: r.fee_usd.trim() || tbc("annual fee (USD)"),
+      feeZig: r.fee_zig.trim() || tbc("annual fee (ZiG)"),
+      photo: categoryPhoto(r.photo, r.name),
+    })),
+    note: String((settings.data?.value as { note?: string } | null)?.note ?? "").trim(),
   }
 }

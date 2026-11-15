@@ -3,8 +3,8 @@ import { pageMetadata } from "@/lib/seo"
 import { LegalPage } from "@/components/site/legal-page"
 
 export const metadata = pageMetadata({
-  title: "Terms of use",
-  description: "Terms of use for the CEAZ website: information, not legal advice; accuracy; links to other websites; copyright; and using the online forms.",
+  title: "Terms of Use",
+  description: "Terms of Use for the CEAZ website: information only, limitation of liability, intellectual property, acceptable use, membership applications and governing law.",
   path: "/terms",
 })
 

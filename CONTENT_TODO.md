@@ -113,10 +113,9 @@ Rates must be checked against the primary body before they are shown. Then set `
 
 | | Item |
 |---|---|
-| 🔴 | Hosting provider and the country where data is stored (**must match the POTRAZ licence application**) |
-| 🔴 | Email provider |
+| | Hosting provider and country where data is stored: no longer shown on the website (the Privacy Policy covers transfers in general terms), but **must still be declared in the POTRAZ licence application** |
 | | Analytics provider and cookie names, if analytics will be switched on |
-| 🔴 | Retention periods: unsuccessful applications, member records, contact messages, server logs |
+| | Retention periods: the Privacy Policy now uses standard wording ("as long as necessary"); set internal periods in CEAZ's records policy |
 | 🔴 | Review all three legal pages by a qualified data protection practitioner, then set `isDraft: false` |
 | | Processor agreements with each vendor (host, email, analytics) |
 

@@ -1,4 +1,4 @@
-import { confirm, tbc } from "./placeholder"
+import { tbc } from "./placeholder"
 import { photos, type Photo } from "./images"
 
 export const membershipIntro =
@@ -87,7 +87,7 @@ export const feesNote =
 
 export const applicationSteps = [
   { title: "Apply online", body: "Complete the form below. It takes about five minutes." },
-  { title: "We review", body: `CEAZ checks your details and contacts you. ${confirm("response time")}` },
+  { title: "We review", body: "CEAZ checks your details and contacts you." },
   { title: "Invoice and payment", body: "accounts@ceaz.co.zw sends your invoice and payment options." },
   { title: "Welcome", body: "You are added to member alerts and can use the Labour Desk." },
 ]

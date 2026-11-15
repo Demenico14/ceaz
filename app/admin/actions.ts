@@ -417,30 +417,64 @@ export async function deleteLeadershipSection(key: string): Promise<ActionResult
   return { ok: true, message: `Section "${data.title}" deleted.` }
 }
 
-/* ------------------------------------------------------------ membership fees (admins) */
+/* ------------------------------------------------------------ membership categories and fees (admins) */
 
 const feeText = z.string().trim().max(40, "Keep each fee short, e.g. 250 or On request")
-const feesInput = z.object({
-  fees: z.record(z.string().regex(/^[a-z0-9-]{1,40}$/), z.object({ usd: feeText, zig: feeText })),
+const categoryInput = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(2, "Every category needs a name").max(80, "Keep category names under 80 characters"),
+  who: z.string().trim().max(300, "Keep the description under 300 characters"),
+  examples: z.array(z.string()).transform((v) => v.map((e) => e.trim()).filter(Boolean).slice(0, 8)),
+  fee_usd: feeText,
+  fee_zig: feeText,
+  photo: z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
+})
+const categoriesInput = z.object({
+  categories: z.array(categoryInput).max(20, "Keep it to 20 categories or fewer"),
   note: z.string().trim().max(300, "Keep the note under 300 characters"),
 })
 
-/** Annual membership fees on the Membership page. Admins only: they are money figures, like wages. */
-export async function saveMembershipFees(input: z.input<typeof feesInput>): Promise<ActionResult> {
+/**
+ * Saves the whole list of membership categories in its order: new ones are
+ * added, changed ones updated, removed ones deleted. Admins only: these are
+ * money figures, like wages.
+ */
+export async function saveMembershipCategories(input: z.input<typeof categoriesInput>): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return { ok: false, error: "Membership fees are changed by admins only. Ask an admin." }
-  const parsed = feesInput.safeParse(input)
+  const parsed = categoriesInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
-  const { categories } = await import("@/content/membership")
-  const known = new Set(categories.map((c) => c.key))
-  const fees = Object.fromEntries(Object.entries(parsed.data.fees).filter(([k]) => known.has(k)))
+  const { photos } = await import("@/content/images")
+  for (const c of parsed.data.categories) {
+    if (c.photo && !(c.photo in photos) && !isSafePhoto(c.photo)) {
+      return { ok: false, error: `The photo for "${c.name}" isn't one of the site's photos or an upload. Choose or upload another.` }
+    }
+  }
   const supabase = await staffClient()
-  const { error } = await supabase.from("settings").upsert({ key: "membership_fees", value: { fees, note: parsed.data.note } })
+  const { data: existing, error: readError } = await supabase.from("membership_categories").select("id")
+  if (readError) return { ok: false, error: explain(readError) }
+  const keep = new Set(parsed.data.categories.flatMap((c) => (c.id ? [c.id] : [])))
+  const gone = (existing ?? []).map((r) => r.id).filter((id) => !keep.has(id))
+  if (gone.length) {
+    const { error } = await supabase.from("membership_categories").delete().in("id", gone)
+    if (error) return { ok: false, error: explain(error) }
+  }
+  for (const [i, c] of parsed.data.categories.entries()) {
+    const row = { name: c.name, who: c.who, examples: c.examples, fee_usd: c.fee_usd, fee_zig: c.fee_zig, photo: c.photo, position: i + 1 }
+    const { error } = c.id
+      ? await supabase.from("membership_categories").update(row).eq("id", c.id)
+      : await supabase.from("membership_categories").insert(row)
+    if (error) return { ok: false, error: explain(error) }
+  }
+  const { error } = await supabase.from("settings").upsert({ key: "membership_fees", value: { note: parsed.data.note } })
   if (error) return { ok: false, error: explain(error) }
   await refreshSite()
   revalidatePath("/admin/membership-fees")
-  return { ok: true, message: "Saved. The Membership page shows the new fees." }
+  return { ok: true, message: "Saved. The Membership page shows the changes." }
 }
 
 /* ------------------------------------------------------------ wages */

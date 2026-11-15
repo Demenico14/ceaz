@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google"
 import "./globals.css"
 import { site } from "@/content/site"
 import { CONSENT_BOOT_SCRIPT } from "@/lib/consent-boot"
+import { ChristmasSnow } from "@/components/site/christmas-snow"
 
 // One typeface for everything (UI Design Principles: "stick with one if possible").
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" })
@@ -63,7 +64,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOT_SCRIPT }} />
       </head>
       {/* The public site's frame is in app/(site)/layout.tsx; the dashboard's in app/admin/layout.tsx. */}
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        {/* Easter egg: a few seconds of snow on 24 and 25 December. */}
+        <ChristmasSnow />
+      </body>
     </html>
   )
 }

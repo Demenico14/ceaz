@@ -71,7 +71,7 @@ export const footerNav: { heading: string; links: NavLink[] }[] = [
 ]
 
 export const legalNav: NavLink[] = [
-  { label: "Privacy notice", href: "/privacy" },
-  { label: "Cookie notice", href: "/cookies" },
-  { label: "Terms of use", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Cookie Notice", href: "/cookies" },
+  { label: "Terms of Use", href: "/terms" },
 ]
