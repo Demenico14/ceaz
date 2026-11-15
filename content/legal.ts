@@ -91,6 +91,7 @@ export const privacyNotice: LegalDoc = {
             `Website hosting: ${tbc("hosting provider and country")}`,
             `Email: ${tbc("email provider")}`,
             "Facebook (Meta Platforms): only if you choose to load our Facebook feed.",
+            "Google (Google Maps): only if you choose to show the map on the contact page. Google receives your IP address and may set cookies.",
             `Analytics: ${tbc("analytics provider, if any")}. Only if you accept optional cookies.`,
             "The NEC for the Catering Industry: only where you ask us to act for you in a matter before the NEC.",
           ],
@@ -179,6 +180,7 @@ export const cookieNotice: LegalDoc = {
           items: [
             `Analytics: ${tbc("analytics provider and cookie names, if analytics is switched on")}. Helps us see which pages are useful. Not used unless you accept.`,
             "Facebook: if you accept optional cookies, or choose to show our Facebook feed, Facebook may set its own cookies. See Facebook's cookie policy for details.",
+            "Google Maps: if you accept optional cookies, or choose to show the map on the contact page, Google may set its own cookies. See Google's privacy policy for details.",
           ],
         },
       ],

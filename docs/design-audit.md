@@ -310,7 +310,7 @@ about bytes and load order. Re-check with PageSpeed Insights on the live site.
 - Every page is static HTML (about 23 KB compressed for the home page), with no layout shift (CLS 0) on the pages checked.
 - CSS is one 12 KB file. One typeface, self-hosted, with the main file preloaded (20 KB).
 - JavaScript is about 160 KB compressed on first load, mostly React and Next.js itself. The Zod form library only loads for the forms (prefetched quietly when a form link is on screen).
-- Build files are cached for a year. The Facebook plugin loads only after consent, and the map loads lazily.
+- Build files are cached for a year. The Facebook feed and the Google map load only after consent (or a click to show them for one visit).
 
 **Fixed**
 | Issue | Effect | Fix |
@@ -321,3 +321,14 @@ about bytes and load order. Re-check with PageSpeed Insights on the live site.
 | Logo requested at 1080px for a 158px slot; footer logo also preloaded | Wasted bytes on every page | Width/height match the slot (`384px` file for sharp screens, 6 KB); only the header logo is preloaded |
 | Share image `og-default.png` was 522 KB | WhatsApp skips link previews for images over about 300 KB | `og-default.jpg`, 96 KB, same 1200×630 (PNG kept in `assets/`) |
 | `public/` files sent with `max-age=0` | Logos and photos re-checked on every visit | One-day cache with a week of quiet refresh; `.htaccess` adds WebP, AVIF and SVG expiry and compression for static hosting |
+
+## Independent review fixes (15 November 2026)
+
+A separate reviewer scored the work 7.5/10. Fixed after that review:
+- **Google map:** now loads only after optional cookies are accepted, or "Show map" is pressed. Until then an "Open in Google Maps" link stands in for it (`components/site/map-embed.tsx`). Google is now named in the privacy notice (third parties), the cookie notice and the cookie banner.
+- **Partner logos:** shown only when a partner's permission is recorded (`logoPermission` in `content/partners.ts`). Permission for all four was confirmed on 15 November 2026, so all four logos show.
+- **ZCT/TBCZ:** the claim that TBCZ is the renamed ZCT, and CEAZ's membership of TBCZ, are now visible "[CEAZ to confirm: …]" items, not facts.
+- **List pages:** focus moves to the visible "Showing 4–6 of 10" line, not a hidden element; screen readers hear search and filter results once, not twice. Each page change is a history entry, so Back returns to the previous page of the list.
+- **Nits:** `en-GB` on document structured data; the "Industry" news tag uses the neutral tone (green is kept for success); partner-strip borders work for odd counts.
+
+axe-core 4.14 (WCAG 2.2 A/AA plus best practice) afterwards: 0 violations on home, contact (map not loaded), partners, Labour Desk CBA library, news, events and the cookie notice.

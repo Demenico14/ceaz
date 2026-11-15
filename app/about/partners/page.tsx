@@ -37,7 +37,9 @@ export default function PartnersPage() {
                   {p.name} <span className="font-medium text-primary">({p.shortName})</span>
                 </h2>
               </div>
-              <p className="leading-relaxed text-muted-foreground">{p.relationship}</p>
+              <p className="leading-relaxed text-muted-foreground">
+                <Text value={p.relationship} />
+              </p>
               {p.url || p.profile ? (
                 <a
                   href={p.url ?? p.profile}

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react"
 /**
  * Cookie consent state. Stored in one first-party cookie ("ceaz_consent"),
  * which is strictly necessary to remember the choice. Nothing else is stored.
- *   "accepted" → analytics and Facebook embeds may load
+ *   "accepted" → analytics, the Facebook feed and the Google map may load
  *   "rejected" → only necessary cookies
  *   "unset"    → visitor has not chosen; show the banner
  */

@@ -14,9 +14,12 @@ export function EventList({ items }: { items: EventItem[] }) {
   const listId = useId()
   return (
     <>
-      <h2 id={listId} tabIndex={-1} className="sr-only scroll-mt-28">
-        Upcoming events{pageCount > 1 && `, showing ${rangeLabel(start, end, items.length)}`}
-      </h2>
+      <h2 className="sr-only">Upcoming events</h2>
+      {pageCount > 1 && (
+        <p id={listId} tabIndex={-1} className="mb-6 w-fit scroll-mt-28 rounded-sm text-sm text-muted-foreground">
+          Showing {rangeLabel(start, end, items.length)} events
+        </p>
+      )}
       <ul className="space-y-6">
         {items.slice(start, end).map((e, i) => (
           <li key={e.slug}>

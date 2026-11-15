@@ -107,7 +107,7 @@ export default async function DocumentPage({ params }: Props) {
         legislationIdentifier: doc.siNumber,
         legislationType: documentTypeLabels[doc.type],
         legislationJurisdiction: { "@type": "Country", name: "Zimbabwe" },
-        inLanguage: "en",
+        inLanguage: "en-GB",
         url,
         ...(doc.sourceUrl ? { sameAs: doc.sourceUrl } : {}),
       }
@@ -116,7 +116,7 @@ export default async function DocumentPage({ params }: Props) {
         "@type": "DigitalDocument",
         name: doc.title,
         genre: documentTypeLabels[doc.type],
-        inLanguage: "en",
+        inLanguage: "en-GB",
         url,
         ...(doc.type === "circular"
           ? { author: { "@type": "Organization", name: "National Employment Council for the Catering Industry" } }

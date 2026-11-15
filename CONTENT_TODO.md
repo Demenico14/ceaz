@@ -80,9 +80,10 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 
 | | Item |
 |---|---|
-| | Confirm each partnership (NEC Catering, HAZ, TBCZ, ROAZ). The Zimbabwe Council of Tourism (ZCT) was merged into TBCZ, its name since 2018 and the wording of each relationship |
+| | Confirm each partnership (NEC Catering, HAZ, TBCZ, ROAZ) and the wording of each relationship |
+| | Confirm that CEAZ is a member of TBCZ, and that TBCZ is the former Zimbabwe Council of Tourism (ZCT). The site shows them as one body |
 | | Website links for HAZ and ROAZ (they link to their TBCZ directory profiles for now). TBCZ links to tbcz.co.zw |
-| | Logos, only with each partner's permission |
+| | Logo permission (NEC Catering, HAZ, TBCZ, ROAZ) was confirmed to the web team on 15 November 2026: keep a copy of each partner's written permission on file |
 | | **Do not add EMCOZ** unless CEAZ confirms an affiliation |
 
 ## 8. Compliance hub (`content/compliance.ts`)

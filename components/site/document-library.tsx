@@ -60,7 +60,7 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
               aria-pressed={type === f.value}
               onClick={() => {
                 setType(f.value)
-                setPage(1)
+                setPage(1, { push: false })
               }}
               className={cn(
                 "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition-colors",
@@ -92,7 +92,7 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
-              setPage(1)
+              setPage(1, { push: false })
             }}
             placeholder="Search by title, SI number or year"
             className="min-h-12 w-full rounded-md border border-input bg-card py-2 pr-3 pl-10 text-base transition-[border-color,box-shadow] hover:border-muted-foreground focus:border-primary focus:shadow-[0_0_0_3px_rgb(95_4_3/0.16)] focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -100,10 +100,14 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
         </div>
       </div>
 
-      <h2 id={listId} tabIndex={-1} className="sr-only scroll-mt-28">
-        Documents
-      </h2>
-      <p aria-live="polite" className="mb-6 text-sm text-muted-foreground">
+      <h2 className="sr-only">Documents</h2>
+      {/* Announces search results only; page changes move focus to the visible line below instead. */}
+      <p aria-live="polite" className="sr-only">
+        {`${results.length} ${results.length === documents.length ? "" : "matching "}${
+          results.length === 1 ? "document" : "documents"
+        }`}
+      </p>
+      <p id={listId} tabIndex={-1} className="mb-6 w-fit scroll-mt-28 rounded-sm text-sm text-muted-foreground">
         {`Showing ${pageCount > 1 ? rangeLabel(start, end, results.length) : results.length} ${
           results.length === documents.length ? "" : "matching "
         }${results.length === 1 ? "document" : "documents"}${
@@ -130,7 +134,7 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
             onClick={() => {
               setQuery("")
               setType("all")
-              setPage(1)
+              setPage(1, { push: false })
             }}
             className="mt-4 inline-flex min-h-11 items-center rounded-md border border-primary/40 px-5 text-[15px] font-semibold text-primary hover:border-primary hover:bg-tint"
           >

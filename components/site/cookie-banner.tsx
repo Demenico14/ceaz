@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  * Cookie choices. Rendered in the server HTML as the first element on the page
  * and shown by CSS on the very first paint when no choice is stored
  * (html[data-consent="unset"], set by the inline boot script), so it never
- * waits for JavaScript. No analytics or Facebook content loads until the
+ * waits for JavaScript. No analytics, Facebook or Google Maps content loads until the
  * visitor accepts, and "Reject" is as easy as "Accept".
  */
 export function CookieBanner() {
@@ -24,7 +24,7 @@ export function CookieBanner() {
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-foreground/85">
           We use necessary cookies to run this site. With your permission we would also use analytics cookies and show
-          our Facebook feed, which lets Facebook set cookies.{" "}
+          our Facebook feed and office map, which let Facebook and Google set cookies.{" "}
           <Link href="/cookies" className="font-medium text-primary underline underline-offset-4">
             Read the cookie notice
           </Link>

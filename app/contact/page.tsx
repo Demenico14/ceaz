@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section, SectionHeading } from "@/components/site/section"
 import { ContactForm } from "@/components/forms/contact-form"
+import { MapEmbed } from "@/components/site/map-embed"
 import { FacebookLink } from "@/components/site/facebook-link"
 import { Text } from "@/components/site/text"
 
@@ -92,21 +93,16 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="aspect-[4/3] w-full overflow-hidden border border-border bg-muted">
-              {site.mapEmbedUrl ? (
-                <iframe
-                  title="Map showing the CEAZ office"
-                  src={site.mapEmbedUrl}
-                  className="h-full w-full"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              ) : (
-                <div className="grid h-full place-items-center p-6 text-center text-sm">
-                  <Text value="[CEAZ to supply: office location for the map]" />
-                </div>
-              )}
-            </div>
+            {site.mapEmbedUrl ? (
+              <MapEmbed
+                src={site.mapEmbedUrl}
+                className="aspect-[4/3] w-full overflow-hidden border border-border bg-muted"
+              />
+            ) : (
+              <div className="grid aspect-[4/3] w-full place-items-center border border-border bg-muted p-6 text-center text-sm">
+                <Text value="[CEAZ to supply: office location for the map]" />
+              </div>
+            )}
 
             <div className="border-2 border-border p-6">
               <h2 className="mb-1 font-semibold text-xl">{necCatering.shortName} contacts</h2>

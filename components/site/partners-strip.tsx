@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { partners, type Partner } from "@/content/partners"
+import { partners, shownLogo, type Partner } from "@/content/partners"
 import { cn } from "@/lib/utils"
 
 /**
@@ -9,12 +9,13 @@ import { cn } from "@/lib/utils"
  * partner's name is always written next to it, so alt is empty.
  */
 export function PartnerLogo({ partner, className }: { partner: Partner; className?: string }) {
-  if (!partner.logo) return null
+  const logo = shownLogo(partner)
+  if (!logo) return null
   return (
     <span className={cn("logo-frame relative block h-14 w-20 shrink-0 p-1", className)} suppressHydrationWarning>
       <span aria-hidden className="photo-shimmer" />
       <Image
-        src={partner.logo}
+        src={logo}
         alt=""
         width={160}
         height={112}
@@ -40,7 +41,7 @@ export function PartnersStrip() {
         )
         const content = (
           <>
-            {p.logo ? (
+            {shownLogo(p) ? (
               <PartnerLogo partner={p} className="h-16 w-28 p-0 lg:h-20 lg:w-32" />
             ) : (
               <span className="grid h-16 place-items-center text-2xl font-bold text-primary lg:h-20">{p.shortName}</span>
@@ -56,8 +57,10 @@ export function PartnersStrip() {
             key={p.shortName}
             className={cn(
               "border-border",
-              i % 2 === 0 && "border-r",
-              i < partners.length - 2 && "border-b",
+              // Two columns on phones: a right border only when a neighbour follows,
+              // a bottom border on every row but the last (works for odd counts too).
+              i % 2 === 0 && i < partners.length - 1 && "border-r",
+              i < partners.length - (partners.length % 2 || 2) && "border-b",
               "lg:border-b-0 lg:border-r lg:last:border-r-0",
             )}
           >

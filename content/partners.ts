@@ -1,4 +1,4 @@
-import { tbc } from "./placeholder"
+import { confirm, tbc } from "./placeholder"
 
 export type Partner = {
   name: string
@@ -8,11 +8,18 @@ export type Partner = {
   url: string | null
   /** The partner's page in TBCZ's directory of member associations (tbcz.co.zw/associations). */
   profile?: string
-  /**
-   * Logo in /public/partners/ (shown beside the name). Use the partner's official
-   * file; null shows the name alone.
-   */
+  /** The partner's official logo file in /public/partners/, or null. */
   logo: string | null
+  /**
+   * Set to true only once the partner has agreed to CEAZ showing its logo
+   * (note who agreed and when beside it). Until then the site shows the name alone.
+   */
+  logoPermission: boolean
+}
+
+/** The logo to show for a partner: only with recorded permission. */
+export function shownLogo(p: Partner): string | null {
+  return p.logoPermission ? p.logo : null
 }
 
 /**
@@ -27,6 +34,7 @@ export const partners: Partner[] = [
     url: "https://neccatering.co.zw",
     // N.E.C.C.I emblem supplied 15 November 2026, cropped to the circle and banner.
     logo: "/partners/nec-catering.webp",
+    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
   },
   {
     name: "Hospitality Association of Zimbabwe",
@@ -36,15 +44,17 @@ export const partners: Partner[] = [
     profile: "https://tbcz.co.zw/associations/haz",
     // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
     logo: "/partners/haz.webp",
+    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
   },
   {
     name: "Tourism Business Council of Zimbabwe",
     shortName: "TBCZ",
-    // Formerly the Zimbabwe Council of Tourism (ZCT), renamed in 2018: one body, one entry.
-    relationship: "Member of the council (formerly the Zimbabwe Council of Tourism). Joint advocacy and industry forums.",
+    // ZCT and TBCZ shown as one body on the assumption that TBCZ is the renamed ZCT. CEAZ to confirm.
+    relationship: `Joint advocacy and industry forums. ${confirm("whether CEAZ is a member of TBCZ, and that TBCZ is the former Zimbabwe Council of Tourism (ZCT)")}`,
     url: "https://tbcz.co.zw",
     // Official logo from tbcz.co.zw, downloaded 15 November 2026.
     logo: "/partners/tbcz.png",
+    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
   },
   {
     name: "Restaurant Operators' Association of Zimbabwe",
@@ -54,6 +64,7 @@ export const partners: Partner[] = [
     profile: "https://tbcz.co.zw/associations/roaz",
     // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
     logo: "/partners/roaz.webp",
+    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
   },
 ]
 

@@ -25,9 +25,13 @@ export function NewsList({ items }: { items: NewsItem[] }) {
     if (c && (newsCategories as readonly string[]).includes(c)) setCategory(c as NewsCategory)
   }, [])
 
+  const shown = category === "all" ? items : items.filter((n) => n.category === category)
+  const { page, pageCount, setPage, start, end } = usePagination(shown.length, PAGE_SIZE)
+  const listId = useId()
+
   const choose = (next: Filter) => {
     setCategory(next)
-    setPage(1)
+    setPage(1, { push: false })
     const url = new URL(window.location.href)
     if (next === "all") url.searchParams.delete("category")
     else url.searchParams.set("category", next)
@@ -40,9 +44,7 @@ export function NewsList({ items }: { items: NewsItem[] }) {
       .map((c) => ({ value: c as Filter, label: c, count: items.filter((n) => n.category === c).length }))
       .filter((f) => f.count > 0),
   ]
-  const shown = category === "all" ? items : items.filter((n) => n.category === category)
-  const { page, pageCount, setPage, start, end } = usePagination(shown.length, PAGE_SIZE)
-  const listId = useId()
+  const countLabel = `${shown.length} ${category === "all" ? "" : `${category} `}${shown.length === 1 ? "story" : "stories"}`
 
   return (
     <div>
@@ -71,10 +73,15 @@ export function NewsList({ items }: { items: NewsItem[] }) {
           ))}
         </div>
       )}
-      <p id={listId} tabIndex={-1} className="sr-only scroll-mt-28" role="status">
-        {`${shown.length} ${category === "all" ? "" : `${category} `}${shown.length === 1 ? "story" : "stories"}`}
-        {pageCount > 1 && `, showing ${rangeLabel(start, end, shown.length)}`}
+      {/* Announces filter changes only; page changes move focus to the visible line below instead. */}
+      <p className="sr-only" role="status">
+        {countLabel}
       </p>
+      {pageCount > 1 && (
+        <p id={listId} tabIndex={-1} className="mb-6 w-fit scroll-mt-28 rounded-sm text-sm text-muted-foreground">
+          Showing {rangeLabel(start, end, shown.length)} {shown.length === 1 ? "story" : "stories"}
+        </p>
+      )}
       <div className="grid grid-cols-1 content-start gap-6 md:grid-cols-2">
         {shown.slice(start, end).map((n) => (
           <NewsCard key={n.slug} item={n} />
