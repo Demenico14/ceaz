@@ -3,7 +3,8 @@ import { site } from "@/content/site"
 
 /**
  * Per-page metadata: title, description, canonical URL, Open Graph and
- * Twitter cards. The root layout adds " | Catering Employers' Association of Zimbabwe".
+ * Twitter cards. The root layout adds " | CEAZ" to the title; social cards
+ * carry the full name.
  */
 export function pageMetadata({
   title,

@@ -9,9 +9,11 @@ import { WageTable } from "@/components/site/wage-table"
 import { Notice } from "@/components/site/notice"
 import { ButtonLink } from "@/components/site/button-link"
 import Link from "next/link"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 
 export const metadata = pageMetadata({
-  title: "Wages and allowances",
+  title: "Catering industry minimum wages and allowances",
   description:
     "Minimum wages and allowances for Zimbabwe's catering industry by grade and establishment class (1A, 1 and 2), with effective dates and source instruments.",
   path: "/labour-desk/wages",
@@ -118,6 +120,7 @@ export default function WagesPage() {
           ))}
         </div>
       </Section>
+      <RelatedLinks items={[relatedPages.conditions, relatedPages.cba, relatedPages.covered, relatedPages.faqs]} />
     </>
   )
 }

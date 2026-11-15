@@ -5,11 +5,14 @@ import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { CtaBand } from "@/components/site/cta-band"
+import { LongRead } from "@/components/site/reading-progress"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 
 export const metadata = pageMetadata({
-  title: "FAQs",
+  title: "FAQs: NEC levies, wages, overtime, membership",
   description:
-    "Quick answers for HR managers on the NEC, NEC levies, minimum wages, overtime, exemptions and CEAZ membership.",
+    "Quick answers for HR managers in Zimbabwe's catering industry: the NEC and NEC levies, minimum wages, overtime, wage exemptions and joining CEAZ.",
   path: "/faqs",
 })
 
@@ -23,6 +26,7 @@ export default function FaqsPage() {
   }
   return (
     <>
+      <LongRead />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -69,9 +73,10 @@ export default function FaqsPage() {
           ))}
         </div>
       </Section>
+      <RelatedLinks items={[relatedPages.wages, relatedPages.conditions, relatedPages.covered, relatedPages.cba]} />
       <CtaBand
         title="Still have a question?"
-        body="Contact the CEAZ Labour Desk by email or WhatsApp."
+        body="Contact the CEAZ Labour Desk by email or phone."
         primary={{ label: "Contact us", href: "/contact" }}
         secondary={null}
       />

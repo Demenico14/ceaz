@@ -78,6 +78,8 @@ const nextConfig = {
   images: {
     // The image optimiser needs a Node server; a static export serves files as-is.
     unoptimized: isExport,
+    // AVIF where the browser supports it (roughly a third smaller than WebP), WebP otherwise.
+    formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
   turbopack: { resolveAlias: exportAliases },
@@ -94,6 +96,11 @@ const nextConfig = {
         async headers() {
           return [
             { source: "/:path*", headers: securityHeaders },
+            // Files in public/ have fixed names, so cache for a day and refresh quietly after that.
+            ...["/images/:path*", "/brand/:path*", "/partners/:path*", "/og-default.jpg"].map((source) => ({
+              source,
+              headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+            })),
             {
               source: "/.well-known/security.txt",
               headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],

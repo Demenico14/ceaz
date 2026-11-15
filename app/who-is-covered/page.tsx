@@ -9,9 +9,11 @@ import { Reveal } from "@/components/site/reveal"
 import { Notice } from "@/components/site/notice"
 import { CoverageChecklist } from "@/components/site/coverage-checklist"
 import Link from "next/link"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 
 export const metadata = pageMetadata({
-  title: "Who is covered?",
+  title: "Who the catering industry agreement covers",
   description:
     "Does the catering industry agreement apply to your business? Plain-language guide to who is covered, who is excluded and how Class 1A, 1 and 2 grading works.",
   path: "/who-is-covered",
@@ -106,6 +108,7 @@ export default function WhoIsCoveredPage() {
           </p>
         </Notice>
       </Section>
+      <RelatedLinks items={[relatedPages.wages, relatedPages.conditions, relatedPages.membership, relatedPages.contact]} />
     </>
   )
 }

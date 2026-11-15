@@ -5,7 +5,7 @@ import { CookieSettingsButton } from "@/components/site/cookie-banner"
 
 export const metadata = pageMetadata({
   title: "Cookie notice",
-  description: "The cookies the CEAZ website uses, and how to accept or reject optional cookies.",
+  description: "The cookies the CEAZ website uses, what each one is for, and how to accept or reject optional cookies or change your choice at any time.",
   path: "/cookies",
 })
 

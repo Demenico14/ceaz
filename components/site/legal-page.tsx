@@ -4,11 +4,13 @@ import { PageHero } from "./page-hero"
 import { Section } from "./section"
 import { Notice } from "./notice"
 import { Blocks } from "./blocks"
+import { LongRead } from "./reading-progress"
 
 /** Shared layout for privacy, cookie and terms pages, with the draft banner. */
 export function LegalPage({ doc, children }: { doc: LegalDoc; children?: React.ReactNode }) {
   return (
     <>
+      <LongRead />
       <PageHero title={doc.title} breadcrumbs={[{ label: doc.title }]} intro={<p>{doc.intro}</p>} />
       <Section narrow>
         {doc.isDraft && (

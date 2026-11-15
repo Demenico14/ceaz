@@ -49,9 +49,9 @@ export const privacyNotice: LegalDoc = {
         {
           type: "ul",
           items: [
-            "Membership applications: organisation name, trading name, sector, establishment class, number of employees, city or town, physical address, NEC registration number, and the contact person's name, job title, email, phone and WhatsApp number.",
+            "Membership applications: organisation name, trading name, sector, establishment class, number of employees, city or town, physical address, NEC registration number, and the contact person's name, job title, email and phone number.",
             "Contact form: your name, organisation, email, phone and message.",
-            "News and wage alerts: your email or WhatsApp number, only if you tick the box to receive them.",
+            "News and wage alerts: your email address, only if you tick the box to receive them.",
             "Event registrations: your name, organisation and contact details.",
             "Technical data: your IP address, used briefly to protect the forms from abuse, and standard server logs kept by our host.",
             "Cookies: see the cookie notice.",
@@ -90,7 +90,6 @@ export const privacyNotice: LegalDoc = {
           items: [
             `Website hosting: ${tbc("hosting provider and country")}`,
             `Email: ${tbc("email provider")}`,
-            "WhatsApp (Meta Platforms): only if you contact us on WhatsApp or opt in to WhatsApp alerts.",
             "Facebook (Meta Platforms): only if you choose to load our Facebook feed.",
             `Analytics: ${tbc("analytics provider, if any")}. Only if you accept optional cookies.`,
             "The NEC for the Catering Industry: only where you ask us to act for you in a matter before the NEC.",

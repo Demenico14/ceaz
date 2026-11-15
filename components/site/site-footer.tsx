@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { footerNav, legalNav } from "@/content/navigation"
-import { necCatering, site } from "@/content/site"
+import { necCatering, site, telHref } from "@/content/site"
 import { Logo } from "./logo"
 import { FacebookLink } from "./facebook-link"
 import { Text } from "./text"
@@ -39,7 +39,16 @@ export function SiteFooter() {
               </li>
               {site.phones.map((p) => (
                 <li key={p} className="flex min-h-11 items-center text-inverse-muted">
-                  <Text value={p} />
+                  {p.startsWith("[") ? (
+                    <Text value={p} />
+                  ) : (
+                    <a
+                      href={telHref(p)}
+                      className="inline-flex min-h-11 items-center hover:text-white hover:underline"
+                    >
+                      {p}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

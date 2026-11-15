@@ -1,18 +1,17 @@
 import { photos } from "@/content/images"
 import { Clock, Mail, MapPin, Phone } from "@/components/site/icons"
-import { necCatering, site } from "@/content/site"
+import { necCatering, site, telHref } from "@/content/site"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section, SectionHeading } from "@/components/site/section"
 import { ContactForm } from "@/components/forms/contact-form"
-import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { FacebookLink } from "@/components/site/facebook-link"
 import { Text } from "@/components/site/text"
 
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "Contact the Catering Employers' Association of Zimbabwe by email, phone or WhatsApp. NEC Catering contact details are listed separately.",
+    "Contact the Catering Employers' Association of Zimbabwe by email or phone. NEC Catering contact details are listed separately.",
   path: "/contact",
 })
 
@@ -61,7 +60,13 @@ export default function ContactPage() {
                 {site.phones.map((p) => (
                   <li key={p} className="flex gap-4">
                     <Phone aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
-                    <Text value={p} />
+                    {p.startsWith("[") ? (
+                      <Text value={p} />
+                    ) : (
+                      <a href={telHref(p)} className="text-primary underline underline-offset-4">
+                        {p}
+                      </a>
+                    )}
                   </li>
                 ))}
                 <li className="flex gap-4">
@@ -82,8 +87,7 @@ export default function ContactPage() {
                   <Text value={site.officeHours} />
                 </li>
               </ul>
-              <div className="mt-8 space-y-3">
-                <WhatsAppButton message="Hello CEAZ," className="w-full" />
+              <div className="mt-8">
                 <FacebookLink withLabel className="-ml-2" />
               </div>
             </div>

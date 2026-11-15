@@ -28,8 +28,26 @@ export function OrganizationJsonLd() {
     email: site.emails.general,
     description: site.description,
     areaServed: { "@type": "Country", name: "Zimbabwe" },
+    ...(site.phones[0] && !site.phones[0].startsWith("[") ? { telephone: site.phones[0] } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.address.lines.filter((l) => !l.startsWith("[")).join(", "),
+      addressLocality: site.address.city,
+      addressCountry: "ZW",
+    },
     contactPoint: [
-      { "@type": "ContactPoint", contactType: "general enquiries", email: site.emails.general },
+      {
+        "@type": "ContactPoint",
+        contactType: "general enquiries",
+        email: site.emails.general,
+        ...(site.phones[0] && !site.phones[0].startsWith("[") ? { telephone: site.phones[0] } : {}),
+        hoursAvailable: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: site.openingHours.days,
+          opens: site.openingHours.opens,
+          closes: site.openingHours.closes,
+        },
+      },
       { "@type": "ContactPoint", contactType: "membership and fees", email: site.emails.accounts },
     ],
     ...(site.social.facebook ? { sameAs: [site.social.facebook] } : {}),

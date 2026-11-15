@@ -41,11 +41,16 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
   )
 }
 
+/**
+ * Closed panels stay in the HTML (with the `hidden` attribute) instead of
+ * being left out: search engines read the answers, and find-in-page works.
+ */
 function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
+      forceMount
       data-slot="accordion-content"
-      className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm"
+      className="data-[state=closed]:hidden data-[state=open]:animate-accordion-down overflow-hidden text-sm"
       {...props}
     >
       <div className={cn("pt-0 pb-4", className)}>{children}</div>

@@ -7,17 +7,21 @@ import { Reveal } from "@/components/site/reveal"
 import { Notice } from "@/components/site/notice"
 import { Badge } from "@/components/site/badge"
 import { Text } from "@/components/site/text"
+import { LongRead } from "@/components/site/reading-progress"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 
 export const metadata = pageMetadata({
-  title: "Compliance hub",
+  title: "Compliance guides for hospitality employers",
   description:
-    "Labour law, retrenchment, NSSA, PAYE, ZIMDEF, VAT on tourism services, ZTA licensing and POTRAZ data protection: short guides for hospitality employers, with links to primary sources.",
+    "Short guides on labour law, retrenchment, NSSA, PAYE, ZIMDEF, VAT on tourism, ZTA licensing and data protection for hospitality employers, with sources.",
   path: "/labour-desk/compliance",
 })
 
 export default function CompliancePage() {
   return (
     <>
+      <LongRead />
       <PageHero
         title="Compliance hub"
         breadcrumbs={[{ label: "Labour Desk", href: "/labour-desk" }, { label: "Compliance hub" }]}
@@ -115,6 +119,7 @@ export default function CompliancePage() {
           ))}
         </div>
       </Section>
+      <RelatedLinks items={[relatedPages.conditions, relatedPages.covered, relatedPages.cba, relatedPages.contact]} />
     </>
   )
 }

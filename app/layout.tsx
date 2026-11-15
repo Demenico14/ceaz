@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google"
 import "./globals.css"
 import { site } from "@/content/site"
 import { SiteHeader } from "@/components/site/site-header"
+import { ReadingProgressBar } from "@/components/site/reading-progress"
 import { SiteFooter } from "@/components/site/site-footer"
 import { CookieBanner } from "@/components/site/cookie-banner"
 import { CONSENT_BOOT_SCRIPT } from "@/lib/consent-boot"
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} (${site.shortName})`,
-    template: `%s | ${site.name}`,
+    // Short brand suffix keeps page titles under ~60 characters in search results.
+    template: `%s | ${site.shortName}`,
   },
   description: site.description,
   applicationName: site.name,
@@ -55,7 +57,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#1b3a30",
+  themeColor: "#5f0403",
   width: "device-width",
   initialScale: 1,
 }
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <CookieBanner />
         <OrganizationJsonLd />
         <SiteHeader />
+        <ReadingProgressBar />
         <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">
           {children}
         </main>

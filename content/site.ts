@@ -20,25 +20,28 @@ export const site = {
     accounts: "accounts@ceaz.co.zw",
   },
 
-  /** Phone numbers as shown to visitors. */
-  phones: [tbc("main office phone number")] as string[],
+  /** Phone numbers as shown to visitors (international format; links dial them). Supplied 15 November 2026. */
+  phones: ["+263 242 250 246"] as string[],
 
-  /**
-   * WhatsApp number in international format, digits only, e.g. "2637XXXXXXXX".
-   * Leave null until CEAZ supplies it; the WhatsApp buttons then show a placeholder.
-   */
-  whatsappNumber: null as string | null,
-  whatsappDisplay: tbc("WhatsApp number for the Labour Desk"),
 
   address: {
-    lines: [tbc("physical address")],
+    // Supplied 15 November 2026.
+    lines: ["No. 157 Paternoster Court", "J. Chinamano Ave / 7th Street"],
     city: "Harare",
     country: "Zimbabwe",
   },
-  /** Map embed URL (e.g. a Google Maps "Embed a map" src). Null shows a placeholder. */
-  mapEmbedUrl: null as string | null,
+  /**
+   * Map embed URL (e.g. a Google Maps "Embed a map" src). Null shows a placeholder.
+   * Pinned on the street corner: Google does not list Paternoster Court itself.
+   */
+  mapEmbedUrl: "https://maps.google.com/maps?q=Josiah+Chinamano+Ave+%26+7th+St,+Harare,+Zimbabwe&z=17&output=embed" as
+    | string
+    | null,
 
-  officeHours: tbc("office hours"),
+  /** As shown to visitors. Supplied 15 November 2026. */
+  officeHours: "Monday to Friday, 8am to 4.30pm",
+  /** The same hours for search engines (24-hour clock). */
+  openingHours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "16:30" },
 
   social: {
     /** Full URL of the CEAZ Facebook Page. Null until the Page exists. */
@@ -52,9 +55,14 @@ export const site = {
   },
   potrazLicence: tbc("POTRAZ data controller licence number"),
 
-  /** Default share image for Facebook / WhatsApp previews (1200 × 630). */
-  ogImage: "/og-default.png",
+  /** Default share image for link previews (Facebook, WhatsApp and others), 1200 × 630. */
+  ogImage: "/og-default.jpg",
 } as const
+
+/** "tel:" link for a phone number as shown, e.g. "+263 242 250 246" → "tel:+263242250246". */
+export function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`
+}
 
 /** NEC Catering is a separate body. We link to it; we do not provide its services. */
 export const necCatering = {

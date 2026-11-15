@@ -2,13 +2,14 @@ import { Facebook } from "@/components/site/icons"
 import { site } from "@/content/site"
 import { cn } from "@/lib/utils"
 
-/** Facebook icon link from site settings. Shows a muted "coming soon" icon until the Page URL is set. */
+/** Facebook icon link from site settings. Shows a "coming soon" note until the Page URL is set
+ * (full-strength text: dimming it failed contrast). */
 export function FacebookLink({ className, withLabel = false }: { className?: string; withLabel?: boolean }) {
   const url = site.social.facebook
   if (!url) {
     return (
       <span
-        className={cn("inline-flex items-center gap-2 p-2 opacity-60", className)}
+        className={cn("inline-flex items-center gap-2 p-2", className)}
         title="CEAZ Facebook Page coming soon"
       >
         <Facebook aria-hidden className="h-5 w-5 stroke-[1.5]" />

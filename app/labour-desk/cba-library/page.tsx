@@ -8,7 +8,7 @@ import { Notice } from "@/components/site/notice"
 import { ButtonLink } from "@/components/site/button-link"
 
 export const metadata = pageMetadata({
-  title: "CBA library",
+  title: "Catering industry CBAs and NEC circulars",
   description:
     "Collective bargaining agreements, amendments, policies and NEC circulars for Zimbabwe's catering industry, newest first, with links to the gazetted source.",
   path: "/labour-desk/cba-library",

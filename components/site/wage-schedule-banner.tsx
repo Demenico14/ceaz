@@ -2,13 +2,23 @@ import Link from "next/link"
 import { ArrowRight, CalendarClock } from "@/components/site/icons"
 import { currentWageSchedule } from "@/content/wages"
 import { formatDate } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-/** "Latest wage schedule" strip, driven by content/wages.ts. */
-export function WageScheduleBanner() {
+/**
+ * "Latest wage schedule" strip, driven by content/wages.ts.
+ * `pinned` lifts it onto the bottom edge of the home hero, so the most
+ * important current item is part of the first screen.
+ */
+export function WageScheduleBanner({ pinned = false }: { pinned?: boolean }) {
   const s = currentWageSchedule
   return (
-    <section aria-labelledby="wage-banner-title" className="px-6 lg:px-8">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-lg bg-brand-accent-soft p-5 md:flex-row md:items-center md:justify-between lg:px-7">
+    <section aria-labelledby="wage-banner-title" className={cn("px-6 lg:px-8", pinned && "relative z-10 -mt-8 lg:-mt-12")}>
+      <div
+        className={cn(
+          "signature-edge mx-auto flex max-w-7xl flex-col gap-4 rounded-lg bg-brand-accent-soft p-5 md:flex-row md:items-center md:justify-between lg:px-7",
+          pinned && "shadow-raised",
+        )}
+      >
         <div className="flex items-start gap-4">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-white text-brand-accent-ink">
             <CalendarClock aria-hidden className="h-6 w-6" />

@@ -9,7 +9,7 @@ import { Photo } from "./photo"
 export function HomeHero() {
   const h = home.hero
   return (
-    <section className="relative overflow-hidden bg-background px-6 pt-24 pb-16 lg:px-8 lg:pt-36 lg:pb-24">
+    <section className="relative overflow-hidden bg-background px-6 pt-24 pb-20 lg:px-8 lg:pt-36 lg:pb-28">
       <div aria-hidden className="absolute inset-y-0 right-0 hidden w-[38%] bg-tint lg:block" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
         <div className="rise-soft order-2 lg:order-1">

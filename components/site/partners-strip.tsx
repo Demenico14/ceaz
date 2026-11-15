@@ -1,28 +1,73 @@
 import Image from "next/image"
-import { partners } from "@/content/partners"
+import { partners, type Partner } from "@/content/partners"
+import { cn } from "@/lib/utils"
 
-/** Partner names (or logos, once permission is given) in a quiet row. */
+/**
+ * A partner's logo in a fixed square slot, shown beside their name. A tinted
+ * block with a shimmer shows until the logo arrives, then it fades in (same
+ * boot-script hook as <Photo>, see lib/consent-boot.ts). Decorative: the
+ * partner's name is always written next to it, so alt is empty.
+ */
+export function PartnerLogo({ partner, className }: { partner: Partner; className?: string }) {
+  if (!partner.logo) return null
+  return (
+    <span className={cn("logo-frame relative block h-14 w-20 shrink-0 p-1", className)} suppressHydrationWarning>
+      <span aria-hidden className="photo-shimmer" />
+      <Image
+        src={partner.logo}
+        alt=""
+        width={160}
+        height={112}
+        className="photo-main relative h-full w-full object-contain"
+      />
+    </span>
+  )
+}
+
+/**
+ * Partners as one quiet row of logos on a single white panel (logos are
+ * supplied on white), name underneath. Two across on phones, four on desktop.
+ * Each links to the partner's website, or their TBCZ directory profile.
+ */
 export function PartnersStrip() {
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-      {partners.map((p) => {
-        const content = p.logo ? (
-          <Image src={p.logo} alt={p.name} width={160} height={64} className="h-12 w-auto object-contain" />
-        ) : (
+    <ul className="grid grid-cols-2 overflow-hidden rounded-lg bg-white shadow-card lg:grid-cols-4">
+      {partners.map((p, i) => {
+        const href = p.url ?? p.profile
+        const cell = cn(
+          "flex h-full flex-col items-center justify-start gap-3 px-4 py-6 text-center",
+          href && "transition-colors hover:bg-brand-50",
+        )
+        const content = (
           <>
-            <span className="text-xl font-bold tracking-tight text-primary">{p.shortName}</span>
-            <span className="mt-1 text-sm leading-snug text-muted-foreground">{p.name}</span>
+            {p.logo ? (
+              <PartnerLogo partner={p} className="h-16 w-28 p-0 lg:h-20 lg:w-32" />
+            ) : (
+              <span className="grid h-16 place-items-center text-2xl font-bold text-primary lg:h-20">{p.shortName}</span>
+            )}
+            <span className="text-sm leading-snug">
+              <span className="block font-semibold text-primary">{p.shortName}</span>
+              <span className="mt-0.5 block text-muted-foreground">{p.name}</span>
+            </span>
           </>
         )
         return (
-          <li key={p.shortName}>
-            {p.url ? (
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="card-link flex h-full flex-col p-5">
+          <li
+            key={p.shortName}
+            className={cn(
+              "border-border",
+              i % 2 === 0 && "border-r",
+              i < partners.length - 2 && "border-b",
+              "lg:border-b-0 lg:border-r lg:last:border-r-0",
+            )}
+          >
+            {href ? (
+              <a href={href} target="_blank" rel="noopener noreferrer" className={cell}>
                 {content}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ) : (
-              <div className="flex h-full flex-col rounded-lg bg-card p-5 shadow-card">{content}</div>
+              <div className={cell}>{content}</div>
             )}
           </li>
         )

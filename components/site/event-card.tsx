@@ -4,10 +4,17 @@ import type { EventItem } from "@/content/events"
 import { formatDate } from "@/lib/format"
 import { Badge } from "./badge"
 import { Text } from "./text"
+import { cn } from "@/lib/utils"
 
-export function EventCard({ item }: { item: EventItem }) {
+/** `featured` marks the next event with the maroon-to-clay signature edge. */
+export function EventCard({ item, featured = false }: { item: EventItem; featured?: boolean }) {
   return (
-    <article className="card-link group relative grid gap-6 p-6 sm:grid-cols-[minmax(9rem,160px)_1fr] lg:p-8">
+    <article
+      className={cn(
+        "card-link group relative grid gap-6 p-6 sm:grid-cols-[minmax(9rem,160px)_1fr] lg:p-8",
+        featured && "signature-edge",
+      )}
+    >
       <div className="border-b border-border pb-4 sm:border-r sm:border-b-0 sm:pr-6 sm:pb-0">
         {item.date ? (
           <time dateTime={item.date} className="font-semibold text-2xl">

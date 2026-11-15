@@ -12,12 +12,8 @@ To find any that are left, search the `content/` folder for `tbc(` and `confirm(
 
 | | Item | Where |
 |---|---|---|
-| 🔴 | Main office phone number | `site.phones` |
-| 🔴 | Physical address | `site.address.lines` |
-| | Office hours | `site.officeHours` |
-| | WhatsApp number for the Labour Desk (digits only, e.g. `2637XXXXXXXX`) | `site.whatsappNumber` (also update `whatsappDisplay`) |
 | | Facebook Page URL (create the Page first) | `site.social.facebook` |
-| | Map embed URL for the office (Google Maps → Share → Embed a map → `src`) | `site.mapEmbedUrl` |
+| | Map pin is on the corner of J. Chinamano Ave and 7th Street (Google does not list Paternoster Court). Confirm it, or send a Google Maps link to the building's exact spot | `site.mapEmbedUrl` |
 | 🔴 | Data Protection Officer: name and email | `site.dataProtectionOfficer` |
 | 🔴 | POTRAZ data controller licence number | `site.potrazLicence` |
 | ✅ | Logo and brand colour: received and applied (maroon `#5F0403`) | `public/brand/`, `app/globals.css` |
@@ -84,8 +80,8 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 
 | | Item |
 |---|---|
-| | Confirm each partnership (NEC Catering, HAZ, TBCZ, ZCT, ROAZ) and the wording of each relationship |
-| | Website links for HAZ, TBCZ, ZCT and ROAZ |
+| | Confirm each partnership (NEC Catering, HAZ, TBCZ, ROAZ). The Zimbabwe Council of Tourism (ZCT) was merged into TBCZ, its name since 2018 and the wording of each relationship |
+| | Website links for HAZ and ROAZ (they link to their TBCZ directory profiles for now). TBCZ links to tbcz.co.zw |
 | | Logos, only with each partner's permission |
 | | **Do not add EMCOZ** unless CEAZ confirms an affiliation |
 
@@ -121,7 +117,7 @@ Rates must be checked against the primary body before they are shown. Then set `
 | | Analytics provider and cookie names, if analytics will be switched on |
 | 🔴 | Retention periods: unsuccessful applications, member records, contact messages, server logs |
 | 🔴 | Review all three legal pages by a qualified data protection practitioner, then set `isDraft: false` |
-| | Processor agreements with each vendor (host, email, WhatsApp/Meta, analytics) |
+| | Processor agreements with each vendor (host, email, analytics) |
 
 ## 11. Photos (`content/images.ts`, `public/images/`)
 

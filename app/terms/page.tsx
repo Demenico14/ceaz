@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/site/legal-page"
 
 export const metadata = pageMetadata({
   title: "Terms of use",
-  description: "Terms of use for the Catering Employers' Association of Zimbabwe website.",
+  description: "Terms of use for the CEAZ website: information, not legal advice; accuracy; links to other websites; copyright; and using the online forms.",
   path: "/terms",
 })
 

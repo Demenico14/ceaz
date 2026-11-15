@@ -6,7 +6,12 @@ export type Partner = {
   relationship: string
   /** Website, if CEAZ confirms it. */
   url: string | null
-  /** Logo in /public/partners/, only with the partner's permission. */
+  /** The partner's page in TBCZ's directory of member associations (tbcz.co.zw/associations). */
+  profile?: string
+  /**
+   * Logo in /public/partners/ (shown beside the name). Use the partner's official
+   * file; null shows the name alone.
+   */
   logo: string | null
 }
 
@@ -20,35 +25,35 @@ export const partners: Partner[] = [
     shortName: "NEC Catering",
     relationship: "The bargaining council where CEAZ represents employers, opposite ZCHWU.",
     url: "https://neccatering.co.zw",
-    logo: null,
+    // N.E.C.C.I emblem supplied 15 November 2026, cropped to the circle and banner.
+    logo: "/partners/nec-catering.webp",
   },
   {
     name: "Hospitality Association of Zimbabwe",
     shortName: "HAZ",
     relationship: "Joint advocacy and industry forums.",
     url: null,
-    logo: null,
+    profile: "https://tbcz.co.zw/associations/haz",
+    // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
+    logo: "/partners/haz.webp",
   },
   {
     name: "Tourism Business Council of Zimbabwe",
     shortName: "TBCZ",
-    relationship: "Joint advocacy and industry forums.",
-    url: null,
-    logo: null,
-  },
-  {
-    name: "Zimbabwe Council of Tourism",
-    shortName: "ZCT",
-    relationship: "Member of the council.",
-    url: null,
-    logo: null,
+    // Formerly the Zimbabwe Council of Tourism (ZCT), renamed in 2018: one body, one entry.
+    relationship: "Member of the council (formerly the Zimbabwe Council of Tourism). Joint advocacy and industry forums.",
+    url: "https://tbcz.co.zw",
+    // Official logo from tbcz.co.zw, downloaded 15 November 2026.
+    logo: "/partners/tbcz.png",
   },
   {
     name: "Restaurant Operators' Association of Zimbabwe",
     shortName: "ROAZ",
     relationship: "Cooperation on issues affecting restaurant employers.",
     url: null,
-    logo: null,
+    profile: "https://tbcz.co.zw/associations/roaz",
+    // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
+    logo: "/partners/roaz.webp",
   },
 ]
 

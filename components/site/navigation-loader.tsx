@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { BreathingLoader } from "./breathing-loader"
 
@@ -13,6 +13,10 @@ import { BreathingLoader } from "./breathing-loader"
  * "Loading…". This keeps pages fully readable in their HTML and shows the
  * loader only after an internal link is clicked. The loader itself fades in
  * after 300ms, so quick page changes never flash it.
+ *
+ * It also marks each page change (link, back or forward) with
+ * <html data-nav="enter"> for one short entrance of the new page's content
+ * (see "Page change" in globals.css). The first load never animates.
  */
 export function NavigationLoader() {
   const pathname = usePathname()
@@ -20,6 +24,24 @@ export function NavigationLoader() {
 
   // Hide as soon as the new page has rendered.
   if (loadingFrom !== null && loadingFrom !== pathname) setLoadingFrom(null)
+
+  const lastPath = useRef(pathname)
+  useEffect(() => {
+    if (lastPath.current === pathname) return
+    lastPath.current = pathname
+    const root = document.documentElement
+    const main = document.getElementById("main")
+    delete root.dataset.nav
+    void main?.offsetWidth // restart the animation if pages change quickly
+    root.dataset.nav = "enter"
+    const done = () => delete root.dataset.nav
+    main?.addEventListener("animationend", done, { once: true })
+    const t = setTimeout(done, 600)
+    return () => {
+      clearTimeout(t)
+      main?.removeEventListener("animationend", done)
+    }
+  }, [pathname])
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

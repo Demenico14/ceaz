@@ -33,7 +33,7 @@ export const home = {
     },
     {
       title: "Contact",
-      description: "Email or WhatsApp CEAZ with a membership or labour question.",
+      description: "Email or call CEAZ with a membership or labour question.",
       href: "/contact",
       icon: "Mail",
     },

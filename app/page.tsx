@@ -19,6 +19,8 @@ import { Photo } from "@/components/site/photo"
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} (${site.shortName})` },
+  description:
+    "CEAZ represents catering employers in Zimbabwe at the NEC. Find collective agreements, minimum wages, labour guidance and membership for hospitality businesses.",
   alternates: { canonical: "/" },
 }
 
@@ -29,6 +31,8 @@ export default function HomePage() {
   return (
     <>
       <HomeHero />
+      {/* Pinned to the hero's bottom edge: the current wage schedule is part of the first screen. */}
+      <WageScheduleBanner pinned />
 
       <Section aria-labelledby="quick-links" className="pt-14 lg:pt-20">
         <SectionHeading id="quick-links" title="What do you need today?" />
@@ -41,10 +45,6 @@ export default function HomePage() {
         </ul>
       </Section>
 
-      {/* Below the quick links, so the second thing visitors see is an action, not a status note. */}
-      <div className="pb-16 lg:pb-24">
-        <WageScheduleBanner />
-      </div>
 
       <Section tone="tint" aria-labelledby="our-role">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">

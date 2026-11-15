@@ -43,14 +43,14 @@ const STEPS = [
       "physicalAddress",
     ],
   },
-  { title: "Contact person", fields: ["contactName", "jobTitle", "email", "phone", "whatsapp", "heardAbout"] },
+  { title: "Contact person", fields: ["contactName", "jobTitle", "email", "phone", "heardAbout"] },
   { title: "Check and send", fields: ["consentPrivacy", "consentUpdates"] },
 ] as const
 
 const subscribeNoop = () => () => {}
 
 /** Optional answers are only listed on the review step when filled in. */
-const OPTIONAL_REVIEW = ["Trading name", "NEC number", "WhatsApp", "Heard about CEAZ"]
+const OPTIONAL_REVIEW = ["Trading name", "NEC number", "Heard about CEAZ"]
 
 function optionLabel(options: readonly { value: string; label: string }[], value?: string) {
   return options.find((o) => o.value === value)?.label ?? value
@@ -292,15 +292,6 @@ export function MembershipForm() {
           error={errors.phone}
           hint="So we can call about your application. Start with +263 or 0, e.g. 0242 704658."
         />
-        <TextField
-          name="whatsapp"
-          label="WhatsApp number"
-          type="tel"
-          inputMode="tel"
-          defaultValue={v.whatsapp}
-          error={errors.whatsapp}
-          hint="Only used for wage alerts if you opt in. A mobile number, e.g. 077 123 4567."
-        />
         <SelectField
           name="heardAbout"
           label="How did you hear about CEAZ?"
@@ -326,7 +317,6 @@ export function MembershipForm() {
                 ["Contact", [summary.contactName, summary.jobTitle].filter(Boolean).join(", "), 1],
                 ["Email", summary.email, 1],
                 ["Phone", summary.phone, 1],
-                ["WhatsApp", summary.whatsapp, 1],
                 ["Heard about CEAZ", optionLabel(heardAboutOptions, summary.heardAbout), 1],
               ] as [string, string | undefined, number][]
             )
@@ -361,7 +351,7 @@ export function MembershipForm() {
           .
         </CheckboxField>
         <CheckboxField name="consentUpdates" defaultChecked={v.consentUpdates === "on"}>
-          Send me CEAZ news and wage alerts by email or WhatsApp. I can unsubscribe at any time. (Optional)
+          Send me CEAZ news and wage alerts by email. I can unsubscribe at any time. (Optional)
         </CheckboxField>
       </Fieldset>
 

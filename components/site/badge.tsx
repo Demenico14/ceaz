@@ -1,14 +1,18 @@
 import { cn } from "@/lib/utils"
 
-type Tone = "neutral" | "primary" | "accent" | "success" | "warning"
+type Tone = "neutral" | "primary" | "brand" | "accent" | "success" | "warning" | "info"
 
 const tones: Record<Tone, string> = {
   neutral: "bg-muted text-foreground",
   primary: "bg-primary text-primary-foreground",
+  brand: "bg-secondary text-secondary-foreground",
   accent: "bg-brand-accent-soft text-brand-accent-ink",
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
+  info: "bg-info-soft text-info",
 }
+
+export type BadgeTone = Tone
 
 export function Badge({
   children,

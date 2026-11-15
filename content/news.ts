@@ -6,12 +6,16 @@
 
 export type Block = { type: "p"; text: string } | { type: "h2"; text: string } | { type: "ul"; items: string[] }
 
+/** News categories, in the order the News page filter lists them. */
+export const newsCategories = ["Wages and CBAs", "Notice", "Advocacy", "Press release", "Industry"] as const
+export type NewsCategory = (typeof newsCategories)[number]
+
 export type NewsItem = {
   slug: string
   title: string
   /** ISO date (YYYY-MM-DD) */
   date: string
-  category: "Press release" | "Advocacy" | "Wages and CBAs" | "Industry" | "Notice"
+  category: NewsCategory
   excerpt: string
   body: Block[]
   isSample?: boolean

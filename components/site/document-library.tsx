@@ -5,6 +5,10 @@ import { Search } from "@/components/site/icons"
 import { documentTypeLabels, type CbaDocument, type DocumentType } from "@/content/documents"
 import { cn } from "@/lib/utils"
 import { DocumentRow } from "./document-row"
+import { Pagination } from "./pagination"
+import { rangeLabel, usePagination } from "@/lib/use-pagination"
+
+const PAGE_SIZE = 10
 
 type Filter = "all" | DocumentType
 
@@ -42,6 +46,9 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
     })
   }, [documents, query, type])
 
+  const { page, pageCount, setPage, start, end } = usePagination(results.length, PAGE_SIZE)
+  const listId = useId()
+
   return (
     <div>
       <div className="mb-10 flex flex-col gap-6 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
@@ -51,7 +58,10 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
               key={f.value}
               type="button"
               aria-pressed={type === f.value}
-              onClick={() => setType(f.value)}
+              onClick={() => {
+                setType(f.value)
+                setPage(1)
+              }}
               className={cn(
                 "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition-colors",
                 type === f.value
@@ -80,26 +90,38 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
             id={searchId}
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setPage(1)
+            }}
             placeholder="Search by title, SI number or year"
             className="min-h-12 w-full rounded-md border border-input bg-card py-2 pr-3 pl-10 text-base transition-[border-color,box-shadow] hover:border-muted-foreground focus:border-primary focus:shadow-[0_0_0_3px_rgb(95_4_3/0.16)] focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
         </div>
       </div>
 
-      <h2 className="sr-only">Documents</h2>
+      <h2 id={listId} tabIndex={-1} className="sr-only scroll-mt-28">
+        Documents
+      </h2>
       <p aria-live="polite" className="mb-6 text-sm text-muted-foreground">
-        Showing {results.length} of {documents.length} documents, newest first.
+        {`Showing ${pageCount > 1 ? rangeLabel(start, end, results.length) : results.length} ${
+          results.length === documents.length ? "" : "matching "
+        }${results.length === 1 ? "document" : "documents"}${
+          results.length === documents.length ? "" : ` (${documents.length} in total)`
+        }, newest first.`}
       </p>
 
       {results.length > 0 ? (
-        <ul className="space-y-4">
-          {results.map((d) => (
-            <li key={d.slug}>
-              <DocumentRow doc={d} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-4">
+            {results.slice(start, end).map((d) => (
+              <li key={d.slug}>
+                <DocumentRow doc={d} />
+              </li>
+            ))}
+          </ul>
+          <Pagination page={page} pageCount={pageCount} onChange={setPage} anchorId={listId} label="Document pages" />
+        </>
       ) : (
         <div className="rounded-lg border border-dashed border-input p-10 text-center text-muted-foreground">
           <p>No documents match your search. Try an SI number such as &ldquo;25 of 2022&rdquo;.</p>
@@ -108,6 +130,7 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
             onClick={() => {
               setQuery("")
               setType("all")
+              setPage(1)
             }}
             className="mt-4 inline-flex min-h-11 items-center rounded-md border border-primary/40 px-5 text-[15px] font-semibold text-primary hover:border-primary hover:bg-tint"
           >

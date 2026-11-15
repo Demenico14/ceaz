@@ -1,6 +1,7 @@
 import Image from "next/image"
 import type { Leader } from "@/content/leadership"
 import { isPlaceholder } from "@/content/placeholder"
+import { photoPlaceholders } from "@/content/photo-placeholders"
 import { Text } from "./text"
 
 function initials(name: string) {
@@ -40,14 +41,23 @@ export function PersonCard({
     )
   }
 
+  // Same loading treatment as <Photo>: blurred preview + shimmer, then the portrait fades in.
+  const preview = person.photo ? photoPlaceholders[person.photo] : undefined
   const portrait = person.photo ? (
-    <Image
-      src={person.photo}
-      alt={`Portrait of ${person.name}`}
-      fill
-      sizes="(max-width: 768px) 30vw, 33vw"
-      className="object-cover"
-    />
+    <>
+      {preview && (
+        // eslint-disable-next-line @next/next/no-img-element -- inline data URI, nothing to optimise
+        <img src={preview.src} alt="" aria-hidden className="photo-preview" />
+      )}
+      <span aria-hidden className="photo-shimmer" />
+      <Image
+        src={person.photo}
+        alt={`Portrait of ${person.name}`}
+        fill
+        sizes="(max-width: 768px) 30vw, 33vw"
+        className="photo-main object-cover"
+      />
+    </>
   ) : (
     <div className="grid h-full place-items-center bg-tint text-primary">
       <span className={large ? "text-3xl font-semibold sm:text-7xl" : "text-2xl font-semibold sm:text-5xl"} aria-hidden>
@@ -61,7 +71,12 @@ export function PersonCard({
 
   return (
     <article className="flex items-center gap-5 sm:block">
-      <div className="photo relative aspect-square w-24 shrink-0 rounded-full sm:mb-5 sm:aspect-[4/5] sm:w-full sm:rounded-xl">
+      <div
+        className="photo relative aspect-square w-24 shrink-0 rounded-full sm:mb-5 sm:aspect-[4/5] sm:w-full sm:rounded-xl"
+        style={preview ? { backgroundColor: preview.color } : undefined}
+        // The boot script adds data-loaded before React hydrates.
+        suppressHydrationWarning
+      >
         {portrait}
       </div>
       <div>

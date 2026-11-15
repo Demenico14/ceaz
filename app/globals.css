@@ -215,10 +215,9 @@
     transform: translateY(14px);
   }
 }
-/* Content reveals start from an already-visible state: never hide what people came to read. */
+/* Content reveals move only: text keeps full opacity, so contrast never dips while it settles. */
 @keyframes ceaz-settle {
   from {
-    opacity: 0.6;
     transform: translateY(12px);
   }
 }
@@ -235,6 +234,116 @@
   .rise-soft {
     animation: ceaz-hero 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+}
+
+/*
+ * Navigation motion. All of it is small (a few pixels, under 350ms), runs only
+ * after something the visitor did, and is switched off for reduced motion.
+ */
+@keyframes ceaz-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ceaz-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes ceaz-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* A jumped-to heading briefly takes the brand colour, so people see where they landed. */
+@keyframes ceaz-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+@keyframes ceaz-target {
+  from {
+    color: var(--primary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Page change: the new page's content settles in under the fixed header.
+     "backwards" fill, so no transform is left on <main> afterwards. */
+  html[data-nav="enter"] #main {
+    animation: ceaz-page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  /* Multi-step form: each step eases in when it is shown. */
+  .step-in:not([hidden]) {
+    animation: ceaz-step-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  html[data-consent="unset"] .consent-banner {
+    animation: ceaz-banner-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+  }
+  :is(section:target h2, h2:target, h3:target) {
+    animation: ceaz-target 1.4s ease-out 0.3s backwards;
+  }
+}
+
+/*
+ * Reading progress (components/site/reading-progress.tsx): a clay line under
+ * the header on long pages, driven by scroll position alone.
+ */
+@keyframes ceaz-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.reading-progress {
+  display: none;
+  position: fixed;
+  inset-inline: 0;
+  top: 4rem; /* header height: h-16 */
+  z-index: 51;
+  height: 3px;
+  background: var(--clay);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+@media (min-width: 64rem) {
+  .reading-progress {
+    top: 5rem; /* lg:h-20 */
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    body:has([data-long-read]) .reading-progress {
+      display: block;
+      animation: ceaz-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/*
+ * Signature edge: a maroon-to-clay line along the top of the one thing on a
+ * page that is current (latest wage schedule, next event). Used sparingly.
+ */
+.signature-edge {
+  position: relative;
+  overflow: hidden;
+}
+.signature-edge::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-600), var(--brand-500) 55%, var(--clay));
 }
 
 /* Breathing loader (components/site/breathing-loader.tsx) */
@@ -292,6 +401,9 @@
   .breathe-halo {
     display: none;
   }
+  .photo-shimmer {
+    animation: none !important;
+  }
 }
 
 /* Cookie choices: hidden unless the boot script found no stored choice (works before JS loads). */
@@ -313,6 +425,37 @@ html[data-consent="unset"] .consent-banner {
   }
   .photo img {
     filter: saturate(0.88) contrast(1.02);
+  }
+  /* Loading state (components/site/photo.tsx): blurred preview + soft shimmer, then the photo fades in. */
+  .photo-preview {
+    @apply absolute inset-0 size-full object-cover;
+    filter: blur(16px) saturate(0.88) !important;
+    transform: scale(1.15); /* hide the blur's soft edges */
+  }
+  .photo-shimmer {
+    @apply pointer-events-none absolute inset-0 hidden;
+    background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.16) 50%, transparent 65%) 0 0 / 250% 100%;
+    animation: ceaz-shimmer 1.8s ease-in-out infinite;
+  }
+  html[data-js] :is(.photo, .logo-frame):not([data-loaded]) .photo-shimmer {
+    display: block;
+  }
+  html[data-js] :is(.photo, .logo-frame):not([data-loaded]) .photo-main:not(.photo-eager) {
+    opacity: 0;
+  }
+  /* Partner logos: a light tinted block while loading (a blurred logo would just look muddy). */
+  .logo-frame {
+    @apply overflow-hidden rounded-md;
+    background: #fff; /* partner logos are supplied on white */
+  }
+  html[data-js] .logo-frame:not([data-loaded]) {
+    @apply bg-tint;
+  }
+  .logo-frame .photo-shimmer {
+    background-image: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%);
+  }
+  .photo-main {
+    transition: opacity 0.4s ease-out;
   }
   /* Clickable card: lifts slightly on hover. */
   .card-link {

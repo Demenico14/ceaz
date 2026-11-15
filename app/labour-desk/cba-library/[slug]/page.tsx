@@ -1,7 +1,17 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ExternalLink } from "@/components/site/icons"
-import { documents, documentTypeLabels, getDocument, currentMainAgreement } from "@/content/documents"
+import {
+  documents,
+  documentTypeLabels,
+  getDocument,
+  currentMainAgreement,
+  type CbaDocument,
+} from "@/content/documents"
+import { site } from "@/content/site"
+import { JsonLd } from "@/components/site/json-ld"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
@@ -9,6 +19,7 @@ import { Badge } from "@/components/site/badge"
 import { Notice } from "@/components/site/notice"
 import { Text } from "@/components/site/text"
 import { DownloadLink } from "@/components/site/document-row"
+import { LongRead } from "@/components/site/reading-progress"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -18,17 +29,43 @@ export function generateStaticParams() {
   return documents.map((d) => ({ slug: d.slug }))
 }
 
+/** Search title: "S.I. 25 of 2022: Catering CBA (General Conditions)", without repeating the number. */
+function seoTitle(doc: CbaDocument) {
+  const short = doc.title.replace("Collective Bargaining Agreement: Catering Industry", "Catering CBA")
+  if (doc.type === "circular") {
+    if (short.startsWith("NEC")) return short
+    return short.startsWith("Circular") ? `NEC Catering ${short}` : `NEC Catering: ${short}`
+  }
+  const number = doc.siNumber?.replace(/^S\.I\.\s*/, "")
+  return doc.siNumber && number && !short.includes(number) ? `${doc.siNumber}: ${short}` : short
+}
+
+/** 120–160 characters where possible: the summary, plus what and where if it is short. */
+function seoDescription(doc: CbaDocument) {
+  const base = doc.summary.startsWith("[")
+    ? `${doc.title}: catering industry ${documentTypeLabels[doc.type].toLowerCase()}.`
+    : doc.summary
+  const extra = ` ${documentTypeLabels[doc.type]}${doc.siNumber ? `, ${doc.siNumber}` : ""}, Zimbabwe's catering industry: dates and source.`
+  return base.length < 120 && base.length + extra.length <= 165 ? base + extra : base
+}
+
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params
   const doc = getDocument(slug)
   if (!doc) return {}
   return pageMetadata({
-    title: `${doc.siNumber ? doc.siNumber + ": " : ""}${doc.title}`,
-    description: doc.summary.startsWith("[")
-      ? `${doc.title} — catering industry ${documentTypeLabels[doc.type].toLowerCase()}.`
-      : doc.summary,
+    title: seoTitle(doc),
+    description: seoDescription(doc),
     path: `/labour-desk/cba-library/${doc.slug}`,
   })
+}
+
+/** Other documents to read next: same type first, then the newest. */
+function relatedDocuments(doc: CbaDocument) {
+  const others = documents.filter((d) => d.slug !== doc.slug)
+  const sameType = others.filter((d) => d.type === doc.type)
+  const rest = others.filter((d) => d.type !== doc.type)
+  return [...sameType, ...rest].slice(0, 4)
 }
 
 export default async function DocumentPage({ params }: Props) {
@@ -60,8 +97,37 @@ export default async function DocumentPage({ params }: Props) {
     },
   ]
 
+  const url = `${site.url.replace(/\/$/, "")}/labour-desk/cba-library/${doc.slug}`
+  // Statutory instruments are legislation; NEC circulars are documents issued by the NEC.
+  const structured = doc.siNumber?.startsWith("S.I.")
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Legislation",
+        name: doc.title,
+        legislationIdentifier: doc.siNumber,
+        legislationType: documentTypeLabels[doc.type],
+        legislationJurisdiction: { "@type": "Country", name: "Zimbabwe" },
+        inLanguage: "en",
+        url,
+        ...(doc.sourceUrl ? { sameAs: doc.sourceUrl } : {}),
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "DigitalDocument",
+        name: doc.title,
+        genre: documentTypeLabels[doc.type],
+        inLanguage: "en",
+        url,
+        ...(doc.type === "circular"
+          ? { author: { "@type": "Organization", name: "National Employment Council for the Catering Industry" } }
+          : {}),
+        ...(doc.sourceUrl ? { sameAs: doc.sourceUrl } : {}),
+      }
+
   return (
     <>
+      <LongRead />
+      <JsonLd data={structured} />
       <PageHero
         title={doc.title}
         breadcrumbs={[
@@ -156,6 +222,19 @@ export default async function DocumentPage({ params }: Props) {
           Back to the CBA library
         </Link>
       </Section>
+      <RelatedLinks
+        id="related-documents"
+        title="Related documents"
+        items={relatedDocuments(doc).map((d) => ({
+          href: `/labour-desk/cba-library/${d.slug}`,
+          title: d.siNumber ? `${d.siNumber}: ${d.title}` : d.title,
+          description: `${documentTypeLabels[d.type]}, ${d.year}`,
+        }))}
+      />
+      <RelatedLinks
+        title="Also on the Labour Desk"
+        items={[relatedPages.wages, relatedPages.conditions, relatedPages.covered, relatedPages.faqs]}
+      />
     </>
   )
 }

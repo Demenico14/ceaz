@@ -92,23 +92,24 @@ export function SiteHeader() {
 
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-background focus:px-4 focus:py-2 focus:text-foreground"
-      >
-        Skip to main content
-      </a>
       <header
         className={cn(
           "inverse fixed inset-x-0 top-0 z-50 bg-inverse text-inverse-foreground transition-shadow duration-300",
           scrolled && "shadow-[0_6px_20px_-10px_rgb(35_26_25/0.55)]",
         )}
       >
+        {/* Inside the header landmark, so all content sits in a landmark (WCAG best practice). */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground"
+        >
+          Skip to main content
+        </a>
         <div
           ref={navRef}
           className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6 lg:h-20 lg:px-8"
         >
-          <Logo className={tone} />
+          <Logo className={tone} priority />
 
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-1 2xl:gap-2">
@@ -150,13 +151,13 @@ export function SiteHeader() {
                       {group.label}
                       <ChevronDown
                         aria-hidden
-                        className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}
+                        className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-out", open && "rotate-180")}
                       />
                     </button>
                     <div
                       id={panelId}
                       hidden={!open}
-                      className="animate-in fade-in slide-in-from-top-1 absolute top-full left-1/2 mt-2 w-80 -translate-x-1/2 rounded-lg bg-card p-2 text-foreground shadow-raised duration-200"
+                      className="animate-in fade-in slide-in-from-top-1 absolute top-full left-1/2 mt-2 w-80 -translate-x-1/2 rounded-lg bg-card p-2 text-foreground shadow-raised duration-200 ease-out"
                     >
                       <ul>
                         {group.children.map((c) => (
@@ -209,7 +210,7 @@ export function SiteHeader() {
           <div
             aria-hidden
             id="mobile-menu-scrim"
-            className="animate-in fade-in fixed inset-0 z-50 bg-foreground/40 duration-300 xl:hidden"
+            className="animate-in fade-in fixed inset-0 z-50 bg-foreground/40 duration-300 ease-out xl:hidden"
             onClick={() => setMenuOpen(false)}
           />
           <div
@@ -217,7 +218,7 @@ export function SiteHeader() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="animate-in slide-in-from-right fixed inset-y-0 right-0 z-50 flex w-[88vw] max-w-sm flex-col bg-background shadow-raised duration-300 xl:hidden"
+            className="animate-in slide-in-from-right ease-[cubic-bezier(0.22,1,0.36,1)] fixed inset-y-0 right-0 z-50 flex w-[88vw] max-w-sm flex-col bg-background shadow-raised duration-300 xl:hidden"
           >
             <div className="inverse flex h-16 shrink-0 items-center justify-between bg-inverse px-6 text-inverse-foreground">
               <span className="text-lg font-semibold">Menu</span>

@@ -3,15 +3,15 @@ import type { NewsItem } from "@/content/news"
 import { formatDate } from "@/lib/format"
 import { ArrowRight } from "./icons"
 import { Badge } from "./badge"
+import { NewsCategoryTag } from "./news-category-tag"
 
 /** News card: date and category, title, excerpt. The whole card is clickable. */
 export function NewsCard({ item }: { item: NewsItem }) {
   return (
     <article className="card-link group relative flex h-full flex-col p-6 lg:p-7">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <NewsCategoryTag category={item.category} />
         <time dateTime={item.date}>{formatDate(item.date)}</time>
-        <span aria-hidden>·</span>
-        <span>{item.category}</span>
         {item.isSample && <Badge tone="warning">Sample</Badge>}
       </div>
       <h3 className="text-xl">

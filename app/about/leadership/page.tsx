@@ -9,8 +9,8 @@ import { Reveal } from "@/components/site/reveal"
 import { Text } from "@/components/site/text"
 
 export const metadata = pageMetadata({
-  title: "Leadership",
-  description: "The President and executive of the Catering Employers' Association of Zimbabwe.",
+  title: "Leadership: CEAZ President and executive",
+  description: "Meet the President and executive of the Catering Employers' Association of Zimbabwe, drawn from member businesses across the catering and hospitality industry.",
   path: "/about/leadership",
 })
 

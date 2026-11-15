@@ -32,7 +32,7 @@ pnpm check       # all three
 
 ```
 content/          ← ALL editable text and data. Non-developers edit these files.
-  site.ts           name, emails, phones, WhatsApp, Facebook, address, DPO
+  site.ts           name, emails, phones, Facebook, address, hours, DPO
   navigation.ts     header and footer menus
   home.ts           home page copy
   documents.ts      CBA library entries
@@ -152,6 +152,24 @@ wide, or portrait at least 1600px tall) and update the `alt` text. The current p
 free-licence Pexels stock placeholders. The people in them are not CEAZ members, so never
 caption them as such.
 
+After adding or replacing a photo, run these two commands in order:
+
+```bash
+pnpm optimize:photos
+```
+
+```bash
+pnpm placeholders
+```
+
+The first shrinks new photos to at most 1280px wide (a phone-friendly file size) and keeps
+the untouched original in `assets/photo-originals/`, which is not published.
+
+This regenerates `content/photo-placeholders.ts`: a 20px blurred preview and average colour
+for each photo. On slow connections the frame shows that preview with a soft shimmer, then
+the real photo fades in. A photo without a preview still works; it just shows a plain tint
+while loading.
+
 ## Forms
 
 The membership and contact forms:
@@ -226,11 +244,15 @@ message.
 
 ## SEO
 
+The search plan (which page targets which searches, and what CEAZ should do
+after launch) is in [docs/seo-plan.md](docs/seo-plan.md). "Related" links at
+the foot of pages are edited in `content/related.ts`.
+
 Built in, nothing to switch on:
 
 - **Sitemap** at `/sitemap.xml` (`app/sitemap.ts`): every page, CBA document, and real (non-sample) news and event, with last-modified dates. Sample entries are kept out and marked `noindex`.
 - **robots.txt** at `/robots.txt` (`app/robots.ts`), pointing at the sitemap.
-- **Canonical URLs, Open Graph and Twitter cards** on every page (`lib/seo.ts`), with the share image `public/og-default.png`.
+- **Canonical URLs, Open Graph and Twitter cards** on every page (`lib/seo.ts`), with the share image `public/og-default.jpg` (1200×630, under 300 KB so WhatsApp shows the preview).
 - **Structured data (JSON-LD):** Organization with logo and contacts, WebSite with a search action into the CBA library (`?q=`), a BreadcrumbList on every inner page, NewsArticle on news, Event on dated events, and FAQPage on the FAQs (`components/site/json-ld.tsx`).
 - **Web app manifest** at `/manifest.webmanifest` (`app/manifest.ts`) with maroon app icons in `public/brand/`.
 - **Search engine verification:** put the codes from Google Search Console and Bing Webmaster Tools in `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION`, rebuild, then submit `https://ceaz.co.zw/sitemap.xml` in both tools.
@@ -281,7 +303,7 @@ Out of scope for this build, in suggested order:
 5. **Paynow payments.** Membership fees and event tickets in USD and ZiG (EcoCash, OneMoney,
    InnBucks, cards), plus a manual "invoice / upload proof of payment" route for corporate
    members. Never store card data.
-6. **Opt-in alerts.** Email and WhatsApp wage-gazette alerts, with unsubscribe.
+6. **Opt-in alerts.** Email wage-gazette alerts, with unsubscribe.
 7. **Shared rate limiting** (database or Redis) once more than one server runs.
 8. **Content management.** If non-developers will edit often, move `content/` into a CMS.
 9. **Wage calculator**, once structured wage data is published.

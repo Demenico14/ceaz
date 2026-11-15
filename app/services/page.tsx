@@ -7,9 +7,9 @@ import { ServicesList } from "@/components/site/services-list"
 import { CtaBand } from "@/components/site/cta-band"
 
 export const metadata = pageMetadata({
-  title: "Services",
+  title: "Services for catering and hospitality employers",
   description:
-    "Collective bargaining representation, labour-relations and disciplinary advice, SME compliance help, workforce and pension guidance, policy advocacy and training for hospitality employers.",
+    "Collective bargaining, labour-relations and disciplinary advice, compliance help, policy advocacy and training for catering and hospitality employers in Zimbabwe.",
   path: "/services",
 })
 

@@ -9,6 +9,10 @@ import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
 import { Blocks } from "@/components/site/blocks"
 import { Notice } from "@/components/site/notice"
+import { LongRead } from "@/components/site/reading-progress"
+import { NewsCategoryTag } from "@/components/site/news-category-tag"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -45,6 +49,7 @@ export default async function NewsArticlePage({ params }: Props) {
   }
   return (
     <>
+      <LongRead />
       {!item.isSample && (
         <script
           type="application/ld+json"
@@ -54,8 +59,9 @@ export default async function NewsArticlePage({ params }: Props) {
       <PageHero
         title={item.title}
         intro={
-          <p>
-            {item.category} · <time dateTime={item.date}>{formatDate(item.date)}</time>
+          <p className="flex flex-wrap items-center gap-3">
+            <NewsCategoryTag category={item.category} />
+            <time dateTime={item.date}>{formatDate(item.date)}</time>
           </p>
         }
         breadcrumbs={[{ label: "News", href: "/news" }, { label: item.title }]}
@@ -78,6 +84,7 @@ export default async function NewsArticlePage({ params }: Props) {
           </Link>
         </div>
       </Section>
+      <RelatedLinks items={[relatedPages.cba, relatedPages.wages, relatedPages.membership, relatedPages.contact]} />
     </>
   )
 }

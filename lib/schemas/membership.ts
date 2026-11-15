@@ -3,7 +3,6 @@ import { classOptions, heardAboutOptions, sectorOptions } from "@/content/member
 import {
   emailField,
   optionalCheckbox,
-  optionalMobileField,
   optionalText,
   phoneField,
   requiredCheckbox,
@@ -30,7 +29,6 @@ export const membershipSchema = z.object({
   jobTitle: requiredText("the contact person's job title", 2, 100),
   email: emailField,
   phone: phoneField,
-  whatsapp: optionalMobileField,
   necRegistration: optionalText("the NEC registration number", 50),
   heardAbout: z
     .enum(values(heardAboutOptions))

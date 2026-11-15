@@ -12,9 +12,9 @@ import { MembershipForm } from "@/components/forms/membership-form"
 import { Photo } from "@/components/site/photo"
 
 export const metadata = pageMetadata({
-  title: "Membership",
+  title: "Join CEAZ: membership for catering employers",
   description:
-    "Join the Catering Employers' Association of Zimbabwe. Membership for hotel groups, restaurants and fast food, clubs and venues, and small hospitality businesses. Apply online.",
+    "Join the Catering Employers' Association of Zimbabwe: membership for hotel groups, restaurants, fast food, clubs and small hospitality businesses. Apply online.",
   path: "/membership",
 })
 

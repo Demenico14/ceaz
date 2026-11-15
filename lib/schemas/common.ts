@@ -8,8 +8,6 @@ export function normalisePhone(value: string): string {
 
 /** Any Zimbabwe number: +263 or 0, then the area or mobile code. E.g. 0242 704658, +263 77 123 4567. */
 export const ZW_PHONE = /^(?:\+263|0)[2-9]\d{7,9}$/
-/** Zimbabwe mobile number: +263 7x… or 07x…, e.g. 0771 234 567. */
-export const ZW_MOBILE = /^(?:\+263|0)7[1-9]\d{7}$/
 
 export const phoneField = z
   .string()
@@ -17,16 +15,6 @@ export const phoneField = z
   .min(1, "Enter a phone number")
   .transform(normalisePhone)
   .refine((v) => ZW_PHONE.test(v), "Enter a Zimbabwe number starting +263 or 0, e.g. 0242 704658 or 077 123 4567")
-
-export const optionalMobileField = z
-  .string()
-  .trim()
-  .transform(normalisePhone)
-  .refine(
-    (v) => v === "" || ZW_MOBILE.test(v),
-    "Enter a Zimbabwe mobile number starting +263 7 or 07, e.g. 077 123 4567",
-  )
-  .transform((v) => v || undefined)
 
 export function requiredText(label: string, min: number, max: number) {
   return z

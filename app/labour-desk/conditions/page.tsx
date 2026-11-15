@@ -6,9 +6,12 @@ import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
 import { Notice } from "@/components/site/notice"
 import { Reveal } from "@/components/site/reveal"
+import { LongRead } from "@/components/site/reading-progress"
+import { RelatedLinks } from "@/components/site/related-links"
+import { relatedPages } from "@/content/related"
 
 export const metadata = pageMetadata({
-  title: "Conditions summary",
+  title: "Catering CBA conditions: hours, overtime, leave",
   description:
     "Summary of working hours, overtime, leave, casual and part-time rules, wage exemptions and NEC levies under Zimbabwe's catering industry agreement.",
   path: "/labour-desk/conditions",
@@ -17,6 +20,7 @@ export const metadata = pageMetadata({
 export default function ConditionsPage() {
   return (
     <>
+      <LongRead />
       <PageHero
         title="Conditions summary"
         breadcrumbs={[{ label: "Labour Desk", href: "/labour-desk" }, { label: "Conditions summary" }]}
@@ -88,6 +92,7 @@ export default function ConditionsPage() {
           </p>
         </Notice>
       </Section>
+      <RelatedLinks items={[relatedPages.wages, relatedPages.cba, relatedPages.compliance, relatedPages.faqs]} />
     </>
   )
 }

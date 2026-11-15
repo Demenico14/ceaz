@@ -1,17 +1,16 @@
 import { photos } from "@/content/images"
 import { mainNav } from "@/content/navigation"
-import { necCatering } from "@/content/site"
+import { necCatering, site, telHref } from "@/content/site"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section, SectionHeading } from "@/components/site/section"
 import { LinkCard } from "@/components/site/link-card"
 import { Reveal } from "@/components/site/reveal"
 import { WageScheduleBanner } from "@/components/site/wage-schedule-banner"
-import { WhatsAppButton } from "@/components/site/whatsapp-button"
 import { ButtonLink } from "@/components/site/button-link"
 
 export const metadata = pageMetadata({
-  title: "Labour Desk",
+  title: "Labour Desk: HR guidance for catering employers",
   description:
     "Agreements, wages, conditions, compliance guides and NEC portals for HR managers in Zimbabwe's catering and hospitality industry.",
   path: "/labour-desk",
@@ -76,11 +75,13 @@ export default function LabourDeskPage() {
           <SectionHeading
             id="ask-adviser"
             title="Got a labour question?"
-            intro="Message the CEAZ Labour Desk on WhatsApp or send us a query. Please don't send employees' personal details or case papers until an adviser asks for them."
+            intro="Call the CEAZ Labour Desk or send us a query. Please don't send employees' personal details or case papers until an adviser asks for them."
             className="lg:mb-0"
           />
           <div className="flex flex-col gap-4 sm:flex-row lg:justify-end">
-            <WhatsAppButton message="Hello CEAZ Labour Desk, I have a question about" />
+            <ButtonLink href={telHref(site.phones[0])} arrow={false}>
+              Call {site.phones[0]}
+            </ButtonLink>
             <ButtonLink href="/contact" variant="outline">
               Send a query
             </ButtonLink>

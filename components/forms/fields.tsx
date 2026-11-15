@@ -246,7 +246,7 @@ export function Fieldset({
   id?: string
 }) {
   return (
-    <fieldset id={id} hidden={hidden} className={cn("border-t border-border pt-8", className)}>
+    <fieldset id={id} hidden={hidden} className={cn("step-in border-t border-border pt-8", className)}>
       <legend className="float-left mb-6 w-full text-xl font-semibold">{legend}</legend>
       <div className="clear-both grid max-w-xl grid-cols-1 gap-6">{children}</div>
     </fieldset>

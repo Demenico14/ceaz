@@ -278,3 +278,46 @@ All the low-priority items above are now done. In the same round:
 - Criteria for Class 1A, 1 and 2 on "Who is covered?"
 - A real Facebook Page URL
 - Real photographs, the President's quote, and executive names
+
+## Accessibility audit (15 November 2026)
+
+**Automated pass.** axe-core 4.14 checked all 22 page types against WCAG 2.2 A and AA plus best practice, at phone width (375px) and desktop width (1440px). Before the fixes it found:
+
+- **Contrast:** text sliding in on scroll started at 60% opacity, which put grey text at 2.72:1 until it settled. Fixed: reveals now move only, and text is always at full contrast.
+- **Contrast:** the dimmed "Facebook Page coming soon" note measured 4.36:1. Fixed: it now uses full-strength text.
+- **Landmarks:** the skip link sat outside every landmark. Fixed: it is now inside the header.
+
+After the fixes there are no violations at either width.
+
+**Manual checks**, all passing:
+
+- **Tab order:** the cookie banner comes first, then the skip link, then the header. No positive `tabindex` anywhere.
+- **Header dropdowns:** they open from the keyboard, and Escape closes them and returns focus. No violations while open.
+- **Mobile menu:** a labelled modal dialog. Focus moves to Close, the page behind is inert, and Escape closes it and returns focus.
+- **Contact form errors:** each invalid field is marked invalid and linked to its error message. The summary is announced, and focus moves to the first problem.
+- **Membership form:** "Continue" with empty fields marks the 6 fields invalid with linked errors and focuses the first one. No violations.
+- **Reflow:** at 320px wide (400% zoom) no page scrolls sideways.
+- **FAQ answers:** they stay in the HTML and are hidden until opened, so find-in-page and screen readers reach them once opened.
+
+## Performance audit (15 November 2026)
+
+Measured on a production build (`next build` + `next start`) in Chrome, plus the
+built files themselves. Paint timings from the in-app browser were not used
+(the pane was in the background, which delays paints), so the findings below are
+about bytes and load order. Re-check with PageSpeed Insights on the live site.
+
+**Already good**
+- Every page is static HTML (about 23 KB compressed for the home page), with no layout shift (CLS 0) on the pages checked.
+- CSS is one 12 KB file. One typeface, self-hosted, with the main file preloaded (20 KB).
+- JavaScript is about 160 KB compressed on first load, mostly React and Next.js itself. The Zod form library only loads for the forms (prefetched quietly when a form link is on screen).
+- Build files are cached for a year. The Facebook plugin loads only after consent, and the map loads lazily.
+
+**Fixed**
+| Issue | Effect | Fix |
+|---|---|---|
+| Photos stored at 1600×2400, up to 444 KB | In a static export (shared hosting) phones downloaded the full file: about 820 KB for the home page's two photos | `pnpm optimize:photos`: at most 1280px wide, mozjpeg quality 78. 1.09 MB saved over 10 photos (hero 444 → 238 KB); originals kept in `assets/photo-originals/` |
+| Above-the-fold photos faded in after loading | The page's largest paint came about 0.5s after the photo arrived (137 ms → 640 ms locally) | Priority photos (`photo-eager`) show the moment they arrive; the blurred preview still covers the wait. Photos further down still fade in |
+| Only WebP from the image optimiser | — | AVIF first, WebP fallback: the hero at 1200px is 84 KB instead of 137 KB |
+| Logo requested at 1080px for a 158px slot; footer logo also preloaded | Wasted bytes on every page | Width/height match the slot (`384px` file for sharp screens, 6 KB); only the header logo is preloaded |
+| Share image `og-default.png` was 522 KB | WhatsApp skips link previews for images over about 300 KB | `og-default.jpg`, 96 KB, same 1200×630 (PNG kept in `assets/`) |
+| `public/` files sent with `max-age=0` | Logos and photos re-checked on every visit | One-day cache with a week of quiet refresh; `.htaccess` adds WebP, AVIF and SVG expiry and compression for static hosting |

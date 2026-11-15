@@ -2,12 +2,12 @@ import { getEvents } from "@/content/events"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
-import { EventCard } from "@/components/site/event-card"
+import { EventList } from "@/components/site/event-list"
 import { ButtonLink } from "@/components/site/button-link"
 
 export const metadata = pageMetadata({
-  title: "Events and training",
-  description: "CEAZ AGMs, HR briefings, training and joint industry forums for hospitality employers in Zimbabwe.",
+  title: "Events, AGMs and HR training",
+  description: "CEAZ AGMs, HR briefings, training and joint industry forums for catering and hospitality employers in Zimbabwe, with dates, venues and how to register.",
   path: "/events",
 })
 
@@ -25,15 +25,8 @@ export default function EventsPage() {
         </ButtonLink>
       </PageHero>
       <Section>
-        <h2 className="sr-only">Upcoming events</h2>
         {items.length ? (
-          <ul className="space-y-6">
-            {items.map((e) => (
-              <li key={e.slug}>
-                <EventCard item={e} />
-              </li>
-            ))}
-          </ul>
+          <EventList items={items} />
         ) : (
           <p className="text-muted-foreground">No events are scheduled at the moment. Check back soon.</p>
         )}
