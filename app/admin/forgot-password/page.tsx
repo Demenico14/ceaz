@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Reset your password" }
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthCard title="Reset your password" intro="We'll email you a link to choose a new one.">
+    <AuthCard title="Forgotten your password?" intro="It happens. Enter your email and we'll send you a link to choose a new one.">
       <ResetForm />
     </AuthCard>
   )

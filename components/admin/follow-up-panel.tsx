@@ -2,26 +2,50 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { deleteApplication, updateApplication, type ActionResult } from "@/app/admin/actions"
-import { applicationStatuses, type ApplicationStatus } from "@/lib/admin/applications"
+import { deleteApplication, deleteMessage, updateApplication, updateMessage, type ActionResult } from "@/app/admin/actions"
+import { applicationStatuses, messageStatuses } from "@/lib/admin/applications"
 import { cn } from "@/lib/utils"
 import { AutoGrow, propertyInput } from "./fields"
 import { useUnsavedWarning } from "./result-banner"
 import { buttonClass } from "./ui"
 import { Trash } from "./icons"
 
-/** Where the application stands, plus internal notes. Never shown to the applicant. */
-export function ApplicationActions({
+const kinds = {
+  application: {
+    statuses: applicationStatuses,
+    update: updateApplication,
+    remove: deleteApplication,
+    back: "/admin/applications?status=all&deleted=1",
+    deleteQuestion: "Delete this application and the applicant\u2019s details permanently?",
+    deleteLabel: "Delete application",
+    notesHint: "e.g. Called on 18 Nov; invoice sent from accounts@ceaz.co.zw",
+  },
+  message: {
+    statuses: messageStatuses,
+    update: updateMessage,
+    remove: deleteMessage,
+    back: "/admin/messages?status=all&deleted=1",
+    deleteQuestion: "Delete this message and the sender\u2019s details permanently?",
+    deleteLabel: "Delete message",
+    notesHint: "e.g. Replied by email on 18 Nov with the wage circular",
+  },
+} as const
+
+/** Where an application or message stands, plus internal notes. Never shown to the person who sent it. */
+export function FollowUpPanel({
+  kind,
   id,
   initial,
   canDelete,
   edited,
 }: {
+  kind: keyof typeof kinds
   id: string
-  initial: { status: ApplicationStatus; notes: string }
+  initial: { status: string; notes: string }
   canDelete: boolean
   edited: string | null
 }) {
+  const k = kinds[kind]
   const router = useRouter()
   const [v, setV] = useState(initial)
   const [saved, setSaved] = useState(initial)
@@ -37,7 +61,7 @@ export function ApplicationActions({
         onSubmit={(e) => {
           e.preventDefault()
           start(async () => {
-            const r = await updateApplication(id, v)
+            const r = await k.update(id, v as never)
             setResult(r)
             if (r.ok) {
               setSaved(v)
@@ -53,10 +77,10 @@ export function ApplicationActions({
         <select
           id="app-status"
           value={v.status}
-          onChange={(e) => setV({ ...v, status: e.target.value as ApplicationStatus })}
+          onChange={(e) => setV({ ...v, status: e.target.value })}
           className={cn(propertyInput, "mt-1 cursor-pointer bg-ws-page shadow-[inset_0_0_0_1px_var(--color-ws-line)]")}
         >
-          {applicationStatuses.map((s) => (
+          {k.statuses.map((s) => (
             <option key={s.value} value={s.value}>
               {s.label}
             </option>
@@ -69,7 +93,7 @@ export function ApplicationActions({
         <AutoGrow
           id="app-notes"
           value={v.notes}
-          placeholder="e.g. Called on 18 Nov; invoice sent from accounts@ceaz.co.zw"
+          placeholder={k.notesHint}
           onChange={(e) => setV({ ...v, notes: e.target.value })}
           className={cn(propertyInput, "mt-1 min-h-28 resize-none bg-ws-page leading-relaxed shadow-[inset_0_0_0_1px_var(--color-ws-line)]")}
         />
@@ -89,15 +113,15 @@ export function ApplicationActions({
         <div className="mt-6 border-t border-ws-line pt-4 text-sm">
           {confirm ? (
             <div role="group" aria-label="Confirm delete">
-              <p>Delete this application and the applicant&rsquo;s details permanently?</p>
+              <p>{k.deleteQuestion}</p>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() =>
                     start(async () => {
-                      const r = await deleteApplication(id)
-                      if (r.ok) router.replace("/admin/applications?status=all&deleted=1")
+                      const r = await k.remove(id)
+                      if (r.ok) router.replace(k.back)
                       else setResult(r)
                     })
                   }
@@ -112,10 +136,10 @@ export function ApplicationActions({
             </div>
           ) : (
             <button type="button" onClick={() => setConfirm(true)} className={buttonClass("danger", "-ml-3")}>
-              <Trash className="h-4 w-4" aria-hidden /> Delete application
+              <Trash className="h-4 w-4" aria-hidden /> {k.deleteLabel}
             </button>
           )}
-          <p className="mt-2 text-[13px] text-ws-muted">Delete applications once the privacy notice&rsquo;s retention period has passed.</p>
+          <p className="mt-2 text-[13px] text-ws-muted">Delete once the privacy notice&rsquo;s retention period has passed.</p>
         </div>
       )}
     </aside>

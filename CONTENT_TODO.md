@@ -166,8 +166,11 @@ These are used on the site now. CEAZ should still review the wording:
 
 | | Item |
 |---|---|
-| 🔴 | Add `SUPABASE_SERVICE_ROLE_KEY` (Supabase secret key) to Vercel and `.env.local`. Without it, membership applications are not stored and invitations can't be sent |
+| 🔴 | Add `SUPABASE_SERVICE_ROLE_KEY` (Supabase secret key) to Vercel and `.env.local`. Without it, membership applications and contact messages are not stored, and invitations can't be sent |
 | 🔴 | Supabase Auth: set the Site URL and redirect URLs, turn off public sign-ups, update the Invite and Reset password email templates |
 | 🔴 | Supabase Auth: set up custom SMTP so invitations and password resets arrive reliably |
 | | Turn on leaked-password protection in Supabase Auth if the plan allows |
+| 🔴 | Supabase Auth: switch off public sign-ups; password minimum 12 with lowercase, uppercase, digits and symbols; leaked-password protection on (see docs/security-audit.md) |
+| 🔴 | Vercel Firewall: Bot Protection on, AI Bots ruleset on Deny, rate limits on /admin/login and the forms (see docs/security-audit.md) |
+| 🔴 | Cloudflare Turnstile: create the widget (free) and put its two keys in Vercel (see docs/security-audit.md). Built in; skipped until the keys are set |
 

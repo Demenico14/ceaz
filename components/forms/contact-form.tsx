@@ -6,6 +6,7 @@ import { CheckCircle2 } from "@/components/site/icons"
 import { submitContact } from "@/app/actions/contact"
 import { contactSchema, contactSubjects } from "@/lib/schemas/contact"
 import { HONEYPOT_FIELD } from "@/lib/schemas/common"
+import { Turnstile } from "./turnstile"
 import { useValidatedForm } from "@/lib/use-validated-form"
 import { CheckboxField, ErrorSummary, Honeypot, SelectField, SubmitButton, TextAreaField, TextField } from "./fields"
 
@@ -126,6 +127,8 @@ export function ContactForm() {
         </Link>
         .
       </CheckboxField>
+      {/* Spam check: invisible for almost everyone (components/forms/turnstile.tsx). */}
+      <Turnstile action="contact" resetKey={state} />
       <SubmitButton pending={pending}>Send message</SubmitButton>
     </form>
   )

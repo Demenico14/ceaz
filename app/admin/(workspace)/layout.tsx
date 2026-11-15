@@ -18,13 +18,13 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
   }
   const staff = await requireStaff()
   const supabase = await staffClient()
-  const { count: newApplications } = await supabase
-    .from("membership_applications")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "new")
+  const [{ count: newApplications }, { count: newMessages }] = await Promise.all([
+    supabase.from("membership_applications").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
+  ])
   return (
     <div className="lg:flex">
-      <Sidebar staff={staff} newApplications={newApplications ?? 0} />
+      <Sidebar staff={staff} newApplications={newApplications ?? 0} newMessages={newMessages ?? 0} />
       <main id="main" className="min-w-0 flex-1 px-5 pb-24 pt-8 sm:px-10 lg:px-16 lg:pt-14">
         <div className="mx-auto max-w-[920px]">{children}</div>
       </main>

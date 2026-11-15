@@ -19,7 +19,10 @@ export type ActionResult =
   | { ok: true; id?: string; slug?: string; message?: string }
   | { ok: false; error: string; fields?: Record<string, string> }
 
-const NOT_SIGNED_IN: ActionResult = { ok: false, error: "Your session has ended. Sign in again, then retry." }
+const NOT_SIGNED_IN: ActionResult = {
+  ok: false,
+  error: "Your session has ended, or needs your authenticator code. Sign in again, then retry.",
+}
 const ADMINS_ONLY: ActionResult = { ok: false, error: "Only admins can do this. Ask an admin." }
 
 /** Expire every cached public page that could show content. */
@@ -52,7 +55,7 @@ export async function saveEntry(
   intent: "save" | "publish" | "unpublish" = "save",
 ): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
 
   const input = { ...values }
@@ -82,7 +85,7 @@ export async function saveEntry(
 
 export async function deleteEntry(key: string, id: string): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
   const supabase = await staffClient()
@@ -110,7 +113,7 @@ export async function createUpload(
   input: z.input<typeof uploadSchema>,
 ): Promise<ActionResult & { uploadUrl?: string; publicUrl?: string }> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   const parsed = uploadSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: "That file can't be uploaded." }
   const { bucket, name, type, size } = parsed.data
@@ -154,7 +157,7 @@ const legalInput = z.object({
 
 export async function saveLegalPage(slug: string, input: z.input<typeof legalInput>): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (!["privacy", "terms", "cookies"].includes(slug)) return { ok: false, error: "Unknown page." }
   const parsed = legalInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
@@ -189,7 +192,7 @@ const faqInput = z.array(
 /** Saves the whole FAQ page in its new order. Removing questions or groups is for admins. */
 export async function saveFaqs(input: z.input<typeof faqInput>): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   const parsed = faqInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
   const supabase = await staffClient()
@@ -254,7 +257,7 @@ const leaderInput = z.object({
 
 export async function saveLeader(id: string | null, input: z.input<typeof leaderInput>): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   const parsed = leaderInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
   const supabase = await staffClient()
@@ -271,7 +274,7 @@ export async function saveLeader(id: string | null, input: z.input<typeof leader
 
 export async function deleteLeader(id: string): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   const supabase = await staffClient()
   const { error } = await supabase.from("leaders").delete().eq("id", id)
@@ -282,7 +285,7 @@ export async function deleteLeader(id: string): Promise<ActionResult> {
 
 export async function saveQuote(input: { text: string; attribution: string }): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   const parsed = z
     .object({ text: z.string().trim().min(1, "Add the quote"), attribution: z.string().trim().min(1, "Add who said it") })
     .safeParse(input)
@@ -370,7 +373,7 @@ export async function saveSchedule(
   intent: "save" | "make-current" | "archive" | "back-to-draft" = "save",
 ): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (intent !== "save" && staff.role !== "admin") return ADMINS_ONLY
   const parsed = scheduleInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
@@ -419,7 +422,7 @@ export async function saveSchedule(
 
 export async function deleteSchedule(id: string): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   const supabase = await staffClient()
   const { error } = await supabase.from("wage_schedules").delete().eq("id", id)
@@ -437,9 +440,9 @@ const inviteInput = z.object({
 })
 
 /** Emails an invitation; the person chooses their own password from the link. */
-export async function inviteStaff(input: z.input<typeof inviteInput>, origin: string): Promise<ActionResult> {
+export async function inviteStaff(input: z.input<typeof inviteInput>): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   const parsed = inviteInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
@@ -450,7 +453,14 @@ export async function inviteStaff(input: z.input<typeof inviteInput>, origin: st
   } catch {
     return { ok: false, error: "Invitations aren't set up yet: the server needs SUPABASE_SERVICE_ROLE_KEY (see docs/content-dashboard.md)." }
   }
-  const site = /^https?:\/\//.test(origin) ? origin : (process.env.NEXT_PUBLIC_SITE_URL ?? "")
+  // The link in the email is built from this site's configured address, never from what the browser sends.
+  const { headers } = await import("next/headers")
+  const h = await headers()
+  const host = h.get("host") ?? ""
+  const site =
+    process.env.NODE_ENV === "production"
+      ? (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${host}`)
+      : `${h.get("x-forwarded-proto") ?? "http"}://${host}`
   const { error } = await service.auth.admin.inviteUserByEmail(parsed.data.email, {
     data: { full_name: parsed.data.name, role: parsed.data.role },
     redirectTo: `${site}/admin/auth/confirm?next=/admin/set-password`,
@@ -466,7 +476,7 @@ export async function inviteStaff(input: z.input<typeof inviteInput>, origin: st
 
 export async function setStaffRole(id: string, role: "editor" | "admin"): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   if (id === staff.id) return { ok: false, error: "You can't change your own role. Ask another admin." }
   if (role !== "editor" && role !== "admin") return { ok: false, error: "Unknown role." }
@@ -479,7 +489,7 @@ export async function setStaffRole(id: string, role: "editor" | "admin"): Promis
 
 export async function removeStaff(id: string): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   if (id === staff.id) return { ok: false, error: "You can't remove yourself. Ask another admin." }
   let service
@@ -505,7 +515,7 @@ const applicationUpdate = z.object({
 /** Staff record where an application stands, with internal notes (never shown to the applicant). */
 export async function updateApplication(id: string, input: z.input<typeof applicationUpdate>): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   const parsed = applicationUpdate.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
   const supabase = await staffClient()
@@ -518,11 +528,128 @@ export async function updateApplication(id: string, input: z.input<typeof applic
 
 export async function deleteApplication(id: string): Promise<ActionResult> {
   const staff = await getStaff()
-  if (!staff) return NOT_SIGNED_IN
+  if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   const supabase = await staffClient()
   const { error } = await supabase.from("membership_applications").delete().eq("id", id)
   if (error) return { ok: false, error: explain(error) }
   revalidatePath("/admin/applications", "layout")
   return { ok: true, message: "Deleted." }
+}
+
+/** For a lost or replaced phone: removes someone's authenticator app so they set it up again at next sign-in. */
+export async function resetTwoFactor(userId: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (userId === staff.id) return { ok: false, error: "Ask another admin to reset your own two-step sign-in." }
+  let service
+  try {
+    const { serviceClient } = await import("@/lib/supabase/service")
+    service = serviceClient()
+  } catch {
+    return { ok: false, error: "Resetting two-step sign-in needs SUPABASE_SERVICE_ROLE_KEY on the server." }
+  }
+  const { data, error } = await service.auth.admin.mfa.listFactors({ userId })
+  if (error) return { ok: false, error: `Could not reset: ${error.message}` }
+  for (const f of data?.factors ?? []) {
+    const { error: e } = await service.auth.admin.mfa.deleteFactor({ id: f.id, userId })
+    if (e) return { ok: false, error: `Could not reset: ${e.message}` }
+  }
+  // Their open sessions lose dashboard access at once: every page and action re-checks their factors.
+  revalidatePath("/admin/people")
+  return { ok: true, message: "Two-step sign-in reset. They'll set up their app again next time they sign in." }
+}
+
+/* ------------------------------------------------------------ contact messages */
+
+const messageUpdate = z.object({
+  status: z.enum(["new", "replied", "closed"]),
+  notes: z.string().max(5000, "Keep notes under 5,000 characters"),
+})
+
+/** Staff record whether a message has been answered, with internal notes. */
+export async function updateMessage(id: string, input: z.input<typeof messageUpdate>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const parsed = messageUpdate.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const supabase = await staffClient()
+  const { error, count } = await supabase.from("contact_messages").update(parsed.data, { count: "exact" }).eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  if (!count) return { ok: false, error: "That message no longer exists." }
+  revalidatePath("/admin/messages", "layout")
+  return { ok: true, message: "Saved." }
+}
+
+export async function deleteMessage(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  const supabase = await staffClient()
+  const { error } = await supabase.from("contact_messages").delete().eq("id", id)
+  if (error) return { ok: false, error: explain(error) }
+  revalidatePath("/admin/messages", "layout")
+  return { ok: true, message: "Deleted." }
+}
+
+/* ------------------------------------------------------------ notifications (the bell) */
+
+export type Notice = {
+  id: string
+  kind: "application" | "message"
+  title: string
+  detail: string
+  at: string
+  href: string
+  unread: boolean
+}
+
+/** New membership applications and contact messages for the bell: the latest few, and how many arrived since this person last looked. */
+export async function getNotifications(): Promise<{ unread: number; items: Notice[] } | null> {
+  const staff = await getStaff()
+  if (!staff?.verified) return null
+  const supabase = await staffClient()
+  const { data: state } = await supabase.from("notification_state").select("seen_at").eq("user_id", staff.id).maybeSingle()
+  const seen = state?.seen_at ?? "1970-01-01T00:00:00Z"
+  const [apps, msgs, appCount, msgCount] = await Promise.all([
+    supabase.from("membership_applications").select("id, organisation_name, contact_name, created_at").order("created_at", { ascending: false }).limit(8),
+    supabase.from("contact_messages").select("id, name, subject, created_at").order("created_at", { ascending: false }).limit(8),
+    supabase.from("membership_applications").select("id", { count: "exact", head: true }).gt("created_at", seen),
+    supabase.from("contact_messages").select("id", { count: "exact", head: true }).gt("created_at", seen),
+  ])
+  const { subjectLabel } = await import("@/lib/admin/applications")
+  const items: Notice[] = [
+    ...(apps.data ?? []).map((a) => ({
+      id: `a-${a.id}`,
+      kind: "application" as const,
+      title: `New membership application: ${a.organisation_name}`,
+      detail: a.contact_name,
+      at: a.created_at,
+      href: `/admin/applications/${a.id}`,
+      unread: a.created_at > seen,
+    })),
+    ...(msgs.data ?? []).map((m) => ({
+      id: `m-${m.id}`,
+      kind: "message" as const,
+      title: `New message from ${m.name}`,
+      detail: subjectLabel(m.subject),
+      at: m.created_at,
+      href: `/admin/messages/${m.id}`,
+      unread: m.created_at > seen,
+    })),
+  ]
+    .sort((x, y) => y.at.localeCompare(x.at))
+    .slice(0, 8)
+  return { unread: (appCount.count ?? 0) + (msgCount.count ?? 0), items }
+}
+
+/** Marks everything up to now as seen for this person. */
+export async function markNotificationsRead(): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const supabase = await staffClient()
+  const { error } = await supabase.from("notification_state").upsert({ user_id: staff.id, seen_at: new Date().toISOString() })
+  if (error) return { ok: false, error: explain(error) }
+  return { ok: true }
 }

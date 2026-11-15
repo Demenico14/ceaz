@@ -4,31 +4,63 @@ import { redirect } from "next/navigation"
 import { staffClient } from "@/lib/supabase/server"
 
 export type Role = "editor" | "admin"
-export type Staff = { id: string; email: string; name: string; role: Role }
+export type Staff = {
+  id: string
+  email: string
+  name: string
+  role: Role
+  /** Has an authenticator app set up (a verified second factor). */
+  hasTwoFactor: boolean
+  /** Signed in with password AND authenticator code this session (aal2). */
+  verified: boolean
+}
 
 /**
  * The signed-in staff member, or null. Checked against Supabase (not just the
  * cookie) and against the profiles table, so a removed person loses access at
- * once. Cached per request.
+ * once. `verified` is only true after the authenticator code: the database
+ * itself refuses staff reads and writes without it (see migration
+ * 20261115000006_require_two_factor). Cached per request.
  */
+/** A dashboard sign-in lasts at most this long; then the password and code are needed again. */
+const MAX_SESSION_HOURS = 12
+
 export const getStaff = cache(async (): Promise<Staff | null> => {
   const supabase = await staffClient()
   const { data } = await supabase.auth.getUser()
   if (!data.user) return null
+  // Supabase keeps sessions alive by refreshing them; cap them at a working day.
+  const { data: claims } = await supabase.auth.getClaims()
+  const amr = (claims?.claims?.amr ?? []) as { method: string; timestamp: number }[]
+  const signedInAt = Math.max(0, ...amr.filter((m) => m.method !== "totp").map((m) => m.timestamp))
+  if (signedInAt && Date.now() / 1000 - signedInAt > MAX_SESSION_HOURS * 3600) return null
   const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", data.user.id).maybeSingle()
   if (!profile) return null
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  const hasTwoFactor = (data.user.factors ?? []).some((f) => f.status === "verified")
   return {
     id: data.user.id,
     email: data.user.email ?? "",
     name: profile.full_name || data.user.email || "Staff",
     role: profile.role as Role,
+    hasTwoFactor,
+    verified: hasTwoFactor && aal?.currentLevel === "aal2",
   }
 })
 
-/** For dashboard pages: the staff member, or off to the sign-in page. */
+/** Where a signed-in person must go before the dashboard opens. */
+export function twoFactorStep(staff: Staff): string | null {
+  if (!staff.hasTwoFactor) return "/admin/two-factor/setup"
+  if (!staff.verified) return "/admin/two-factor/verify"
+  return null
+}
+
+/** For dashboard pages: signed in with password and authenticator code, or sent where they need to go. */
 export async function requireStaff(): Promise<Staff> {
   const staff = await getStaff()
   if (!staff) redirect("/admin/login")
+  const step = twoFactorStep(staff)
+  if (step) redirect(step)
   return staff
 }
 

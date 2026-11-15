@@ -72,6 +72,12 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
   )
 }
 
+/** "edited today" / "edited 15 Nov 2026": relative words in lower case, dates as written. */
+export function inSentence(value: string | null | undefined) {
+  const label = shortDate(value, { relative: true })
+  return label === "Today" || label === "Yesterday" ? label.toLowerCase() : label
+}
+
 /** "15 Nov 2026" for lists; "Today" and "Yesterday" for recent edits. */
 export function shortDate(value: string | null | undefined, { relative = false } = {}) {
   if (!value) return ""

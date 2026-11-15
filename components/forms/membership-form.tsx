@@ -8,6 +8,7 @@ import { classOptions, heardAboutOptions, sectorOptions } from "@/content/member
 import { site } from "@/content/site"
 import { membershipSchema } from "@/lib/schemas/membership"
 import { HONEYPOT_FIELD } from "@/lib/schemas/common"
+import { Turnstile } from "./turnstile"
 import { useValidatedForm } from "@/lib/use-validated-form"
 import { cn } from "@/lib/utils"
 import {
@@ -354,6 +355,9 @@ export function MembershipForm() {
           Send me CEAZ news and wage alerts by email. I can unsubscribe at any time. (Optional)
         </CheckboxField>
       </Fieldset>
+
+      {/* Spam check: invisible for almost everyone (components/forms/turnstile.tsx). */}
+      <Turnstile action="membership" resetKey={state} />
 
       <div className="flex flex-col gap-4 border-t border-border pt-8">
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">

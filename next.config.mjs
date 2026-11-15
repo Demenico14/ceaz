@@ -45,12 +45,13 @@ const supabaseOrigin = originOf(process.env.NEXT_PUBLIC_SUPABASE_URL)
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${analyticsOrigin}`.trim(),
+  // challenges.cloudflare.com: the Turnstile spam check on the forms (lib/turnstile.ts).
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com ${analyticsOrigin}`.trim(),
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
   "font-src 'self'",
   `connect-src 'self' ${analyticsOrigin} ${formsOrigin} ${supabaseOrigin}`.replace(/\s+/g, " ").trim(),
-  "frame-src https://www.facebook.com https://www.google.com https://maps.google.com",
+  "frame-src https://www.facebook.com https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
   `form-action 'self' ${formsOrigin}`.trim(),
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -71,6 +72,8 @@ const securityHeaders = [
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  // Opt out of AI training where crawlers honour it (search indexing is unaffected). See lib/ai-bots.ts.
+  { key: "X-Robots-Tag", value: "noai, noimageai" },
 ]
 
 /** @type {import('next').NextConfig} */

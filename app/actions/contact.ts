@@ -4,6 +4,7 @@ import { contactSchema } from "@/lib/schemas/contact"
 import { ELAPSED_FIELD, fieldErrors, HONEYPOT_FIELD, looksLikeBot, type FormState } from "@/lib/schemas/common"
 import { submitContactMessage } from "@/lib/adapters/contact"
 import { clientIp, rateLimit } from "@/lib/rate-limit"
+import { TURNSTILE_FIELD, verifyTurnstile } from "@/lib/turnstile"
 
 /** Server action for the contact form. */
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -15,14 +16,20 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   delete raw[HONEYPOT_FIELD]
   delete raw[ELAPSED_FIELD]
 
-  if (!rateLimit(`contact:${await clientIp()}`, 5).ok) {
+  // Generous per connection (shared office or venue Wi-Fi); the per-email limit below stops repeats.
+  const ip = await clientIp()
+  if (!rateLimit(`contact-ip:${ip}`, 30).ok) {
     return {
       status: "error",
       message:
-        "Too many messages from your connection. Please wait 10 minutes and try again, or email admin@ceaz.co.zw.",
+        "We're receiving a lot of messages from your connection. Please wait 10 minutes and try again, or email admin@ceaz.co.zw.",
       values: raw,
     }
   }
+
+  const human = await verifyTurnstile(raw[TURNSTILE_FIELD], ip, "contact")
+  delete raw[TURNSTILE_FIELD]
+  if (!human.ok) return { status: "error", message: human.message, values: raw }
 
   const parsed = contactSchema.safeParse(raw)
   if (!parsed.success) {
@@ -30,6 +37,14 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
       status: "error",
       message: "Please check the highlighted fields.",
       fieldErrors: fieldErrors(parsed.error),
+      values: raw,
+    }
+  }
+
+  if (!rateLimit(`contact-email:${parsed.data.email}`, 5).ok) {
+    return {
+      status: "error",
+      message: "You've sent several messages in the last few minutes. Please wait 10 minutes, or email admin@ceaz.co.zw.",
       values: raw,
     }
   }

@@ -92,6 +92,7 @@ export const privacyNotice: LegalDoc = {
             `Email: ${tbc("email provider")}`,
             "Facebook (Meta Platforms): only if you choose to load our Facebook feed.",
             "Google (Google Maps): only if you choose to show the map on the contact page. Google receives your IP address and may set cookies.",
+            "Cloudflare (Turnstile): checks that the membership and contact forms are sent by a person, not a bot. Cloudflare receives your IP address and technical details about your browser for this check only.",
             `Analytics: ${tbc("analytics provider, if any")}. Only if you accept optional cookies.`,
             "The NEC for the Catering Industry: only where you ask us to act for you in a matter before the NEC.",
           ],
@@ -171,6 +172,7 @@ export const cookieNotice: LegalDoc = {
           items: [
             "ceaz_consent: remembers whether you accepted or rejected optional cookies. Kept for 180 days.",
             "ceaz_show_map (stored in your browser for this tab only, not a cookie): remembers that you chose to show the map on the contact page. Cleared when you close the tab.",
+            "Cloudflare Turnstile: on the membership and contact forms, a security check that the form is sent by a person. It may use short-lived browser storage for this and is not used for advertising. Needed to protect the forms from spam.",
           ],
         },
       ],

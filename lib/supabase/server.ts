@@ -1,7 +1,7 @@
 import "server-only"
 import { cookies } from "next/headers"
 import { createServerClient } from "@supabase/ssr"
-import { supabasePublishableKey, supabaseUrl } from "./env"
+import { sessionCookieOptions, supabasePublishableKey, supabaseUrl } from "./env"
 
 /**
  * Supabase client for the dashboard, acting as the signed-in staff member
@@ -10,6 +10,7 @@ import { supabasePublishableKey, supabaseUrl } from "./env"
 export async function staffClient() {
   const store = await cookies()
   return createServerClient(supabaseUrl, supabasePublishableKey, {
+    cookieOptions: sessionCookieOptions,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

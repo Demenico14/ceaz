@@ -11,8 +11,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next } = await searchParams
   if (supabaseConfigured() && (await getStaff())) redirect(next?.startsWith("/admin") ? next : "/admin")
   return (
-    <AuthCard title="Sign in" intro="For CEAZ staff who update the website.">
+    <AuthCard title={greeting()} intro="Welcome back. Sign in to keep the CEAZ website up to date.">
       <SignInForm next={next} />
     </AuthCard>
   )
+}
+
+/** "Good morning" by the time in Harare. */
+function greeting() {
+  const hour = Number(new Date().toLocaleString("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Harare" }))
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
 }

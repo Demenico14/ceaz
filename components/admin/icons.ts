@@ -3,7 +3,10 @@
  * regular), at 18px in the sidebar and 16px inline.
  */
 export {
+  AddressBook,
   ArrowCounterClockwise,
+  ArrowRight,
+  Bell,
   ArrowSquareOut,
   Books,
   CalendarBlank,

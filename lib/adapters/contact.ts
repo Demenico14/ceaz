@@ -1,17 +1,44 @@
+import "server-only"
 import type { ContactMessage } from "@/lib/schemas/contact"
+import { supabaseConfigured } from "@/lib/supabase/env"
 import type { AdapterResult } from "./membership"
 
 /**
- * Delivers a validated contact message (e.g. store it and email admin@ceaz.co.zw).
- * The only place to change when a backend or email service is connected.
- * Labour Desk messages may contain sensitive details: restrict access and
- * keep them only as long as the privacy notice says.
+ * Stores a validated contact message in Supabase (contact_messages), where
+ * staff read and answer it in the dashboard under Messages.
+ *
+ * Written with the server-only service role key: the table has no public
+ * insert rule, so nobody can skip the form's spam checks. Labour Desk messages
+ * may contain sensitive details: only signed-in staff can read them; keep them
+ * only as long as the privacy notice says.
  */
 export async function submitContactMessage(message: ContactMessage): Promise<AdapterResult> {
-  // TODO: connect backend
-  const reference = `CEAZ-C-${Date.now().toString(36).toUpperCase()}`
-  if (process.env.NODE_ENV !== "production") {
-    console.info(`[contact] received message ${reference} (subject: ${message.subject})`)
+  const reference = `CEAZ-C-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 36 ** 2)
+    .toString(36)
+    .toUpperCase()
+    .padStart(2, "0")}`
+
+  if (!supabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    // Without a database the message would be lost. Fail visibly in production; log in development.
+    if (process.env.NODE_ENV === "production") {
+      return { ok: false, error: "Contact messages are not connected to the database (SUPABASE_SERVICE_ROLE_KEY)." }
+    }
+    console.info(`[contact] received message ${reference} (subject: ${message.subject}); not stored: no service key`)
+    return { ok: true, reference }
   }
+
+  const { serviceClient } = await import("@/lib/supabase/service")
+  const { error } = await serviceClient()
+    .from("contact_messages")
+    .insert({
+      reference,
+      name: message.name,
+      organisation: message.organisation ?? null,
+      email: message.email,
+      phone: message.phone ?? null,
+      subject: message.subject,
+      message: message.message,
+    })
+  if (error) return { ok: false, error: error.message }
   return { ok: true, reference }
 }

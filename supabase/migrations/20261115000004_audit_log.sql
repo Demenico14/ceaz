@@ -53,7 +53,7 @@ create function private.write_audit() returns trigger
           diff := diff || jsonb_build_object(k, case
             when k in ('status', 'role', 'category', 'type', 'date', 'is_sample', 'is_current_main_agreement', 'is_draft', 'last_updated', 'effective_from', 'effective_to')
               then jsonb_build_object('from', o -> k, 'to', r -> k)
-            else 'changed'::jsonb end);
+            else to_jsonb('changed'::text) end);
         end if;
       end loop;
       if diff = '{}'::jsonb then return null; end if;

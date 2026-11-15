@@ -214,7 +214,8 @@ See `.env.example`. Never commit `.env.local`.
 | `NEXT_PUBLIC_FORMS_ENDPOINT` | Static export only: URL the forms POST JSON to |
 | `NEXT_OUTPUT` | `standalone` or `export` (see below); empty for a normal Node build |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Content dashboard and site content (Supabase) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Stores membership applications; invites and removes dashboard users |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Stores membership applications and contact messages; invites and removes dashboard users |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check on the forms; skipped when empty |
 
 The dashboard needs a server (Vercel or Node). A static export (`NEXT_OUTPUT=export`) has no dashboard.
 
@@ -303,8 +304,8 @@ Built in, nothing to switch on:
 
 Out of scope for this build, in suggested order:
 
-1. **Database.** Membership applications are stored in Supabase (done). Still to do: contact
-   messages and alert subscriptions, in `lib/adapters/*`. Store data where the POTRAZ licence says.
+1. **Database.** Membership applications and contact messages are stored in Supabase (done).
+   Still to do: alert subscriptions, in `lib/adapters/*`. Store data where the POTRAZ licence says.
 2. **Email notifications.** Alert admin@ceaz.co.zw on each application or message, and send an
    acknowledgement to the applicant.
 3. **Applications follow-up.** The dashboard lists applications with status and notes (done).

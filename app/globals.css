@@ -524,3 +524,102 @@ html[data-consent="unset"] .consent-banner {
   outline: none;
   box-shadow: 0 2px 0 0 var(--primary);
 }
+
+/*
+ * Dashboard sign-in screens (components/admin/auth-card.tsx): a calm welcome.
+ * The form settles in once; the photo drifts slowly; a wrong entry gives a
+ * small shake. With "reduce motion", everything simply appears.
+ */
+@keyframes ws-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ws-auth-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(-1.2%, -1%, 0);
+  }
+}
+@keyframes ws-auth-mark {
+  0% {
+    transform: scale(0.8) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.05) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes ws-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ws-auth-rise {
+    animation: ws-auth-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .ws-auth-drift {
+    animation: ws-auth-drift 24s ease-in-out infinite alternate;
+  }
+  .ws-auth-mark {
+    animation: ws-auth-mark 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+  }
+  .ws-nudge {
+    animation: ws-nudge 0.38s ease-out;
+  }
+  /* Arrow on the main button leans forward on hover. */
+  .ws-go:hover .ws-go-arrow,
+  .ws-go:focus-visible .ws-go-arrow {
+    transform: translateX(3px);
+  }
+  .ws-go-arrow {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Dashboard notification bell (components/admin/notification-bell.tsx). */
+@keyframes ws-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes ws-bell-dot {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ws-pop {
+    animation: ws-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: top left;
+  }
+  .ws-bell-dot {
+    animation: ws-bell-dot 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}

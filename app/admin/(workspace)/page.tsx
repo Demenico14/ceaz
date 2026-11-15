@@ -11,6 +11,7 @@ import {
   Books,
   CalendarBlank,
   Coins,
+  EnvelopeSimple,
   IdentificationCard,
   Info,
   Newspaper,
@@ -41,7 +42,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   const counts = (table: "news" | "events" | "documents", status: string) =>
     supabase.from(table).select("id", { count: "exact", head: true }).eq("status", status)
-  const [apps, newsLive, eventsLive, docsLive, newsDraft, eventsDraft, docsDraft, wages, activity, recent] = await Promise.all([
+  const [{ count: newMessages }, apps, newsLive, eventsLive, docsLive, newsDraft, eventsDraft, docsDraft, wages, activity, recent] = await Promise.all([
+    supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("membership_applications").select("id", { count: "exact", head: true }).eq("status", "new"),
     counts("news", "published"),
     counts("events", "published"),
@@ -70,6 +72,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       href: "/admin/applications",
       text: `${newApps} new membership ${newApps === 1 ? "application is" : "applications are"} waiting for a reply.`,
     },
+    (newMessages ?? 0) > 0 && {
+      href: "/admin/messages",
+      text: `${newMessages} new ${newMessages === 1 ? "message from the contact page needs" : "messages from the contact page need"} a reply.`,
+    },
     !current && {
       href: "/admin/wages",
       text: "No wage schedule is live yet, so the wages page says the current figures are to be published.",
@@ -93,6 +99,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   const places = [
     { href: "/admin/applications", label: "Applications", note: newApps ? `${newApps} new` : "None waiting", Icon: IdentificationCard },
+    { href: "/admin/messages", label: "Messages", note: newMessages ? `${newMessages} new` : "All answered", Icon: EnvelopeSimple },
     { href: "/admin/news", label: "News", note: `${newsLive.count ?? 0} published`, Icon: Newspaper },
     { href: "/admin/events", label: "Events", note: `${eventsLive.count ?? 0} published`, Icon: CalendarBlank },
     { href: "/admin/documents", label: "CBA library", note: `${docsLive.count ?? 0} documents`, Icon: Books },

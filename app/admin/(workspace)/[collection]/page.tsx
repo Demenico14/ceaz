@@ -30,7 +30,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     .select(`id, title, slug, status, updated_at, ${c.dateColumn}`)
     .order(c.order.column, { ascending: c.order.ascending, nullsFirst: false })
     .order("updated_at", { ascending: false })
-  if (q.trim()) query = query.ilike("title", `%${q.trim().replace(/[%_]/g, "")}%`)
+  const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
+  if (term) query = query.ilike("title", `%${term}%`)
   if (status === "draft" || status === "published") query = query.eq("status", status)
   const { data, error } = await query
   const rows = (data ?? []) as unknown as Row[]

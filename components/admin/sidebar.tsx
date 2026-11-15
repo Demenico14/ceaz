@@ -7,10 +7,13 @@ import type { Staff } from "@/lib/admin/session"
 import { signOut } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
 import { NavLink } from "./nav-link"
+import { NotificationBell } from "./notification-bell"
 import {
+  AddressBook,
   ArrowSquareOut,
   Books,
   CalendarBlank,
+  EnvelopeSimple,
   ClockCounterClockwise,
   Coins,
   House,
@@ -39,7 +42,7 @@ const content = [
  * Workspace sidebar: the content types as pages. On phones it folds behind a
  * menu button and opens over the page.
  */
-export function Sidebar({ staff, newApplications }: { staff: Staff; newApplications: number }) {
+export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff; newApplications: number; newMessages: number }) {
   const [open, setOpen] = useState(false)
   const path = usePathname()
   // Close the drawer after moving to another page.
@@ -73,6 +76,9 @@ export function Sidebar({ staff, newApplications }: { staff: Staff; newApplicati
           <span className="sr-only">Open menu</span>
         </button>
         <span className="text-[15px] font-semibold">CEAZ dashboard</span>
+        <div className="ml-auto">
+          <NotificationBell align="right" />
+        </div>
       </header>
 
       {open && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={close} aria-hidden />}
@@ -81,7 +87,7 @@ export function Sidebar({ staff, newApplications }: { staff: Staff; newApplicati
         id="ws-sidebar"
         aria-label="Dashboard"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:translate-x-0",
           open ? "translate-x-0 shadow-[0_8px_32px_rgb(0_0_0/0.16)]" : "-translate-x-full",
         )}
       >
@@ -90,6 +96,9 @@ export function Sidebar({ staff, newApplications }: { staff: Staff; newApplicati
           <div className="min-w-0 leading-tight">
             <p className="truncate text-[15px] font-semibold">CEAZ</p>
             <p className="truncate text-xs text-ws-muted">Website content</p>
+          </div>
+          <div className="ml-auto hidden lg:block">
+            <NotificationBell />
           </div>
           <button
             type="button"
@@ -110,16 +119,22 @@ export function Sidebar({ staff, newApplications }: { staff: Staff; newApplicati
         </ul>
 
         <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Members</p>
-        <ul>
+        <ul className="space-y-0.5">
           <li>
             <NavLink href="/admin/applications" onNavigate={close}>
               <IdentificationCard className={icon} aria-hidden /> Applications
-              {newApplications > 0 && (
-                <span className="ml-auto rounded bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground tabular-nums">
-                  {newApplications}
-                  <span className="sr-only"> new</span>
-                </span>
-              )}
+              <NewCount n={newApplications} />
+            </NavLink>
+          </li>
+          <li>
+            <NavLink href="/admin/messages" onNavigate={close}>
+              <EnvelopeSimple className={icon} aria-hidden /> Messages
+              <NewCount n={newMessages} />
+            </NavLink>
+          </li>
+          <li>
+            <NavLink href="/admin/contacts" onNavigate={close}>
+              <AddressBook className={icon} aria-hidden /> Contacts
             </NavLink>
           </li>
         </ul>
@@ -187,6 +202,17 @@ export function Sidebar({ staff, newApplications }: { staff: Staff; newApplicati
         </div>
       </nav>
     </>
+  )
+}
+
+/** Count of new items beside a sidebar entry. */
+function NewCount({ n }: { n: number }) {
+  if (n <= 0) return null
+  return (
+    <span className="ml-auto rounded bg-primary px-1.5 text-xs font-semibold leading-5 text-primary-foreground tabular-nums">
+      {n}
+      <span className="sr-only"> new</span>
+    </span>
   )
 }
 

@@ -13,3 +13,15 @@ export function supabaseConfigured() {
 
 /** Cache tag on every public content read; the dashboard expires it after each change. */
 export const CONTENT_TAG = "content"
+
+/**
+ * Session cookies for the dashboard. The browser never talks to Supabase Auth
+ * directly (everything goes through the server), so the cookies can be
+ * HttpOnly: scripts on the page, including any injected ones, can't read them.
+ */
+export const sessionCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+}

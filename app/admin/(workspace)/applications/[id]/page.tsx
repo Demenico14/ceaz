@@ -4,9 +4,9 @@ import { notFound } from "next/navigation"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { classLabel, heardAboutLabel, sectorLabel, type ApplicationStatus } from "@/lib/admin/applications"
-import { shortDate } from "@/components/admin/ui"
+import { inSentence, shortDate } from "@/components/admin/ui"
 import { ApplicationStatusPill } from "@/components/admin/application-status"
-import { ApplicationActions } from "@/components/admin/application-actions"
+import { FollowUpPanel } from "@/components/admin/follow-up-panel"
 import { CaretRight, EnvelopeSimple } from "@/components/admin/icons"
 import { telHref } from "@/content/site"
 
@@ -96,11 +96,12 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           <Facts title="Organisation" rows={organisation} />
           <Facts title="Contact person" rows={contact} />
         </div>
-        <ApplicationActions
+        <FollowUpPanel
+          kind="application"
           id={a.id}
           initial={{ status: a.status as ApplicationStatus, notes: a.notes ?? "" }}
           canDelete={staff.role === "admin"}
-          edited={a.updated_by ? `Last updated ${shortDate(a.updated_at, { relative: true }).toLowerCase()}${editedBy ? ` by ${editedBy}` : ""}.` : null}
+          edited={a.updated_by ? `Last updated ${inSentence(a.updated_at)}${editedBy ? ` by ${editedBy}` : ""}.` : null}
         />
       </div>
     </>

@@ -33,7 +33,8 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         .select("id, reference, organisation_name, contact_name, sector, city, status, created_at")
         .order("created_at", { ascending: false })
       if (status !== "all") query = query.eq("status", status)
-      const term = q.trim().replace(/[%_,()]/g, "")
+      // Only plain words reach the database filter (no PostgREST syntax such as , . ( ) or *).
+      const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
       if (term) query = query.or(`organisation_name.ilike.%${term}%,contact_name.ilike.%${term}%,reference.ilike.%${term}%`)
       return query
     })(),

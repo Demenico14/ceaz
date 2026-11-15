@@ -2,15 +2,24 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { inviteStaff, removeStaff, setStaffRole, type ActionResult } from "@/app/admin/actions"
+import { inviteStaff, removeStaff, resetTwoFactor, setStaffRole, type ActionResult } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
 import { propertyInput } from "./fields"
 import { buttonClass, shortDate } from "./ui"
 import { EnvelopeSimple, Info } from "./icons"
 
-export type Person = { id: string; name: string; role: "editor" | "admin"; email: string; lastSignIn: string | null; pending: boolean }
+export type Person = {
+  id: string
+  name: string
+  role: "editor" | "admin"
+  email: string
+  lastSignIn: string | null
+  pending: boolean
+  /** Authenticator app set up; null when unknown (no service key). */
+  twoFactor: boolean | null
+}
 
-export function PeopleManager({ people, meId, invitesEnabled }: { people: Person[]; meId: string; invitesEnabled: boolean }) {
+export function PeopleManager({ people, meId, serviceEnabled: invitesEnabled }: { people: Person[]; meId: string; serviceEnabled: boolean }) {
   const router = useRouter()
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
@@ -42,6 +51,7 @@ export function PeopleManager({ people, meId, invitesEnabled }: { people: Person
           <tr className="border-b border-ws-line text-left text-[13px] text-ws-muted">
             <th scope="col" className="py-2 pr-3 font-medium">Name</th>
             <th scope="col" className="hidden py-2 pr-3 font-medium sm:table-cell">Last signed in</th>
+            <th scope="col" className="hidden py-2 pr-3 font-medium md:table-cell">Two-step sign-in</th>
             <th scope="col" className="w-36 py-2 pr-3 font-medium">Role</th>
             <th scope="col" className="w-24 py-2"><span className="sr-only">Actions</span></th>
           </tr>
@@ -58,6 +68,27 @@ export function PeopleManager({ people, meId, invitesEnabled }: { people: Person
               </td>
               <td className="hidden py-3 pr-3 text-sm text-ws-muted sm:table-cell">
                 {p.pending ? "Invited, not signed in yet" : p.lastSignIn ? shortDate(p.lastSignIn, { relative: true }) : "—"}
+              </td>
+              <td className="hidden py-3 pr-3 text-sm md:table-cell">
+                {p.twoFactor === null ? (
+                  <span className="text-ws-muted">—</span>
+                ) : p.twoFactor ? (
+                  <span className="flex flex-wrap items-center gap-x-2">
+                    <span className="text-ws-live-ink">On</span>
+                    {p.id !== meId && (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => act(() => resetTwoFactor(p.id))}
+                        className="text-[13px] text-ws-muted underline underline-offset-4 hover:text-ws-ink"
+                      >
+                        Reset<span className="sr-only"> two-step sign-in for {p.name}</span>
+                      </button>
+                    )}
+                  </span>
+                ) : (
+                  <span className="text-ws-check-ink">Not set up yet</span>
+                )}
               </td>
               <td className="py-3 pr-3">
                 {p.id === meId ? (
@@ -112,7 +143,7 @@ export function PeopleManager({ people, meId, invitesEnabled }: { people: Person
           className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_140px_auto] sm:items-end"
           onSubmit={(e) => {
             e.preventDefault()
-            act(() => inviteStaff(form, window.location.origin), () => setForm({ email: "", name: "", role: "editor" }))
+            act(() => inviteStaff(form), () => setForm({ email: "", name: "", role: "editor" }))
           }}
           noValidate
         >
