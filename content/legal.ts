@@ -168,7 +168,10 @@ export const cookieNotice: LegalDoc = {
       blocks: [
         {
           type: "ul",
-          items: ["ceaz_consent: remembers whether you accepted or rejected optional cookies. Kept for 180 days."],
+          items: [
+            "ceaz_consent: remembers whether you accepted or rejected optional cookies. Kept for 180 days.",
+            "ceaz_show_map (stored in your browser for this tab only, not a cookie): remembers that you chose to show the map on the contact page. Cleared when you close the tab.",
+          ],
         },
       ],
     },

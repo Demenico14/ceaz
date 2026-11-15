@@ -46,8 +46,8 @@ export function DocumentLibrary({ documents }: { documents: CbaDocument[] }) {
     })
   }, [documents, query, type])
 
-  const { page, pageCount, setPage, start, end } = usePagination(results.length, PAGE_SIZE)
   const listId = useId()
+  const { page, pageCount, setPage, start, end } = usePagination(results.length, PAGE_SIZE, { anchorId: listId })
 
   return (
     <div>

@@ -19,15 +19,20 @@ type Filter = "all" | NewsCategory
 export function NewsList({ items }: { items: NewsItem[] }) {
   const [category, setCategory] = useState<Filter>("all")
 
+  // The category lives in the URL (?category=…): read it after hydration and on Back / Forward.
   useEffect(() => {
-    const c = new URLSearchParams(window.location.search).get("category")
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL after hydration
-    if (c && (newsCategories as readonly string[]).includes(c)) setCategory(c as NewsCategory)
+    const sync = () => {
+      const c = new URLSearchParams(window.location.search).get("category")
+      setCategory(c && (newsCategories as readonly string[]).includes(c) ? (c as NewsCategory) : "all")
+    }
+    sync()
+    window.addEventListener("popstate", sync)
+    return () => window.removeEventListener("popstate", sync)
   }, [])
 
   const shown = category === "all" ? items : items.filter((n) => n.category === category)
-  const { page, pageCount, setPage, start, end } = usePagination(shown.length, PAGE_SIZE)
   const listId = useId()
+  const { page, pageCount, setPage, start, end } = usePagination(shown.length, PAGE_SIZE, { anchorId: listId })
 
   const choose = (next: Filter) => {
     setCategory(next)

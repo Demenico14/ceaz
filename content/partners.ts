@@ -34,7 +34,7 @@ export const partners: Partner[] = [
     url: "https://neccatering.co.zw",
     // N.E.C.C.I emblem supplied 15 November 2026, cropped to the circle and banner.
     logo: "/partners/nec-catering.webp",
-    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
+    logoPermission: true, // Partner permission reported to the web team on 15 November 2026 (written copy to be filed: CONTENT_TODO.md).
   },
   {
     name: "Hospitality Association of Zimbabwe",
@@ -44,7 +44,7 @@ export const partners: Partner[] = [
     profile: "https://tbcz.co.zw/associations/haz",
     // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
     logo: "/partners/haz.webp",
-    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
+    logoPermission: true, // Partner permission reported to the web team on 15 November 2026 (written copy to be filed: CONTENT_TODO.md).
   },
   {
     name: "Tourism Business Council of Zimbabwe",
@@ -54,7 +54,7 @@ export const partners: Partner[] = [
     url: "https://tbcz.co.zw",
     // Official logo from tbcz.co.zw, downloaded 15 November 2026.
     logo: "/partners/tbcz.png",
-    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
+    logoPermission: true, // Partner permission reported to the web team on 15 November 2026 (written copy to be filed: CONTENT_TODO.md).
   },
   {
     name: "Restaurant Operators' Association of Zimbabwe",
@@ -64,8 +64,8 @@ export const partners: Partner[] = [
     profile: "https://tbcz.co.zw/associations/roaz",
     // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
     logo: "/partners/roaz.webp",
-    logoPermission: true, // Permission confirmed to the web team, 15 November 2026.
+    logoPermission: true, // Partner permission reported to the web team on 15 November 2026 (written copy to be filed: CONTENT_TODO.md).
   },
 ]
 
-export const partnersNote = tbc("confirmation of each partnership and permission to show logos")
+export const partnersNote = tbc("confirmation of each partnership and the wording of each relationship")

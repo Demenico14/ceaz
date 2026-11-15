@@ -35,11 +35,15 @@ export function NavigationLoader() {
     void main?.offsetWidth // restart the animation if pages change quickly
     root.dataset.nav = "enter"
     const done = () => delete root.dataset.nav
-    main?.addEventListener("animationend", done, { once: true })
+    // animationend bubbles: only <main>'s own page-in animation ends the entrance.
+    const onEnd = (e: AnimationEvent) => {
+      if (e.target === main) done()
+    }
+    main?.addEventListener("animationend", onEnd)
     const t = setTimeout(done, 600)
     return () => {
       clearTimeout(t)
-      main?.removeEventListener("animationend", done)
+      main?.removeEventListener("animationend", onEnd)
     }
   }, [pathname])
 
@@ -50,6 +54,9 @@ export function NavigationLoader() {
       if (!a || a.target || a.hasAttribute("download")) return
       const url = new URL(a.href, location.href)
       if (url.origin !== location.origin || url.pathname === location.pathname) return
+      // Files (PDFs, security.txt, images…) open outside the app: the page never
+      // changes, so a loader would sit there until the safety timeout.
+      if (/\.[a-z0-9]{1,5}$/i.test(url.pathname) || a.hasAttribute("data-no-loader")) return
       setLoadingFrom(location.pathname)
     }
     document.addEventListener("click", onClick)

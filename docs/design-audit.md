@@ -332,3 +332,16 @@ A separate reviewer scored the work 7.5/10. Fixed after that review:
 - **Nits:** `en-GB` on document structured data; the "Industry" news tag uses the neutral tone (green is kept for success); partner-strip borders work for odd counts.
 
 axe-core 4.14 (WCAG 2.2 A/AA plus best practice) afterwards: 0 violations on home, contact (map not loaded), partners, Labour Desk CBA library, news, events and the cookie notice.
+
+## Second independent review fixes (15 November 2026)
+
+A second reviewer, with no knowledge of the first, also scored the work 7.5/10. Fixed after that review:
+- **Partners page:** the note no longer asks for logo permission (permission was reported on 15 November 2026). It now asks only for confirmation of each partnership and its wording.
+- **Navigation loader:** not shown for links to files (`.pdf`, `.txt` and so on) or links marked `data-no-loader`, so it can't sit over the page for 10 seconds. The page-entrance animation now ends only on `<main>`'s own `animationend`.
+- **Lists and Back/Forward:** the news category is read from the URL again on Back/Forward. A page change by Back/Forward moves focus and scroll to the list's "Showing…" line, as the page buttons do.
+- **Map:** "Show map" is remembered for the browser tab (sessionStorage, listed in the cookie notice). Visitors who rejected optional cookies get wording that points them to the cookie notice instead of a banner they no longer see.
+- **Photo placeholders:** the colour behind each blurred preview is now the photo's real average colour (it was sharp's coarse "dominant" colour, often near-black or near-white).
+- **Partner panel:** dividing lines also work for more than four partners on desktop.
+- **Tests:** `pnpm test` runs unit tests for page numbering, range labels and CBA document titles (Node's built-in test runner, no extra packages).
+
+axe-core 4.14 afterwards: 0 violations on contact (cookies rejected, map not loaded), news and partners.

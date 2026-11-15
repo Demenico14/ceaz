@@ -1,19 +1,9 @@
 "use client"
 
+import { focusAnchor } from "@/lib/use-pagination"
+import { pageItems } from "@/lib/page-items"
 import { cn } from "@/lib/utils"
 import { ChevronLeft, ChevronRight } from "./icons"
-
-/** Page numbers to show: always the first and last, the current page and its neighbours, gaps as "…". */
-function pageItems(page: number, count: number): (number | "gap")[] {
-  const pages = new Set([1, count, page - 1, page, page + 1].filter((p) => p >= 1 && p <= count))
-  const sorted = [...pages].sort((a, b) => a - b)
-  const items: (number | "gap")[] = []
-  sorted.forEach((p, i) => {
-    if (i > 0 && p - sorted[i - 1] > 1) items.push(p - sorted[i - 1] === 2 ? p - 1 : "gap")
-    items.push(p)
-  })
-  return items
-}
 
 const cell =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md text-[15px] font-medium transition-colors"
@@ -42,11 +32,7 @@ export function Pagination({
   const go = (p: number) => {
     if (p < 1 || p > pageCount || p === page) return
     onChange(p)
-    requestAnimationFrame(() => {
-      const anchor = document.getElementById(anchorId)
-      anchor?.scrollIntoView({ block: "start" })
-      anchor?.focus({ preventScroll: true })
-    })
+    focusAnchor(anchorId)
   }
 
   return (

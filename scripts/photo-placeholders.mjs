@@ -21,10 +21,12 @@ const files = (await readdir(dir, { recursive: true }))
 const entries = []
 for (const file of files) {
   const image = sharp(path.join(dir, file))
-  const { dominant } = await image.stats()
+  // Average colour of the photo (per-channel mean), shown behind the preview.
+  const { channels } = await image.stats()
+  const [r, g, b] = channels.slice(0, 3).map((c) => Math.round(c.mean))
   // 20px wide is enough: the browser blurs and stretches it to fill the frame.
   const tiny = await image.clone().resize(20).webp({ quality: 40 }).toBuffer()
-  const hex = "#" + [dominant.r, dominant.g, dominant.b].map((n) => n.toString(16).padStart(2, "0")).join("")
+  const hex = "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")
   entries.push(
     `  "/images/${file}": { color: "${hex}", src: "data:image/webp;base64,${tiny.toString("base64")}" },`,
   )

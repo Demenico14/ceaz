@@ -24,8 +24,9 @@ Checks (run before every deploy):
 ```bash
 pnpm lint        # ESLint
 pnpm typecheck   # TypeScript
+pnpm test        # unit tests (page numbering, document titles)
 pnpm build       # production build
-pnpm check       # all three
+pnpm check       # all four
 ```
 
 ## Where things are

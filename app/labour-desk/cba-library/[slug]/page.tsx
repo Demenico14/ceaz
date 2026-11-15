@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/site/json-ld"
 import { RelatedLinks } from "@/components/site/related-links"
 import { relatedPages } from "@/content/related"
 import { pageMetadata } from "@/lib/seo"
+import { seoTitle } from "@/lib/document-seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
 import { Badge } from "@/components/site/badge"
@@ -27,17 +28,6 @@ export const dynamicParams = false
 
 export function generateStaticParams() {
   return documents.map((d) => ({ slug: d.slug }))
-}
-
-/** Search title: "S.I. 25 of 2022: Catering CBA (General Conditions)", without repeating the number. */
-function seoTitle(doc: CbaDocument) {
-  const short = doc.title.replace("Collective Bargaining Agreement: Catering Industry", "Catering CBA")
-  if (doc.type === "circular") {
-    if (short.startsWith("NEC")) return short
-    return short.startsWith("Circular") ? `NEC Catering ${short}` : `NEC Catering: ${short}`
-  }
-  const number = doc.siNumber?.replace(/^S\.I\.\s*/, "")
-  return doc.siNumber && number && !short.includes(number) ? `${doc.siNumber}: ${short}` : short
 }
 
 /** 120–160 characters where possible: the summary, plus what and where if it is short. */

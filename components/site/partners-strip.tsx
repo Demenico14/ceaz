@@ -61,7 +61,9 @@ export function PartnersStrip() {
               // a bottom border on every row but the last (works for odd counts too).
               i % 2 === 0 && i < partners.length - 1 && "border-r",
               i < partners.length - (partners.length % 2 || 2) && "border-b",
-              "lg:border-b-0 lg:border-r lg:last:border-r-0",
+              // Four columns on desktop: the same rules for rows of four.
+              i < partners.length - (partners.length % 4 || 4) ? "lg:border-b" : "lg:border-b-0",
+              (i + 1) % 4 === 0 || i === partners.length - 1 ? "lg:border-r-0" : "lg:border-r",
             )}
           >
             {href ? (

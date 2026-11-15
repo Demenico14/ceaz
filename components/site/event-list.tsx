@@ -10,8 +10,8 @@ const PAGE_SIZE = 10
 
 /** Events, soonest first, ten to a page. The very next event carries the signature edge. */
 export function EventList({ items }: { items: EventItem[] }) {
-  const { page, pageCount, setPage, start, end } = usePagination(items.length, PAGE_SIZE)
   const listId = useId()
+  const { page, pageCount, setPage, start, end } = usePagination(items.length, PAGE_SIZE, { anchorId: listId })
   return (
     <>
       <h2 className="sr-only">Upcoming events</h2>
