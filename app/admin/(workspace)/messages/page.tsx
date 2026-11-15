@@ -7,22 +7,29 @@ import { EmptyState, WorkspaceHeader, shortDate } from "@/components/admin/ui"
 import { ApplicationStatusPill } from "@/components/admin/application-status"
 import { Banner, ListToolbar } from "@/components/admin/list-toolbar"
 import { Pagination, listHref, pageNumber, pageRange } from "@/components/admin/pagination"
+import { DataTable, ViewToggle, parseSort, type View } from "@/components/admin/data-table"
 
 export const metadata: Metadata = { title: "Messages" }
 
 type Row = { id: string; name: string; organisation: string | null; subject: string; message: string; status: string; created_at: string }
 
 /** Messages from the website's contact form, newest first. */
-export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string; page?: string }> }) {
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string; page?: string; view?: string; sort?: string; dir?: string }> }) {
   await requireStaff()
-  const { status = "new", q = "", deleted, page } = await searchParams
+  const { status = "new", q = "", deleted, page, view: viewParam, sort: sortParam, dir } = await searchParams
   const p = pageNumber(page)
+  const view: View = viewParam === "table" ? "table" : "list"
+  const sortColumns: Record<string, string> = { name: "name", organisation: "organisation", subject: "subject", status: "status", received: "created_at" }
+  const sort = parseSort(sortParam, dir, Object.keys(sortColumns), { key: "received", asc: false })
+  const keep = { view: view === "table" ? "table" : undefined, ...(sortParam ? { sort: sort.key, dir: sort.asc ? "asc" : "desc" } : {}) }
+  const here = (extra: Record<string, string | undefined>, n = 1) => listHref("/admin/messages", { status, q, ...keep, ...extra }, n)
   const supabase = await staffClient()
   const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
 
   let query = supabase
     .from("contact_messages")
     .select("id, name, organisation, subject, message, status, created_at", { count: "exact" })
+    .order(sortColumns[sort.key], { ascending: sort.asc, nullsFirst: false })
     .order("created_at", { ascending: false })
     .range(...pageRange(p))
   if (status !== "all") query = query.eq("status", status)
@@ -49,6 +56,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
         filterLabel="Filter by status"
         searchLabel="Search messages"
         placeholder="Name, organisation or reference"
+        keep={keep}
+        aside={<ViewToggle view={view} href={(v) => here({ view: v === "table" ? "table" : undefined })} />}
       />
 
       {deleted && <Banner>Message deleted.</Banner>}
@@ -58,6 +67,30 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
         <EmptyState
           title={q ? "Nothing matches" : status === "new" ? "No new messages" : "Nothing here"}
           body={q ? "Try another name or reference." : "When someone writes to CEAZ through the website's contact page, their message appears here."}
+        />
+      ) : view === "table" ? (
+        <DataTable
+          caption="Contact messages"
+          sort={sort}
+          sortHref={(key, asc) => here({ sort: key, dir: asc ? "asc" : "desc" })}
+          columns={[
+            { key: "name", label: "Name", sortable: true },
+            { key: "organisation", label: "Organisation", sortable: true },
+            { key: "subject", label: "Subject", sortable: true },
+            { key: "status", label: "Status", sortable: true, className: "w-32" },
+            { key: "received", label: "Received", sortable: true, className: "w-32" },
+          ]}
+          rows={rows.map((r) => ({
+            id: r.id,
+            href: `/admin/messages/${r.id}`,
+            cells: {
+              name: r.name,
+              organisation: <span className="text-sm text-ws-muted">{r.organisation || "—"}</span>,
+              subject: <span className="text-sm">{subjectLabel(r.subject)}</span>,
+              status: <ApplicationStatusPill status={r.status} />,
+              received: <span className="text-sm text-ws-muted">{shortDate(r.created_at, { relative: true })}</span>,
+            },
+          }))}
         />
       ) : (
         <ul className="divide-y divide-ws-line">
@@ -83,7 +116,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       <Pagination
         page={p}
         total={count ?? 0}
-        href={(n) => listHref("/admin/messages", { status, q }, n)}
+        href={(n) => here({}, n)}
         label="Message pages"
         noun={["message", "messages"]}
       />

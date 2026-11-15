@@ -7,6 +7,7 @@ import { EmptyState, WorkspaceHeader, shortDate } from "@/components/admin/ui"
 import { ApplicationStatusPill } from "@/components/admin/application-status"
 import { Banner, ListToolbar } from "@/components/admin/list-toolbar"
 import { Pagination, listHref, pageNumber, pageRange } from "@/components/admin/pagination"
+import { DataTable, ViewToggle, parseSort, type View } from "@/components/admin/data-table"
 
 export const metadata: Metadata = { title: "Membership applications" }
 
@@ -22,10 +23,22 @@ type Row = {
 }
 
 /** Applications from the website's membership form, newest first. */
-export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string; page?: string }> }) {
+export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string; page?: string; view?: string; sort?: string; dir?: string }> }) {
   await requireStaff()
-  const { status = "new", q = "", deleted, page } = await searchParams
+  const { status = "new", q = "", deleted, page, view: viewParam, sort: sortParam, dir } = await searchParams
   const p = pageNumber(page)
+  const view: View = viewParam === "table" ? "table" : "list"
+  const sortColumns: Record<string, string> = {
+    organisation: "organisation_name",
+    contact: "contact_name",
+    sector: "sector",
+    city: "city",
+    status: "status",
+    received: "created_at",
+  }
+  const sort = parseSort(sortParam, dir, Object.keys(sortColumns), { key: "received", asc: false })
+  const keep = { view: view === "table" ? "table" : undefined, ...(sortParam ? { sort: sort.key, dir: sort.asc ? "asc" : "desc" } : {}) }
+  const here = (extra: Record<string, string | undefined>, n = 1) => listHref("/admin/applications", { status, q, ...keep, ...extra }, n)
   const supabase = await staffClient()
 
   const [{ data, count, error }, { data: all }] = await Promise.all([
@@ -33,6 +46,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       let query = supabase
         .from("membership_applications")
         .select("id, reference, organisation_name, contact_name, sector, city, status, created_at", { count: "exact" })
+        .order(sortColumns[sort.key], { ascending: sort.asc })
         .order("created_at", { ascending: false })
         .range(...pageRange(p))
       if (status !== "all") query = query.eq("status", status)
@@ -64,6 +78,8 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         filterLabel="Filter by status"
         searchLabel="Search applications"
         placeholder="Organisation, name or reference"
+        keep={keep}
+        aside={<ViewToggle view={view} href={(v) => here({ view: v === "table" ? "table" : undefined })} />}
       />
 
       {deleted && <Banner>Application deleted.</Banner>}
@@ -77,6 +93,32 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
               ? "Try another name or reference."
               : "When someone applies on the website's Join CEAZ page, their application appears here."
           }
+        />
+      ) : view === "table" ? (
+        <DataTable
+          caption="Membership applications"
+          sort={sort}
+          sortHref={(key, asc) => here({ sort: key, dir: asc ? "asc" : "desc" })}
+          columns={[
+            { key: "organisation", label: "Organisation", sortable: true },
+            { key: "contact", label: "Contact", sortable: true },
+            { key: "sector", label: "Sector", sortable: true },
+            { key: "city", label: "City", sortable: true },
+            { key: "status", label: "Status", sortable: true, className: "w-32" },
+            { key: "received", label: "Received", sortable: true, className: "w-32" },
+          ]}
+          rows={rows.map((r) => ({
+            id: r.id,
+            href: `/admin/applications/${r.id}`,
+            cells: {
+              organisation: r.organisation_name,
+              contact: <span className="text-sm">{r.contact_name}</span>,
+              sector: <span className="text-sm text-ws-muted">{sectorLabel(r.sector)}</span>,
+              city: <span className="text-sm text-ws-muted">{r.city}</span>,
+              status: <ApplicationStatusPill status={r.status} />,
+              received: <span className="text-sm text-ws-muted">{shortDate(r.created_at, { relative: true })}</span>,
+            },
+          }))}
         />
       ) : (
         <ul className="divide-y divide-ws-line">
@@ -100,7 +142,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       <Pagination
         page={p}
         total={count ?? 0}
-        href={(n) => listHref("/admin/applications", { status, q }, n)}
+        href={(n) => here({}, n)}
         label="Application pages"
         noun={["application", "applications"]}
       />

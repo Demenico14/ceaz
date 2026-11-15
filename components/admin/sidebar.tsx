@@ -8,11 +8,15 @@ import { signOut } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
 import { NavLink } from "./nav-link"
 import { NotificationBell } from "./notification-bell"
+import { Kbd, openSearch, useShortcutLabel } from "./command-palette"
+import { setSidebarHidden, toggleFavourite, useFavourites, useSidebarHidden } from "./workspace-store"
 import {
   AddressBook,
   ArrowSquareOut,
   Books,
   CalendarBlank,
+  CaretDoubleLeft,
+  CaretDoubleRight,
   EnvelopeSimple,
   ClockCounterClockwise,
   Coins,
@@ -20,6 +24,8 @@ import {
   IdentificationCard,
   List,
   Lock,
+  MagnifyingGlass,
+  Star,
   Newspaper,
   Question,
   Scales,
@@ -57,6 +63,11 @@ const isWide = () => window.matchMedia(WIDE).matches
 export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff; newApplications: number; newMessages: number }) {
   const [open, setOpen] = useState(false)
   const wide = useSyncExternalStore(subscribeWide, isWide, () => true)
+  const hidden = useSidebarHidden()
+  const favourites = useFavourites()
+  const searchKey = useShortcutLabel("K")
+  const hideKey = useShortcutLabel("\\")
+  const showButton = useRef<HTMLButtonElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const drawer = useRef<HTMLElement>(null)
   const path = usePathname()
@@ -84,6 +95,19 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
       button?.focus()
     }
   }, [drawerOpen])
+  // ⌘\ hides or shows the sidebar on wide screens, as in Notion.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "\\" && window.matchMedia(WIDE).matches) {
+        e.preventDefault()
+        setSidebarHidden(!hidden)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [hidden])
+  const collapsed = wide && hidden
+
   // Growing to desktop width with the drawer open: just close it.
   if (open && wide) setOpen(false)
 
@@ -113,14 +137,29 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
 
       {open && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={close} aria-hidden />}
 
+      {/* Wide screens with the sidebar hidden: one button brings it back. */}
+      {collapsed && (
+        <button
+          ref={showButton}
+          type="button"
+          onClick={() => setSidebarHidden(false)}
+          title={`Show sidebar (${hideKey})`}
+          className="fixed bottom-4 left-4 z-30 hidden h-9 items-center gap-1.5 rounded-md bg-ws-page/90 px-2.5 text-sm text-ws-muted border border-ws-line shadow-[0_2px_8px_-2px_rgb(0_0_0/0.12)] hover:bg-ws-hover hover:text-ws-ink lg:inline-flex"
+        >
+          <CaretDoubleRight className="h-4 w-4" aria-hidden /> Menu
+          <span className="sr-only"> (show sidebar)</span>
+        </button>
+      )}
+
       <nav
         ref={drawer}
         id="ws-sidebar"
         aria-label="Dashboard"
         // Closed on a phone: off-screen AND out of the tab order and accessibility tree.
-        inert={!wide && !open}
+        inert={(!wide && !open) || collapsed}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:translate-x-0",
+          collapsed && "lg:hidden",
           open ? "translate-x-0 shadow-[0_8px_32px_rgb(0_0_0/0.16)]" : "-translate-x-full",
         )}
       >
@@ -130,8 +169,20 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
             <p className="truncate text-[15px] font-semibold">CEAZ</p>
             <p className="truncate text-xs text-ws-muted">Website content</p>
           </div>
-          <div className="ml-auto hidden lg:block">
+          <div className="ml-auto hidden items-center lg:flex">
             <NotificationBell />
+            <button
+              type="button"
+              onClick={() => {
+                setSidebarHidden(true)
+                requestAnimationFrame(() => showButton.current?.focus())
+              }}
+              title={`Hide sidebar (${hideKey})`}
+              className="inline-flex h-9 w-8 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+            >
+              <CaretDoubleLeft className="h-4 w-4" aria-hidden />
+              <span className="sr-only">Hide sidebar</span>
+            </button>
           </div>
           <button
             type="button"
@@ -143,13 +194,54 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           </button>
         </div>
 
+        {/* Only the menu scrolls, so the bell's panel can open over the page. */}
+        <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5 pb-3">
         <ul className="space-y-0.5">
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                openSearch()
+              }}
+              className="flex min-h-9 pointer-coarse:min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover"
+            >
+              <MagnifyingGlass className={icon} aria-hidden /> Search
+              <span className="ml-auto hidden lg:inline" aria-hidden>
+                <Kbd>{searchKey}</Kbd>
+              </span>
+            </button>
+          </li>
           <li>
             <NavLink href="/admin" exact onNavigate={close}>
               <House className={icon} aria-hidden /> Home
             </NavLink>
           </li>
         </ul>
+
+        {favourites.length > 0 && (
+          <>
+            <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Favourites</p>
+            <ul className="space-y-0.5">
+              {favourites.map((f) => (
+                <li key={f.href} className="group/fav relative">
+                  <NavLink href={f.href} exact onNavigate={close}>
+                    <Star weight="fill" className="h-[18px] w-[18px] shrink-0 text-ws-muted" aria-hidden />
+                    <span className="truncate pr-6">{f.title}</span>
+                  </NavLink>
+                  <button
+                    type="button"
+                    onClick={() => toggleFavourite(f)}
+                    className="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-ws-muted opacity-0 hover:bg-ws-hover hover:text-ws-ink focus-visible:opacity-100 group-hover/fav:opacity-100 pointer-coarse:opacity-100"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden />
+                    <span className="sr-only">Remove {f.title} from favourites</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Members</p>
         <ul className="space-y-0.5">
@@ -207,7 +299,8 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           </>
         )}
 
-        <div className="mt-auto space-y-0.5 border-t border-ws-line pt-3">
+        </div>
+        <div className="shrink-0 space-y-0.5 border-t border-ws-line pt-3">
           <a
             href="/"
             target="_blank"

@@ -3,6 +3,7 @@
 import { forwardRef, useEffect } from "react"
 import type { ActionResult } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
+import { FavouriteButton } from "./favourite-button"
 import { Warning } from "./icons"
 
 /** The outcome of the last save, announced to screen readers and focusable on error. */
@@ -44,7 +45,10 @@ export function EditorBar({
       <span className={cn("text-[13px]", dirty ? "text-ws-check-ink" : "text-ws-muted")} aria-live="polite">
         {state}
       </span>
-      <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        <FavouriteButton />
+        {children}
+      </div>
     </div>
   )
 }

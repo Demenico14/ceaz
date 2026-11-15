@@ -17,6 +17,8 @@ export function ListToolbar({
   searchLabel,
   placeholder,
   filterLabel = "Filter",
+  keep = {},
+  aside,
 }: {
   basePath: string
   /** Query parameter the tabs set, e.g. "status". */
@@ -27,9 +29,14 @@ export function ListToolbar({
   searchLabel: string
   placeholder: string
   filterLabel?: string
+  /** Other settings to keep when filtering or searching, e.g. the view and sort. */
+  keep?: Record<string, string | undefined>
+  /** Shown at the end of the bar, e.g. the List/Table switch. */
+  aside?: React.ReactNode
 }) {
+  const kept = Object.fromEntries(Object.entries(keep).filter(([, v]) => v)) as Record<string, string>
   const href = (value: string) =>
-    `${basePath}?${new URLSearchParams({ ...(value ? { [param]: value } : {}), ...(q ? { q } : {}) })}`
+    `${basePath}?${new URLSearchParams({ ...kept, ...(value ? { [param]: value } : {}), ...(q ? { q } : {}) })}`
   return (
     <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-ws-line pb-3">
       <nav aria-label={filterLabel} className="flex flex-wrap gap-1">
@@ -47,6 +54,9 @@ export function ListToolbar({
       </nav>
       <form role="search" className="ml-auto w-full sm:w-auto" action={basePath}>
         {current && <input type="hidden" name={param} value={current} />}
+        {Object.entries(kept).map(([k, v]) => (
+          <input key={k} type="hidden" name={k} value={v} />
+        ))}
         <label className="relative block">
           <span className="sr-only">{searchLabel}</span>
           <MagnifyingGlass className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ws-muted" aria-hidden />
@@ -61,6 +71,7 @@ export function ListToolbar({
           />
         </label>
       </form>
+      {aside && <div className="shrink-0">{aside}</div>}
     </div>
   )
 }

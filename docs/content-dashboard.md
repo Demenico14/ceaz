@@ -45,6 +45,19 @@ Roles (enforced by the database, not just the screens):
   for them appear under **Ready to publish** on Home and in each list.
 - The full table is on the **People** page.
 
+Getting around (works like Notion):
+- **Search** (top of the sidebar, or ⌘K / Ctrl K anywhere): type a title, a
+  name or a reference and press Enter. Empty, it shows your recent pages and
+  shortcuts such as "Write a news story". ↑ ↓ move, Esc closes.
+- **Favourites**: press the ☆ next to any page's title; it appears under
+  Favourites in the sidebar. Hover a favourite and press × to remove it.
+- **Hide the sidebar** with « at its top (or ⌘\ / Ctrl \); bring it back with
+  **Menu** at the bottom left. Favourites, recent pages and this choice are
+  kept in your browser only.
+- **List or Table**: News, Events, CBA library, Applications and Messages
+  switch between a list and a table. In the table, click a column heading to
+  sort by it, and again to reverse.
+
 Writing tips: the toolbar adds headings, lists, bold, italics and links;
 **Preview** shows the text as the website will. Ctrl/⌘+S saves. Text such as
 `[CEAZ to supply: …]` shows on the site as a highlighted placeholder.

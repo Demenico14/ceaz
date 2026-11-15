@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { FavouriteButton } from "./favourite-button"
 
 /** Shared dashboard pieces: buttons, status pills, page headings, empty states. */
 
@@ -51,7 +52,10 @@ export function WorkspaceHeader({
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {icon && <div className="mb-3 text-ws-muted">{icon}</div>}
-        <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ws-ink">{title}</h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ws-ink">{title}</h1>
+          <FavouriteButton className="mt-1" />
+        </div>
         {description && <p className="mt-2 max-w-[62ch] text-[15px] text-ws-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

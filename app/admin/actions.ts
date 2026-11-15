@@ -787,3 +787,61 @@ export async function markNotificationsRead(): Promise<ActionResult> {
   if (error) return { ok: false, error: explain(error) }
   return { ok: true }
 }
+
+/* ------------------------------------------------------------ quick search (⌘K) */
+
+export type SearchHit = { kind: string; title: string; detail: string; href: string }
+
+/**
+ * Finds anything in the dashboard by a few words: entries, wage schedules,
+ * FAQs, leadership, applications and messages. Plain words only reach the
+ * database filter. Each kind returns its best few matches.
+ */
+export async function searchDashboard(query: string): Promise<SearchHit[]> {
+  const staff = await getStaff()
+  if (!staff?.verified) return []
+  const term = String(query ?? "").normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
+  if (term.length < 2) return []
+  const like = `%${term}%`
+  const supabase = await staffClient()
+  const n = 5
+  const [news, events, docs, wages, faqs, leaders, apps, msgs] = await Promise.all([
+    supabase.from("news").select("id, title, status").ilike("title", like).limit(n),
+    supabase.from("events").select("id, title, status").ilike("title", like).limit(n),
+    supabase.from("documents").select("id, title, status").ilike("title", like).limit(n),
+    supabase.from("wage_schedules").select("id, title, status").ilike("title", like).limit(n),
+    supabase.from("faq_items").select("id, question").ilike("question", like).limit(n),
+    supabase.from("leaders").select("id, name, role").ilike("name", like).limit(n),
+    supabase
+      .from("membership_applications")
+      .select("id, organisation_name, contact_name, reference")
+      .or(`organisation_name.ilike.${like},contact_name.ilike.${like},reference.ilike.${like}`)
+      .limit(n),
+    supabase
+      .from("contact_messages")
+      .select("id, name, organisation, subject, reference")
+      .or(`name.ilike.${like},organisation.ilike.${like},reference.ilike.${like}`)
+      .limit(n),
+  ])
+  const state = (s: string) => (s === "published" ? "Published" : s === "current" ? "In force" : s === "superseded" ? "Archived" : "Draft")
+  return [
+    ...(news.data ?? []).map((r) => ({ kind: "News", title: r.title || "Untitled", detail: state(r.status), href: `/admin/news/${r.id}` })),
+    ...(events.data ?? []).map((r) => ({ kind: "Events", title: r.title || "Untitled", detail: state(r.status), href: `/admin/events/${r.id}` })),
+    ...(docs.data ?? []).map((r) => ({ kind: "CBA library", title: r.title || "Untitled", detail: state(r.status), href: `/admin/documents/${r.id}` })),
+    ...(wages.data ?? []).map((r) => ({ kind: "Wages", title: r.title || "Wage schedule", detail: state(r.status), href: `/admin/wages/${r.id}` })),
+    ...(faqs.data ?? []).map((r) => ({ kind: "FAQs", title: r.question, detail: "Question", href: "/admin/faqs" })),
+    ...(leaders.data ?? []).map((r) => ({ kind: "Leadership", title: r.name, detail: r.role, href: `/admin/leadership/${r.id}` })),
+    ...(apps.data ?? []).map((r) => ({
+      kind: "Applications",
+      title: r.organisation_name,
+      detail: [r.contact_name, r.reference].filter(Boolean).join(" · "),
+      href: `/admin/applications/${r.id}`,
+    })),
+    ...(msgs.data ?? []).map((r) => ({
+      kind: "Messages",
+      title: r.name + (r.organisation ? `, ${r.organisation}` : ""),
+      detail: [r.reference].filter(Boolean).join(" · ") || "Message",
+      href: `/admin/messages/${r.id}`,
+    })),
+  ]
+}

@@ -8,8 +8,9 @@ import { EmptyState, StatusPill, WorkspaceHeader, buttonClass, shortDate } from 
 import { Plus } from "@/components/admin/icons"
 import { Banner, ListToolbar } from "@/components/admin/list-toolbar"
 import { Pagination, listHref, pageNumber, pageRange } from "@/components/admin/pagination"
+import { DataTable, ViewToggle, parseSort, type View } from "@/components/admin/data-table"
 
-type Props = { params: Promise<{ collection: string }>; searchParams: Promise<{ q?: string; status?: string; deleted?: string; page?: string }> }
+type Props = { params: Promise<{ collection: string }>; searchParams: Promise<{ q?: string; status?: string; deleted?: string; page?: string; view?: string; sort?: string; dir?: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { collection } = await params
@@ -24,14 +25,21 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   if (!isCollectionKey(collection)) notFound()
   await requireStaff()
   const c = collections[collection]
-  const { q = "", status = "", deleted, page } = await searchParams
+  const { q = "", status = "", deleted, page, view: viewParam, sort: sortParam, dir } = await searchParams
   const p = pageNumber(page)
+  const view: View = viewParam === "table" ? "table" : "list"
+  // Sortable columns and the database column each one sorts by.
+  const sortColumns: Record<string, string> = { title: "title", status: "status", date: c.dateColumn, edited: "updated_at" }
+  const sort = parseSort(sortParam, dir, Object.keys(sortColumns), { key: "date", asc: c.order.ascending })
+  const sorted = sortParam ? { sort: sort.key, dir: sort.asc ? "asc" : "desc" } : {}
+  const keep = { view: view === "table" ? "table" : undefined, ...sorted }
+  const here = (extra: Record<string, string | undefined>, n = 1) => listHref(`/admin/${c.key}`, { status, q, ...keep, ...extra }, n)
 
   const supabase = await staffClient()
   let query = supabase
     .from(c.table)
     .select(`id, title, slug, status, updated_at, review_requested_at, ${c.dateColumn}`, { count: "exact" })
-    .order(c.order.column, { ascending: c.order.ascending, nullsFirst: false })
+    .order(sortColumns[sort.key], { ascending: sort.asc, nullsFirst: false })
     .order("updated_at", { ascending: false })
   const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
   if (term) query = query.ilike("title", `%${term}%`)
@@ -70,6 +78,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
         filterLabel="Filter by status"
         searchLabel={`Search ${c.label.toLowerCase()} by title`}
         placeholder="Search titles"
+        keep={keep}
+        aside={<ViewToggle view={view} href={(v) => here({ view: v === "table" ? "table" : undefined })} />}
       />
 
       {deleted && <Banner>Deleted. It&rsquo;s gone from the website too.</Banner>}
@@ -85,6 +95,28 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             action={{ href: `/admin/${c.key}/new`, label: `New ${c.singular}` }}
           />
         )
+      ) : view === "table" ? (
+        <DataTable
+          caption={c.label}
+          sort={sort}
+          sortHref={(key, asc) => here({ sort: key, dir: asc ? "asc" : "desc" })}
+          columns={[
+            { key: "title", label: "Title", sortable: true },
+            { key: "status", label: "Status", sortable: true, className: "w-40" },
+            { key: "date", label: c.key === "documents" ? "Date" : c.key === "events" ? "Event date" : "Date", sortable: true, className: "w-36" },
+            { key: "edited", label: "Last edited", sortable: true, className: "w-36" },
+          ]}
+          rows={rows.map((r) => ({
+            id: r.id,
+            href: `/admin/${c.key}/${r.id}`,
+            cells: {
+              title: r.title || "Untitled",
+              status: <StatusPill status={r.status === "published" ? "published" : r.review_requested_at ? "review" : "draft"} />,
+              date: <span className="text-sm text-ws-muted">{r[c.dateColumn] ? shortDate(String(r[c.dateColumn])) : "No date"}</span>,
+              edited: <span className="text-sm text-ws-muted">{shortDate(r.updated_at, { relative: true })}</span>,
+            },
+          }))}
+        />
       ) : (
         <ul className="divide-y divide-ws-line">
           {rows.map((r) => (
@@ -108,7 +140,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
         </ul>
       )}
       {total > rows.length || p > 1 ? (
-        <Pagination page={p} total={total} href={(n) => listHref(`/admin/${c.key}`, { status, q }, n)} label={`${c.label} pages`} noun={noun} />
+        <Pagination page={p} total={total} href={(n) => here({}, n)} label={`${c.label} pages`} noun={noun} />
       ) : (
         <p className="mt-4 text-[13px] text-ws-muted" role="status">
           {total} {total === 1 ? noun[0] : noun[1]}
