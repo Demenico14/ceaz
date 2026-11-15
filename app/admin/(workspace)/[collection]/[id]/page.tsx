@@ -24,6 +24,7 @@ export default async function EntryPage({ params }: Props) {
 
   let entry: Record<string, unknown> | null = null
   let editedBy: string | null = null
+  let requestedBy: string | null = null
   if (id !== "new") {
     if (!UUID.test(id)) notFound()
     const supabase = await staffClient()
@@ -34,6 +35,10 @@ export default async function EntryPage({ params }: Props) {
       const { data: who } = await supabase.from("profiles").select("full_name").eq("id", data.updated_by).maybeSingle()
       editedBy = who?.full_name || null
     }
+    if (data.review_requested_by) {
+      const { data: who } = await supabase.from("profiles").select("full_name").eq("id", data.review_requested_by).maybeSingle()
+      requestedBy = who?.full_name || "An editor"
+    }
   }
 
   return (
@@ -41,7 +46,8 @@ export default async function EntryPage({ params }: Props) {
       collectionKey={c.key}
       initial={entry}
       editedBy={editedBy}
-      canDelete={staff.role === "admin"}
+      isAdmin={staff.role === "admin"}
+      requestedBy={requestedBy}
     />
   )
 }

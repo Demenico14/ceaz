@@ -3,15 +3,16 @@
 import { useRef, useState, useTransition } from "react"
 import Link from "next/link"
 import { saveLegalPage, type ActionResult } from "@/app/admin/actions"
-import { AutoGrow, BodyEditor, propertyInput } from "./fields"
+import { AutoGrow, BodyEditor, Switch, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
-import { buttonClass } from "./ui"
-import { ArrowSquareOut, CaretRight, Plus, Trash } from "./icons"
+import { Callout, buttonClass } from "./ui"
+import { ArrowSquareOut, CaretRight, Lock, Plus, Trash } from "./icons"
 
 type Page = { title: string; intro: string; lastUpdated: string; isDraft: boolean; sections: { heading: string; body: string }[] }
 
 /** A legal page: intro, then numbered sections, each a heading and its text. */
-export function LegalEditor({ slug, initial }: { slug: string; initial: Page }) {
+/** Admins edit; editors read (the database refuses their changes too). */
+export function LegalEditor({ slug, initial, canEdit }: { slug: string; initial: Page; canEdit: boolean }) {
   const [page, setPage] = useState(initial)
   const [saved, setSaved] = useState(initial)
   const [result, setResult] = useState<ActionResult | null>(null)
@@ -27,7 +28,7 @@ export function LegalEditor({ slug, initial }: { slug: string; initial: Page }) 
       if (r.ok) setSaved(page)
       requestAnimationFrame(() => banner.current?.focus())
     })
-  useSaveShortcut(() => !pending && save())
+  useSaveShortcut(() => canEdit && !pending && save())
 
   const setSection = (i: number, patch: Partial<Page["sections"][number]>) =>
     setPage((p) => ({ ...p, sections: p.sections.map((s, j) => (j === i ? { ...s, ...patch } : s)) }))
@@ -50,7 +51,7 @@ export function LegalEditor({ slug, initial }: { slug: string; initial: Page }) 
       <h1 className="sr-only">Edit {page.title}</h1>
       <EditorBar
         dirty={dirty}
-        state={pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
+        state={!canEdit ? "Read only" : pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
         crumbs={
           <>
             <Link href="/admin/legal" className="rounded px-1 hover:bg-ws-hover hover:text-ws-ink">
@@ -66,12 +67,22 @@ export function LegalEditor({ slug, initial }: { slug: string; initial: Page }) 
         <a href={`/${slug}`} target="_blank" rel="noopener noreferrer" className={buttonClass("quiet")}>
           <ArrowSquareOut className="h-4 w-4" aria-hidden /> View<span className="sr-only"> on the website (opens in a new tab)</span>
         </a>
-        <button type="submit" disabled={pending || !dirty} className={buttonClass("primary")}>
-          Save and publish
-        </button>
+        {canEdit && (
+          <button type="submit" disabled={pending || !dirty} className={buttonClass("primary")}>
+            Save and publish
+          </button>
+        )}
       </EditorBar>
 
       <ResultBanner ref={banner} result={result} />
+      {!canEdit && (
+        <Callout icon={Lock} className="mb-8">
+          <strong className="font-semibold">Admins only.</strong> Legal pages are changed by admins, after checking with a data
+          protection practitioner. You can read the current version here.
+        </Callout>
+      )}
+
+      <fieldset disabled={!canEdit} className="m-0 min-w-0 border-0 p-0">
 
       <label htmlFor="legal-title" className="sr-only">
         Title
@@ -103,22 +114,14 @@ export function LegalEditor({ slug, initial }: { slug: string; initial: Page }) 
             Draft notice
           </dt>
           <dd>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={page.isDraft}
-              aria-labelledby="legal-draft-label"
-              aria-describedby="legal-draft-hint"
-              onClick={() => setPage({ ...page, isDraft: !page.isDraft })}
-              className="flex min-h-9 items-center gap-2.5 rounded-md px-2 text-[15px] hover:bg-ws-hover"
-            >
-              <span aria-hidden className={`relative block h-5 w-9 shrink-0 rounded-full ${page.isDraft ? "bg-primary" : "bg-[#d9d7d2]"}`}>
-                <span
-                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] transition-transform ${page.isDraft ? "translate-x-[18px]" : "translate-x-0.5"}`}
-                />
-              </span>
-              {page.isDraft ? "Shown" : "Hidden"}
-            </button>
+            <Switch
+              checked={page.isDraft}
+              onChange={(isDraft) => setPage({ ...page, isDraft })}
+              labelledBy="legal-draft-label"
+              describedBy="legal-draft-hint"
+              onLabel="Shown"
+              offLabel="Hidden"
+            />
             <p id="legal-draft-hint" className="px-2 pb-1 text-[13px] text-ws-muted">
               Shows “Draft — to be reviewed” on the page. Turn off once a practitioner has approved it.
             </p>
@@ -198,6 +201,7 @@ export function LegalEditor({ slug, initial }: { slug: string; initial: Page }) 
       >
         <Plus className="h-4 w-4" aria-hidden /> Add a section
       </button>
+      </fieldset>
     </form>
   )
 }

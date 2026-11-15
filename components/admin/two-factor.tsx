@@ -9,7 +9,7 @@ import { CircleNotch } from "./icons"
 function Problem({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <p key={message} role="alert" className="ws-nudge mb-4 rounded-lg bg-[#fdecea] px-3.5 py-3 text-sm text-ws-danger">
+    <p key={message} role="alert" className="ws-nudge mb-4 rounded-lg bg-ws-danger-soft px-3.5 py-3 text-sm text-ws-danger">
       {message}
     </p>
   )

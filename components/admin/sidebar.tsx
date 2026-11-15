@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import type { Staff } from "@/lib/admin/session"
@@ -19,6 +19,7 @@ import {
   House,
   IdentificationCard,
   List,
+  Lock,
   Newspaper,
   Question,
   Scales,
@@ -35,15 +36,29 @@ const content = [
   { href: "/admin/wages", label: "Wages", Icon: Coins },
   { href: "/admin/faqs", label: "FAQs", Icon: Question },
   { href: "/admin/leadership", label: "Leadership", Icon: User },
-  { href: "/admin/legal", label: "Legal pages", Icon: Scales },
-]
+  { href: "/admin/legal", label: "Legal pages", Icon: Scales, adminOnly: true },
+] as { href: string; label: string; Icon: typeof Newspaper; adminOnly?: boolean }[]
+
+/** True on wide screens (lg and up), where the sidebar is always shown. */
+const WIDE = "(min-width: 1024px)"
+function subscribeWide(cb: () => void) {
+  const mq = window.matchMedia(WIDE)
+  mq.addEventListener("change", cb)
+  return () => mq.removeEventListener("change", cb)
+}
+const isWide = () => window.matchMedia(WIDE).matches
 
 /**
  * Workspace sidebar: the content types as pages. On phones it folds behind a
- * menu button and opens over the page.
+ * menu button and opens over the page as a dialog: while closed it is inert
+ * (out of the keyboard and screen-reader order); while open, focus moves into
+ * it, the page behind is inert, and closing returns focus to the menu button.
  */
 export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff; newApplications: number; newMessages: number }) {
   const [open, setOpen] = useState(false)
+  const wide = useSyncExternalStore(subscribeWide, isWide, () => true)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const drawer = useRef<HTMLElement>(null)
   const path = usePathname()
   // Close the drawer after moving to another page.
   const [lastPath, setLastPath] = useState(path)
@@ -51,12 +66,26 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
     setLastPath(path)
     setOpen(false)
   }
+  // Phone drawer as a dialog: focus in, page behind inert, Escape closes, focus back on close.
+  const drawerOpen = open && !wide
   useEffect(() => {
-    if (!open) return
+    if (!drawerOpen) return
+    const behind = [document.getElementById("main"), document.getElementById("ws-phone-bar")].filter(Boolean) as HTMLElement[]
+    for (const el of behind) el.inert = true
+    // First control that is actually shown (the desktop-only bell is hidden here).
+    const first = [...(drawer.current?.querySelectorAll<HTMLElement>("a, button") ?? [])].find((el) => el.offsetParent !== null)
+    first?.focus()
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
     window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open])
+    const button = menuButton.current
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      for (const el of behind) el.inert = false
+      button?.focus()
+    }
+  }, [drawerOpen])
+  // Growing to desktop width with the drawer open: just close it.
+  if (open && wide) setOpen(false)
 
   const close = () => setOpen(false)
   const icon = "h-[18px] w-[18px] shrink-0 text-ws-muted"
@@ -64,13 +93,14 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
   return (
     <>
       {/* Phone bar */}
-      <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-ws-line bg-ws-page px-3 lg:hidden">
+      <header id="ws-phone-bar" className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-ws-line bg-ws-page px-3 lg:hidden">
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="ws-sidebar"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-ws-hover"
+          className="inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md hover:bg-ws-hover"
         >
           <List className="h-5 w-5" aria-hidden />
           <span className="sr-only">Open menu</span>
@@ -84,8 +114,11 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
       {open && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={close} aria-hidden />}
 
       <nav
+        ref={drawer}
         id="ws-sidebar"
         aria-label="Dashboard"
+        // Closed on a phone: off-screen AND out of the tab order and accessibility tree.
+        inert={!wide && !open}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:translate-x-0",
           open ? "translate-x-0 shadow-[0_8px_32px_rgb(0_0_0/0.16)]" : "-translate-x-full",
@@ -103,7 +136,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           <button
             type="button"
             onClick={close}
-            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-ws-hover lg:hidden"
+            className="ml-auto inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md hover:bg-ws-hover lg:hidden"
           >
             <X className="h-4 w-4" aria-hidden />
             <span className="sr-only">Close menu</span>
@@ -141,10 +174,16 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
 
         <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Content</p>
         <ul className="space-y-0.5">
-          {content.map(({ href, label, Icon }) => (
+          {content.map(({ href, label, Icon, adminOnly }) => (
             <li key={href}>
               <NavLink href={href} onNavigate={close}>
                 <Icon className={icon} aria-hidden /> {label}
+                {adminOnly && staff.role !== "admin" && (
+                  <>
+                    <Lock className="ml-auto h-3.5 w-3.5 text-ws-muted" aria-hidden />
+                    <span className="sr-only"> (read only)</span>
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
@@ -187,12 +226,12 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
             </span>
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-medium">{staff.name}</p>
-              <p className="truncate text-xs text-ws-muted">{staff.role === "admin" ? "Admin" : "Editor"}</p>
+              <p className="truncate text-xs text-ws-muted">{staff.role === "admin" ? "Admin · publishes" : "Editor · writes drafts"}</p>
             </div>
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+                className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
               >
                 <SignOut className="h-4 w-4" aria-hidden />
                 <span className="sr-only">Sign out</span>

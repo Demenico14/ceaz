@@ -9,13 +9,14 @@ export const metadata: Metadata = { title: "Legal page" }
 export default async function LegalEditPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   if (!["privacy", "terms", "cookies"].includes(slug)) notFound()
-  await requireStaff()
+  const staff = await requireStaff()
   const supabase = await staffClient()
   const { data } = await supabase.from("legal_pages").select("*").eq("slug", slug).maybeSingle()
   if (!data) notFound()
   return (
     <LegalEditor
       slug={slug}
+      canEdit={staff.role === "admin"}
       initial={{
         title: data.title,
         intro: data.intro,

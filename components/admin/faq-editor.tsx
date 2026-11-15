@@ -228,7 +228,7 @@ function Links({ links, onChange, idBase }: { links: Link[]; onChange: (l: Link[
       <button
         type="button"
         onClick={() => onChange([...links, { label: "", href: "" }])}
-        className="mt-1 inline-flex min-h-8 items-center gap-1 rounded-md px-1 text-[13px] text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+        className="mt-1 inline-flex min-h-8 pointer-coarse:min-h-11 items-center gap-1 rounded-md px-1 text-[13px] text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
       >
         <Plus className="h-3.5 w-3.5" aria-hidden /> Add a link
       </button>

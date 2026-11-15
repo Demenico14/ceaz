@@ -40,6 +40,8 @@ function explain(error: { code?: string; message: string }): string {
     if (error.message.includes("one_current")) return "Another schedule is already current. Archive it first."
     return "This would create a duplicate. Change it and save again."
   }
+  if (error.code === "P0001" && error.message.includes("at least one admin"))
+    return "The dashboard must always have at least one admin with access. Make someone else an admin first."
   if (error.code === "42501") return "You don't have permission to do this. Ask an admin."
   if (error.code === "23514" && error.message.includes("current_needs_checker"))
     return "A current wage schedule must name who checked the figures."
@@ -71,6 +73,16 @@ export async function saveEntry(
 
   const supabase = await staffClient()
   const table = collections[key].table
+  // Editors write drafts; publishing and changing what's live is for admins (the database enforces it too).
+  if (staff.role !== "admin") {
+    if (intent !== "save") return { ok: false, error: "Only admins can publish or unpublish. Use Ask to publish and an admin will review it." }
+    if (id) {
+      const { data: current } = await supabase.from(table).select("status").eq("id", id).maybeSingle()
+      if (current?.status === "published") {
+        return { ok: false, error: "This is live on the website, so only an admin can change it. Ask an admin to make the change." }
+      }
+    }
+  }
   const query = id
     ? supabase.from(table).update(row).eq("id", id).select("id, slug").single()
     : supabase.from(table).insert(row).select("id, slug").single()
@@ -81,6 +93,25 @@ export async function saveEntry(
   const message =
     intent === "publish" ? "Published. It's on the site now." : intent === "unpublish" ? "Moved back to draft. It's off the site." : "Saved."
   return { ok: true, id: data.id, slug: data.slug, message }
+}
+
+/** An editor asks an admin to publish a draft (it shows on admins' Home and in the list as "Ready to publish"). */
+export async function requestPublish(key: string, id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
+  const supabase = await staffClient()
+  const { data, error } = await supabase
+    .from(collections[key].table)
+    .update({ review_requested_at: new Date().toISOString(), review_requested_by: staff.id })
+    .eq("id", id)
+    .eq("status", "draft")
+    .select("id")
+    .maybeSingle()
+  if (error) return { ok: false, error: explain(error) }
+  if (!data) return { ok: false, error: "Only drafts can be sent for publishing. It may already be live." }
+  revalidatePath("/admin", "layout")
+  return { ok: true, message: "Sent. An admin will check it and publish it. You can keep editing the draft meanwhile." }
 }
 
 export async function deleteEntry(key: string, id: string): Promise<ActionResult> {
@@ -158,6 +189,7 @@ const legalInput = z.object({
 export async function saveLegalPage(slug: string, input: z.input<typeof legalInput>): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return { ok: false, error: "Legal pages are changed by admins only. Ask an admin." }
   if (!["privacy", "terms", "cookies"].includes(slug)) return { ok: false, error: "Unknown page." }
   const parsed = legalInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
@@ -239,7 +271,7 @@ export async function saveFaqs(input: z.input<typeof faqInput>): Promise<ActionR
 /* ------------------------------------------------------------ leadership */
 
 const leaderInput = z.object({
-  section: z.enum(["president", "executive", "secretariat"]),
+  section: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Choose a section"),
   name: z.string().trim().min(2, "Add the name"),
   role: z.string().trim().min(2, "Add the role"),
   organisation: z.string().trim(),
@@ -286,6 +318,7 @@ export async function deleteLeader(id: string): Promise<ActionResult> {
 export async function saveQuote(input: { text: string; attribution: string }): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return { ok: false, error: "The President's quote is changed by admins only. Ask an admin." }
   const parsed = z
     .object({ text: z.string().trim().min(1, "Add the quote"), attribution: z.string().trim().min(1, "Add who said it") })
     .safeParse(input)
@@ -295,6 +328,85 @@ export async function saveQuote(input: { text: string; attribution: string }): P
   if (error) return { ok: false, error: explain(error) }
   await refreshSite()
   return { ok: true, message: "Quote saved." }
+}
+
+/* Leadership sections: President (fixed), Executive committee, Secretariat and any CEAZ adds. */
+
+const sectionTitle = z.string().trim().min(1, "A heading can't be empty").max(60, "Keep headings under 60 characters")
+const sectionKey = z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/)
+
+/** Adds a section at the bottom of the Leadership page. */
+export async function createLeadershipSection(title: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const parsed = sectionTitle.safeParse(title)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const supabase = await staffClient()
+  const { data: existing } = await supabase.from("leadership_sections").select("key, position")
+  const taken = new Set((existing ?? []).map((r) => r.key))
+  const base = slugify(parsed.data).slice(0, 40) || "section"
+  let key = base
+  for (let n = 2; taken.has(key); n++) key = `${base}-${n}`
+  const position = Math.max(0, ...(existing ?? []).map((r) => r.position)) + 1
+  const { error } = await supabase.from("leadership_sections").insert({ key, title: parsed.data, position })
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, id: key, message: `Section "${parsed.data}" added. Add people to it; it shows on the website once it has someone.` }
+}
+
+/** Renames a section heading; the website follows. */
+export async function renameLeadershipSection(key: string, title: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const k = sectionKey.safeParse(key)
+  const t = sectionTitle.safeParse(title)
+  if (!k.success) return { ok: false, error: "Unknown section." }
+  if (!t.success) return { ok: false, error: t.error.issues[0].message }
+  const supabase = await staffClient()
+  const { data, error } = await supabase.from("leadership_sections").update({ title: t.data }).eq("key", k.data).select("key").maybeSingle()
+  if (error) return { ok: false, error: explain(error) }
+  if (!data) return { ok: false, error: "That section no longer exists." }
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, message: "Heading saved." }
+}
+
+/** Moves a section one place up or down (the President section always stays first). */
+export async function moveLeadershipSection(key: string, direction: "up" | "down"): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const supabase = await staffClient()
+  const { data: rows, error } = await supabase.from("leadership_sections").select("key, position").neq("key", "president").order("position").order("key")
+  if (error) return { ok: false, error: explain(error) }
+  const list = rows ?? []
+  const i = list.findIndex((r) => r.key === key)
+  const j = direction === "up" ? i - 1 : i + 1
+  if (i < 0 || j < 0 || j >= list.length) return { ok: true, message: "Already there." }
+  ;[list[i], list[j]] = [list[j], list[i]]
+  for (const [n, r] of list.entries()) {
+    if (r.position === n + 1) continue
+    const { error: e } = await supabase.from("leadership_sections").update({ position: n + 1 }).eq("key", r.key)
+    if (e) return { ok: false, error: explain(e) }
+  }
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, message: "Moved." }
+}
+
+/** Deletes a section and the people in it. Admins only; the President section can't be deleted. */
+export async function deleteLeadershipSection(key: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (key === "president") return { ok: false, error: "The President section can be renamed but not deleted." }
+  const supabase = await staffClient()
+  const { data, error } = await supabase.from("leadership_sections").delete().eq("key", key).select("title").maybeSingle()
+  if (error) return { ok: false, error: explain(error) }
+  if (!data) return { ok: false, error: "That section no longer exists." }
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, message: `Section "${data.title}" deleted.` }
 }
 
 /* ------------------------------------------------------------ wages */
@@ -503,6 +615,28 @@ export async function removeStaff(id: string): Promise<ActionResult> {
   if (error) return { ok: false, error: `Could not remove them: ${error.message}` }
   revalidatePath("/admin/people")
   return { ok: true, message: "Removed. They can no longer sign in." }
+}
+
+/**
+ * Revoke or restore someone's dashboard access. Their account and history stay;
+ * the database refuses them every staff right while revoked, from their next
+ * click. Restoring gives back the same role.
+ */
+export async function setStaffAccess(id: string, revoked: boolean): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (id === staff.id) return { ok: false, error: "You can't revoke your own access. Ask another admin." }
+  const supabase = await staffClient()
+  const { data, error } = await supabase.from("profiles").update({ revoked: Boolean(revoked) }).eq("id", id).select("full_name").maybeSingle()
+  if (error) return { ok: false, error: explain(error) }
+  if (!data) return { ok: false, error: "That person is no longer on the dashboard." }
+  revalidatePath("/admin/people")
+  const who = data.full_name || "They"
+  return {
+    ok: true,
+    message: revoked ? `Access revoked. ${who} can no longer open the dashboard.` : `Access restored. ${who} can sign in again.`,
+  }
 }
 
 /* ------------------------------------------------------------ membership applications */

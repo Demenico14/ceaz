@@ -5,16 +5,18 @@ import { collections, isCollectionKey } from "@/lib/admin/collections"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { EmptyState, StatusPill, WorkspaceHeader, buttonClass, shortDate } from "@/components/admin/ui"
-import { MagnifyingGlass, Plus } from "@/components/admin/icons"
+import { Plus } from "@/components/admin/icons"
+import { Banner, ListToolbar } from "@/components/admin/list-toolbar"
+import { Pagination, listHref, pageNumber, pageRange } from "@/components/admin/pagination"
 
-type Props = { params: Promise<{ collection: string }>; searchParams: Promise<{ q?: string; status?: string; deleted?: string }> }
+type Props = { params: Promise<{ collection: string }>; searchParams: Promise<{ q?: string; status?: string; deleted?: string; page?: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { collection } = await params
   return { title: isCollectionKey(collection) ? collections[collection].label : "Not found" }
 }
 
-type Row = { id: string; title: string; slug: string; status: string; updated_at: string; [key: string]: unknown }
+type Row = { id: string; title: string; slug: string; status: string; updated_at: string; review_requested_at: string | null; [key: string]: unknown }
 
 /** A content type as a quiet list of pages: title, status, date, last edit. */
 export default async function CollectionPage({ params, searchParams }: Props) {
@@ -22,23 +24,28 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   if (!isCollectionKey(collection)) notFound()
   await requireStaff()
   const c = collections[collection]
-  const { q = "", status = "", deleted } = await searchParams
+  const { q = "", status = "", deleted, page } = await searchParams
+  const p = pageNumber(page)
 
   const supabase = await staffClient()
   let query = supabase
     .from(c.table)
-    .select(`id, title, slug, status, updated_at, ${c.dateColumn}`)
+    .select(`id, title, slug, status, updated_at, review_requested_at, ${c.dateColumn}`, { count: "exact" })
     .order(c.order.column, { ascending: c.order.ascending, nullsFirst: false })
     .order("updated_at", { ascending: false })
   const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
   if (term) query = query.ilike("title", `%${term}%`)
   if (status === "draft" || status === "published") query = query.eq("status", status)
-  const { data, error } = await query
+  if (status === "review") query = query.eq("status", "draft").not("review_requested_at", "is", null)
+  const { data, count, error } = await query.range(...pageRange(p))
+  const total = count ?? 0
+  const noun: [string, string] = [c.singular, c.label === "News" ? "stories" : `${c.singular}s`]
   const rows = (data ?? []) as unknown as Row[]
 
   const filters = [
     { value: "", label: "All" },
     { value: "published", label: "Published" },
+    { value: "review", label: "Ready to publish" },
     { value: "draft", label: "Drafts" },
   ]
 
@@ -54,49 +61,19 @@ export default async function CollectionPage({ params, searchParams }: Props) {
         }
       />
 
-      <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-ws-line pb-3">
-        <nav aria-label="Filter by status" className="flex gap-1">
-          {filters.map((f) => {
-            const href = `/admin/${c.key}?${new URLSearchParams({ ...(q ? { q } : {}), ...(f.value ? { status: f.value } : {}) })}`
-            const current = status === f.value
-            return (
-              <Link
-                key={f.value}
-                href={href}
-                aria-current={current ? "page" : undefined}
-                className={buttonClass("quiet", current ? "bg-ws-hover font-semibold" : "text-ws-muted")}
-              >
-                {f.label}
-              </Link>
-            )
-          })}
-        </nav>
-        <form role="search" className="ml-auto flex items-center gap-2" action={`/admin/${c.key}`}>
-          {status && <input type="hidden" name="status" value={status} />}
-          <label className="relative block">
-            <span className="sr-only">Search {c.label.toLowerCase()} by title</span>
-            <MagnifyingGlass className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ws-muted" aria-hidden />
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder="Search titles"
-              className="h-9 w-56 rounded-md bg-ws-side pl-8 pr-3 text-sm placeholder:text-ws-muted hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line)]"
-            />
-          </label>
-        </form>
-      </div>
+      <ListToolbar
+        basePath={`/admin/${c.key}`}
+        param="status"
+        current={status}
+        filters={filters}
+        q={q}
+        filterLabel="Filter by status"
+        searchLabel={`Search ${c.label.toLowerCase()} by title`}
+        placeholder="Search titles"
+      />
 
-      {deleted && (
-        <p role="status" className="mb-4 rounded-md bg-ws-live px-3.5 py-2.5 text-sm text-ws-live-ink">
-          Deleted. It&rsquo;s gone from the website too.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="mb-4 text-sm text-ws-danger">
-          Could not load the list: {error.message}
-        </p>
-      )}
+      {deleted && <Banner>Deleted. It&rsquo;s gone from the website too.</Banner>}
+      {error && <Banner kind="error">Could not load the list: {error.message}</Banner>}
 
       {rows.length === 0 ? (
         q || status ? (
@@ -124,15 +101,19 @@ export default async function CollectionPage({ params, searchParams }: Props) {
                     {r[c.dateColumn] ? shortDate(String(r[c.dateColumn])) : "No date"} · edited {editedLabel(r.updated_at)}
                   </span>
                 </span>
-                <StatusPill status={r.status === "published" ? "published" : "draft"} />
+                <StatusPill status={r.status === "published" ? "published" : r.review_requested_at ? "review" : "draft"} />
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[13px] text-ws-muted" role="status">
-        {rows.length} {rows.length === 1 ? c.singular : c.label === "News" ? "stories" : `${c.singular}s`}
-      </p>
+      {total > rows.length || p > 1 ? (
+        <Pagination page={p} total={total} href={(n) => listHref(`/admin/${c.key}`, { status, q }, n)} label={`${c.label} pages`} noun={noun} />
+      ) : (
+        <p className="mt-4 text-[13px] text-ws-muted" role="status">
+          {total} {total === 1 ? noun[0] : noun[1]}
+        </p>
+      )}
     </>
   )
 }

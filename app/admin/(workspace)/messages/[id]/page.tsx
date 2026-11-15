@@ -32,7 +32,6 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <h1 className="sr-only">Message from {m.name}</h1>
       <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-1 text-sm text-ws-muted">
         <Link href="/admin/messages" className="rounded px-1 hover:bg-ws-hover hover:text-ws-ink">
           Messages
@@ -46,9 +45,9 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <article className="min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <p aria-hidden className="text-[2rem] font-bold leading-tight tracking-[-0.015em]">
+            <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.015em]">
               {subjectLabel(m.subject)}
-            </p>
+            </h1>
             <ApplicationStatusPill status={m.status} className="mt-2" />
           </div>
           <dl className="mt-4 grid gap-x-3 gap-y-1.5 text-[15px] sm:grid-cols-[110px_minmax(0,1fr)]">

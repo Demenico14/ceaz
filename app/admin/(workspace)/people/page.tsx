@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { WorkspaceHeader } from "@/components/admin/ui"
 import { PeopleManager, type Person } from "@/components/admin/people-manager"
+import { RoleTable } from "@/components/admin/role-table"
 
 export const metadata: Metadata = { title: "People" }
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "People" }
 export default async function PeoplePage() {
   const me = await requireAdmin()
   const supabase = await staffClient()
-  const { data: profiles } = await supabase.from("profiles").select("id, full_name, role, created_at").order("created_at")
+  const { data: profiles } = await supabase.from("profiles").select("id, full_name, role, revoked, created_at").order("created_at")
 
   // Email addresses and last sign-in live in Supabase Auth, readable with the service key only.
   let auth: Map<string, { email: string; lastSignIn: string | null; invited: boolean; twoFactor: boolean }> | null = null
@@ -36,6 +37,7 @@ export default async function PeoplePage() {
     email: auth?.get(p.id)?.email ?? (p.id === me.id ? me.email : ""),
     lastSignIn: auth?.get(p.id)?.lastSignIn ?? null,
     pending: auth?.get(p.id)?.invited ?? false,
+    revoked: p.revoked,
     twoFactor: p.id === me.id ? me.hasTwoFactor : (auth?.get(p.id)?.twoFactor ?? null),
   }))
 
@@ -43,9 +45,10 @@ export default async function PeoplePage() {
     <>
       <WorkspaceHeader
         title="People"
-        description="Who can sign in to the dashboard. Editors write and update content. Admins can also put wage schedules live, delete things and manage people."
+        description="Who can open the dashboard. Editors write drafts and ask for them to be published; admins publish, change what's live, delete things and manage people."
       />
       <PeopleManager people={people} meId={me.id} serviceEnabled={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
+      <RoleTable />
     </>
   )
 }

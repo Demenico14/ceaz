@@ -4,21 +4,22 @@ import { cn } from "@/lib/utils"
 /** Shared dashboard pieces: buttons, status pills, page headings, empty states. */
 
 export const button = {
-  base: "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+  base: "inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
   quiet: "text-ws-ink hover:bg-ws-hover",
   outline: "border border-ws-line bg-ws-page text-ws-ink hover:bg-ws-hover",
-  danger: "text-ws-danger hover:bg-[#fdecea]",
+  danger: "text-ws-danger hover:bg-ws-danger-soft",
 }
 
 export function buttonClass(kind: keyof Omit<typeof button, "base"> = "outline", className?: string) {
   return cn(button.base, button[kind], className)
 }
 
-export type StatusKind = "draft" | "published" | "current" | "superseded" | "check"
+export type StatusKind = "draft" | "review" | "published" | "current" | "superseded" | "check"
 
 const statusStyle: Record<StatusKind, { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-ws-draft text-ws-draft-ink" },
+  review: { label: "Ready to publish", className: "bg-ws-check text-ws-check-ink" },
   published: { label: "Published", className: "bg-ws-live text-ws-live-ink" },
   current: { label: "Current", className: "bg-ws-live text-ws-live-ink" },
   superseded: { label: "Archived", className: "bg-ws-draft text-ws-draft-ink" },
@@ -88,4 +89,33 @@ export function shortDate(value: string | null | undefined, { relative = false }
     if (days === 1) return "Yesterday"
   }
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Harare" })
+}
+
+/**
+ * A Notion-style callout: an icon and a short note on a soft tint, for things
+ * like "Only admins can change this" or "Waiting for an admin to publish".
+ */
+export function Callout({
+  icon: Icon,
+  tone = "neutral",
+  children,
+  className,
+}: {
+  icon?: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+  tone?: "neutral" | "wait"
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-start gap-3 rounded-lg px-4 py-3 text-[15px] leading-relaxed text-pretty",
+        tone === "wait" ? "bg-ws-check text-ws-check-ink" : "bg-ws-side text-ws-ink",
+        className,
+      )}
+    >
+      {Icon && <Icon className={cn("mt-1 h-4 w-4 shrink-0", tone === "neutral" && "text-ws-muted")} aria-hidden />}
+      <div className="min-w-0">{children}</div>
+    </div>
+  )
 }

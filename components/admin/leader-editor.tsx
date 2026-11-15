@@ -12,7 +12,7 @@ import { buttonClass } from "./ui"
 import { CaretRight, Trash } from "./icons"
 
 type Leader = {
-  section: "president" | "executive" | "secretariat"
+  section: string
   name: string
   role: string
   organisation: string
@@ -22,10 +22,19 @@ type Leader = {
   position: number
 }
 
-const sectionLabel = { president: "President", executive: "Executive", secretariat: "Secretariat" }
-
 /** One person on the Leadership page, as a short profile document. */
-export function LeaderEditor({ id, initial, canDelete }: { id: string | null; initial: Leader; canDelete: boolean }) {
+export function LeaderEditor({
+  id,
+  initial,
+  canDelete,
+  sections,
+}: {
+  id: string | null
+  initial: Leader
+  canDelete: boolean
+  /** Leadership page sections, in page order. */
+  sections: { key: string; title: string }[]
+}) {
   const router = useRouter()
   const [p, setP] = useState(initial)
   const [saved, setSaved] = useState(initial)
@@ -115,12 +124,12 @@ export function LeaderEditor({ id, initial, canDelete }: { id: string | null; in
             <select
               id="leader-section"
               value={p.section}
-              onChange={(e) => setP({ ...p, section: e.target.value as Leader["section"] })}
+              onChange={(e) => setP({ ...p, section: e.target.value })}
               className={cn(propertyInput, "cursor-pointer")}
             >
-              {Object.entries(sectionLabel).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
+              {sections.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.title}
                 </option>
               ))}
             </select>
@@ -212,7 +221,7 @@ export function LeaderEditor({ id, initial, canDelete }: { id: string | null; in
                     else setResult(r)
                   })
                 }
-                className={buttonClass("primary", "bg-ws-danger hover:bg-[#912018]")}
+                className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
               >
                 Remove
               </button>
@@ -232,7 +241,7 @@ export function LeaderEditor({ id, initial, canDelete }: { id: string | null; in
 }
 
 /** The President's quote on the About page, edited in place on the Leadership list. */
-export function QuoteEditor({ initial }: { initial: { text: string; attribution: string } }) {
+export function QuoteEditor({ initial, canEdit }: { initial: { text: string; attribution: string }; canEdit: boolean }) {
   const [q, setQ] = useState(initial)
   const [saved, setSaved] = useState(initial)
   const [result, setResult] = useState<ActionResult | null>(null)
@@ -243,7 +252,10 @@ export function QuoteEditor({ initial }: { initial: { text: string; attribution:
       <h2 id="quote-title" className="text-lg font-semibold">
         President&rsquo;s quote
       </h2>
-      <p className="mt-1 text-sm text-ws-muted">Shown on the Leadership and About pages. Only wording CEAZ has approved.</p>
+      <p className="mt-1 text-sm text-ws-muted">
+        Shown on the Leadership and About pages. Only wording CEAZ has approved.{!canEdit && " Only admins can change it."}
+      </p>
+      <fieldset disabled={!canEdit} className="m-0 min-w-0 border-0 p-0">
       <label htmlFor="quote-text" className="sr-only">
         Quote
       </label>
@@ -258,6 +270,7 @@ export function QuoteEditor({ initial }: { initial: { text: string; attribution:
           By
         </label>
         <input id="quote-by" value={q.attribution} onChange={(e) => setQ({ ...q, attribution: e.target.value })} className={cn(propertyInput, "w-72 bg-ws-page")} />
+        {canEdit && (
         <button
           type="button"
           disabled={!dirty || pending}
@@ -272,7 +285,9 @@ export function QuoteEditor({ initial }: { initial: { text: string; attribution:
         >
           Save quote
         </button>
+        )}
       </div>
+      </fieldset>
       {result && (
         <p role={result.ok ? "status" : "alert"} className={cn("mt-2 text-sm", result.ok ? "text-ws-live-ink" : "text-ws-danger")}>
           {result.ok ? result.message : result.error}

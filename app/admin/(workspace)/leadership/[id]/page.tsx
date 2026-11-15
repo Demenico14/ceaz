@@ -18,23 +18,27 @@ export default async function LeaderPage({
   const { id } = await params
   const { section } = await searchParams
   const staff = await requireStaff()
+  const supabase = await staffClient()
+  const { data: rows } = await supabase.from("leadership_sections").select("key, title, position").order("position").order("key")
+  const sections = [...(rows ?? [])].sort((a, b) => Number(b.key === "president") - Number(a.key === "president"))
   if (id === "new") {
-    const s = section === "president" || section === "secretariat" ? section : "executive"
+    const s = sections.find((x) => x.key === section)?.key ?? sections.find((x) => x.key !== "president")?.key ?? "executive"
     return (
       <LeaderEditor
         id={null}
+        sections={sections}
         canDelete={false}
         initial={{ section: s, name: "", role: s === "president" ? "President" : "", organisation: "", bio: [], photo_url: "", approval_note: "", position: 99 }}
       />
     )
   }
   if (!UUID.test(id)) notFound()
-  const supabase = await staffClient()
   const { data } = await supabase.from("leaders").select("*").eq("id", id).maybeSingle()
   if (!data) notFound()
   return (
     <LeaderEditor
       id={id}
+      sections={sections}
       canDelete={staff.role === "admin"}
       initial={{
         section: data.section,

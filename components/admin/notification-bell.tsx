@@ -109,7 +109,7 @@ export function NotificationBell({ align = "left" }: { align?: "left" | "right" 
         onClick={toggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+        className="relative inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
       >
         <Bell className="h-[19px] w-[19px]" aria-hidden />
         <span className="sr-only">Notifications{s.unread > 0 ? `, ${s.unread} new` : ""}</span>

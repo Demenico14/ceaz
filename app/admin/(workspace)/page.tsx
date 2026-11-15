@@ -4,7 +4,7 @@ import Link from "next/link"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { auditAreas } from "@/lib/admin/audit"
-import { shortDate } from "@/components/admin/ui"
+import { StatusPill, shortDate } from "@/components/admin/ui"
 import { photoPlaceholders } from "@/content/photo-placeholders"
 import {
   ArrowSquareOut,
@@ -42,7 +42,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   const counts = (table: "news" | "events" | "documents", status: string) =>
     supabase.from(table).select("id", { count: "exact", head: true }).eq("status", status)
-  const [{ count: newMessages }, apps, newsLive, eventsLive, docsLive, newsDraft, eventsDraft, docsDraft, wages, activity, recent] = await Promise.all([
+  const [{ count: newMessages }, apps, newsLive, eventsLive, docsLive, newsDraft, eventsDraft, docsDraft, wages, activity, recent, queue] = await Promise.all([
     supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("membership_applications").select("id", { count: "exact", head: true }).eq("status", "new"),
     counts("news", "published"),
@@ -60,7 +60,22 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         supabase.from(t).select("id, title, updated_at").order("updated_at", { ascending: false }).limit(4),
       ),
     ),
+    // Drafts editors have asked an admin to publish.
+    Promise.all(
+      (["news", "events", "documents"] as const).map((t) =>
+        supabase
+          .from(t)
+          .select("id, title, review_requested_at")
+          .eq("status", "draft")
+          .not("review_requested_at", "is", null)
+          .order("review_requested_at", { ascending: false })
+          .limit(6),
+      ),
+    ),
   ])
+  const waiting = queue
+    .flatMap((r, i) => (r.data ?? []).map((row) => ({ ...row, type: (["news", "events", "documents"] as const)[i] })))
+    .sort((a, b) => String(b.review_requested_at).localeCompare(String(a.review_requested_at)))
 
   const current = (wages.data ?? []).find((w) => w.status === "current")
   const unchecked = (wages.data ?? []).filter((w) => w.status === "draft" && !w.verified_by).length
@@ -68,6 +83,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const newApps = apps.count ?? 0
 
   const attention = [
+    isAdmin && waiting.length > 0 && {
+      href: "#ready",
+      text: `${waiting.length} ${waiting.length === 1 ? "draft is" : "drafts are"} waiting for you to publish.`,
+    },
     newApps > 0 && {
       href: "/admin/applications",
       text: `${newApps} new membership ${newApps === 1 ? "application is" : "applications are"} waiting for a reply.`,
@@ -138,7 +157,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         {greeting(now)}, {firstName}
       </h1>
       <p className="mt-3 max-w-[56ch] text-[17px] leading-relaxed text-ws-muted">
-        This is where the CEAZ website is kept up to date. Write freely: nothing goes on the site until you publish it.
+        This is where the CEAZ website is kept up to date.{" "}
+        {isAdmin
+          ? "Write freely: nothing goes on the site until you publish it."
+          : "Write freely: you save drafts, and an admin publishes them."}
       </p>
 
       {welcome && (
@@ -158,7 +180,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <Link
             key={href}
             href={href}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ws-line bg-ws-page px-4 text-[15px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-[#dcd9d3] hover:bg-ws-side"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ws-line bg-ws-page px-4 text-[15px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-ws-line-strong hover:bg-ws-side"
           >
             <Icon className="h-[18px] w-[18px] text-primary" aria-hidden />
             {label}
@@ -188,6 +210,32 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       )}
       {attention.length === 0 && (
         <p className="mt-10 rounded-lg bg-ws-live/70 px-5 py-4 text-[15px] text-ws-live-ink">All caught up. Nothing is waiting on you.</p>
+      )}
+
+      {waiting.length > 0 && (
+        <section id="ready" aria-labelledby="ready-title" className="mt-12 scroll-mt-20">
+          <h2 id="ready-title" className="mb-2 flex items-center gap-2 border-b border-ws-line pb-2 text-lg font-semibold">
+            {isAdmin ? "Ready to publish" : "Sent to admins"}
+            <span className="text-sm font-normal text-ws-muted tabular-nums">{waiting.length}</span>
+          </h2>
+          <ul className="divide-y divide-ws-line">
+            {waiting.map((r) => (
+              <li key={`${r.type}-${r.id}`}>
+                <Link href={`/admin/${r.type}/${r.id}`} className="group -mx-2.5 flex min-h-14 items-center gap-3 rounded-md px-2.5 py-2 hover:bg-ws-hover">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium group-hover:underline group-hover:underline-offset-4">
+                      {r.title || "Untitled"}
+                    </span>
+                    <span className="block text-[13px] text-ws-muted">
+                      {labels[r.type]} · asked {shortDate(String(r.review_requested_at), { relative: true })}
+                    </span>
+                  </span>
+                  <StatusPill status="review" label={isAdmin ? "Review" : "Waiting"} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">

@@ -8,6 +8,7 @@ export const auditAreas: Record<string, { label: string; href?: (rowId: string) 
   faq_items: { label: "FAQs", href: () => "/admin/faqs" },
   leaders: { label: "Leadership", href: (id) => `/admin/leadership/${id}` },
   settings: { label: "Leadership", href: () => "/admin/leadership" },
+  leadership_sections: { label: "Leadership", href: () => "/admin/leadership" },
   legal_pages: { label: "Legal pages", href: (slug) => `/admin/legal/${slug}` },
   membership_applications: { label: "Applications", href: (id) => `/admin/applications/${id}` },
   contact_messages: { label: "Messages", href: (id) => `/admin/messages/${id}` },

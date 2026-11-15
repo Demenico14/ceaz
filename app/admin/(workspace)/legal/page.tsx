@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Legal pages" }
 
 /** The three legal pages. They always exist, so there is no "new" or "delete" here. */
 export default async function LegalListPage() {
-  await requireStaff()
+  const staff = await requireStaff()
   const supabase = await staffClient()
   const { data } = await supabase.from("legal_pages").select("slug, title, last_updated, is_draft").order("slug")
   const order = ["privacy", "terms", "cookies"]
@@ -17,7 +17,11 @@ export default async function LegalListPage() {
     <>
       <WorkspaceHeader
         title="Legal pages"
-        description="The privacy notice, terms of use and cookie notice. Have changes checked by a data protection practitioner before publishing them as final."
+        description={
+          staff.role === "admin"
+            ? "The privacy notice, terms of use and cookie notice. Have changes checked by a data protection practitioner before publishing them as final."
+            : "The privacy notice, terms of use and cookie notice. Only admins can change them; you can read them here."
+        }
       />
       <ul className="divide-y divide-ws-line">
         {rows.map((r) => (

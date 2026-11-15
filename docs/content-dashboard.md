@@ -24,17 +24,26 @@ Security details and the settings CEAZ must switch on: [security-audit.md](secur
 | **Applications** | Membership applications from the Join CEAZ page. Set a status (New, Contacted, Approved, Declined) and keep staff notes |
 | **Contacts** | Everyone who has filled in a form, one entry per email address, with their applications and messages and whether they opted in to news |
 | **Messages** | Messages from the Contact page. Read the message, press **Reply by email** (subject and reference filled in), then mark it Replied or Closed |
-| **News, Events, CBA library** | Each entry opens like a document: title, a block of properties, then the text. **Save draft** keeps it private; **Publish** puts it on the website; **Unpublish** takes it off |
+| **News, Events, CBA library** | Each entry opens like a document: title, a block of properties, then the text. **Save draft** keeps it private. Admins **Publish** and **Unpublish**; editors press **Ask to publish** instead |
 | **Wages** | Type a schedule in as a draft, name the person who checked every figure against the signed source, then an admin presses **Make current**. The schedule it replaces moves to the archive |
 | **FAQs** | Edit questions and answers in place, reorder them, save once |
-| **Leadership** | President, executive and secretariat, with photos, plus the President's quote |
+| **Leadership** | Sections (President, Executive committee, Secretariat, and any you add) with their people and photos, plus the President's quote. Click a heading to rename it; **Add a section** at the bottom adds one; each section's **⋯** menu moves it up or down or deletes it (admins; deleting also removes its people). The President section can be renamed but not deleted. A new section shows on the website once it has someone in it |
 | **Legal pages** | Privacy notice, terms of use and cookie notice, section by section |
-| **People** (admins) | Invite staff, set their role, remove them |
+| **People** (admins) | **Add people** (email invitation), set their role, and from each row's **⋯** menu: reset two-step sign-in, **Revoke access** (keeps the account and history; restore any time) or remove the account. The dashboard always keeps at least one admin with access |
 | **Audit log** (admins) | Every change: who, what, when. Written by the database; it can't be edited or deleted |
 
-Roles:
-- **Editors** create and edit everything, and save wage schedules as drafts.
-- **Admins** can also make a wage schedule current, delete things, manage people and read the audit log.
+Long lists (applications, messages, contacts, news, events, CBA library, audit log) show 50 at a time, with Previous and Next underneath.
+
+Roles (enforced by the database, not just the screens):
+- **Editors write.** They create and edit drafts of news, events and CBA library
+  entries and press **Ask to publish**; edit FAQs and leadership; type wage
+  schedules in as drafts; and handle applications and messages. Anything
+  already live, the legal pages and the President's quote open read-only for them.
+- **Admins publish.** Everything editors can do, plus publishing and
+  unpublishing, changing live entries, legal pages and the quote, making a wage
+  schedule current, deleting, managing people and the audit log. Drafts waiting
+  for them appear under **Ready to publish** on Home and in each list.
+- The full table is on the **People** page.
 
 Writing tips: the toolbar adds headings, lists, bold, italics and links;
 **Preview** shows the text as the website will. Ctrl/⌘+S saves. Text such as

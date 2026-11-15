@@ -59,7 +59,6 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
 
   return (
     <>
-      <h1 className="sr-only">Membership application from {a.organisation_name}</h1>
       <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-1 text-sm text-ws-muted">
         <Link href="/admin/applications" className="rounded px-1 hover:bg-ws-hover hover:text-ws-ink">
           Membership applications
@@ -72,9 +71,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p aria-hidden className="text-[2.25rem] font-bold leading-[1.15] tracking-[-0.015em]">
+          <h1 className="text-[2.25rem] font-bold leading-[1.15] tracking-[-0.015em]">
             {a.organisation_name}
-          </p>
+          </h1>
           <p className="mt-2 text-[15px] text-ws-muted">
             Applied {shortDate(a.created_at)} · reference <span className="font-medium text-ws-ink">{a.reference}</span>
           </p>

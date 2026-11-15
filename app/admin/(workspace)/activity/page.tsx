@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { Pagination, PAGE_SIZE, listHref, pageNumber } from "@/components/admin/pagination"
 import { requireAdmin } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { auditAreas, describeChanges } from "@/lib/admin/audit"
@@ -7,7 +8,7 @@ import { EmptyState, WorkspaceHeader, buttonClass } from "@/components/admin/ui"
 
 export const metadata: Metadata = { title: "Audit log" }
 
-const PAGE = 50
+const PAGE = PAGE_SIZE
 
 type Entry = {
   id: number
@@ -27,7 +28,7 @@ type Entry = {
 export default async function AuditLogPage({ searchParams }: { searchParams: Promise<{ area?: string; page?: string }> }) {
   await requireAdmin()
   const { area = "", page = "1" } = await searchParams
-  const p = Math.max(1, Number(page) || 1)
+  const p = pageNumber(page)
   const supabase = await staffClient()
   const tables = Object.entries(auditAreas).filter(([, a]) => a.label === area).map(([t]) => t)
   let query = supabase
@@ -38,7 +39,6 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   if (tables.length) query = query.in("table_name", tables)
   const { data, count, error } = await query
   const entries = (data ?? []) as Entry[]
-  const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE))
   const areas = [...new Set(Object.values(auditAreas).map((a) => a.label))]
 
   // Group by day, like a journal.
@@ -115,15 +115,15 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
         </div>
       )}
 
-      {pages > 1 && (
-        <nav aria-label="Audit log pages" className="mt-10 flex items-center justify-between border-t border-ws-line pt-4 text-sm">
-          {p > 1 ? <Link href={link({ area, page: String(p - 1) })} className={buttonClass("outline")}>Newer</Link> : <span />}
-          <span className="text-ws-muted">
-            Page {p} of {pages}
-          </span>
-          {p < pages ? <Link href={link({ area, page: String(p + 1) })} className={buttonClass("outline")}>Older</Link> : <span />}
-        </nav>
-      )}
+      <Pagination
+        page={p}
+        total={count ?? 0}
+        href={(n) => listHref("/admin/activity", { area }, n)}
+        label="Audit log pages"
+        noun={["change", "changes"]}
+        previous="Newer"
+        next="Older"
+      />
     </>
   )
 }

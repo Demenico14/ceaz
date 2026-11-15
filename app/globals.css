@@ -110,6 +110,11 @@
   --color-ws-check: #fbf0db;
   --color-ws-check-ink: #855700;
   --color-ws-danger: #b42318;
+  --color-ws-danger-soft: #fdecea;
+  --color-ws-danger-hover: #912018;
+  --color-ws-switch-off: #d9d7d2;
+  --color-ws-line-strong: #d6d3cd;
+  --color-ws-warn: #c98a1b;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -517,7 +522,7 @@ html[data-consent="unset"] .consent-banner {
 }
 /* Borderless document inputs: the field is the page. */
 .ws-doc-input {
-  @apply w-full resize-none border-0 bg-transparent p-0 text-ws-ink outline-none placeholder:text-ws-faint;
+  @apply w-full resize-none border-0 bg-transparent p-0 text-ws-ink outline-none placeholder:text-ws-muted;
 }
 /* Focus stays visible without a box: a maroon rule under the field being typed in. */
 .ws-doc-input:focus-visible {
@@ -622,4 +627,26 @@ html[data-consent="unset"] .consent-banner {
   .ws-bell-dot {
     animation: ws-bell-dot 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
+}
+
+/* Dashboard copy: no single word stranded on the last line. */
+.ws p,
+.ws li,
+.ws dd {
+  text-wrap: pretty;
+}
+
+/* Read-only documents (an editor opening something live, or a legal page):
+   readable as a page, not greyed-out as a broken form. */
+.ws fieldset:disabled :is(input, textarea, select) {
+  color: var(--color-ws-ink);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+  cursor: default;
+}
+.ws fieldset:disabled :is(input, textarea, select, button, [role="switch"]):hover {
+  background-color: transparent;
+}
+.ws fieldset:disabled button {
+  cursor: default;
 }

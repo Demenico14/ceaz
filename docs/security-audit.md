@@ -75,8 +75,10 @@ password that is the same as the old one. With leaked-password protection on
 - Password guessing: at most 5 tries per account and 10 per connection every
   15 minutes; codes: 8 tries per 10 minutes. Supabase adds its own limits.
 - Error messages never say whether an email has an account.
-- Sessions end 12 hours after sign-in; removing a person or resetting their
-  two-step sign-in takes effect on their next click.
+- Sessions end 12 hours after sign-in; removing a person, revoking their
+  access, or resetting their two-step sign-in takes effect on their next click.
+  Revoked access is enforced by the database, and it refuses to leave the
+  dashboard without an admin who can sign in.
 - Session cookies are HttpOnly (page scripts can't read them), Secure on HTTPS
   and SameSite=Lax. Dashboard actions also check the request's origin
   (built into Next.js), which blocks cross-site form posts.

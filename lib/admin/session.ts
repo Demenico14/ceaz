@@ -17,8 +17,8 @@ export type Staff = {
 
 /**
  * The signed-in staff member, or null. Checked against Supabase (not just the
- * cookie) and against the profiles table, so a removed person loses access at
- * once. `verified` is only true after the authenticator code: the database
+ * cookie) and against the profiles table, so a removed person, or one whose
+ * access was revoked, loses access at once. `verified` is only true after the authenticator code: the database
  * itself refuses staff reads and writes without it (see migration
  * 20261115000006_require_two_factor). Cached per request.
  */
@@ -34,8 +34,9 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const amr = (claims?.claims?.amr ?? []) as { method: string; timestamp: number }[]
   const signedInAt = Math.max(0, ...amr.filter((m) => m.method !== "totp").map((m) => m.timestamp))
   if (signedInAt && Date.now() / 1000 - signedInAt > MAX_SESSION_HOURS * 3600) return null
-  const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", data.user.id).maybeSingle()
-  if (!profile) return null
+  const { data: profile } = await supabase.from("profiles").select("full_name, role, revoked").eq("id", data.user.id).maybeSingle()
+  // No profile (never invited) or access revoked by an admin: no dashboard.
+  if (!profile || profile.revoked) return null
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
   const hasTwoFactor = (data.user.factors ?? []).some((f) => f.status === "verified")
   return {

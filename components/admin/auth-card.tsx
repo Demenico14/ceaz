@@ -39,7 +39,7 @@ export function AuthCard({
         />
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(95_4_3/0)_0%,rgb(60_3_2/0.3)_45%,rgb(40_2_1/0.82)_100%)] lg:bg-[linear-gradient(180deg,rgb(95_4_3/0.1)_0%,rgb(60_3_2/0.45)_50%,rgb(40_2_1/0.88)_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(95_4_3/0)_0%,rgb(60_3_2/0.3)_45%,rgb(40_2_1/0.82)_100%)] lg:bg-[linear-gradient(180deg,rgb(95_4_3/0.08)_0%,rgb(60_3_2/0.4)_38%,rgb(40_2_1/0.86)_62%,rgb(30_2_1/0.94)_100%)]"
         />
         <div className="w-full px-6 pb-6 sm:px-10 sm:pb-9 lg:px-14 lg:pb-14">
           <Image
@@ -50,10 +50,10 @@ export function AuthCard({
             priority
             className="ws-auth-rise h-11 w-auto sm:h-14"
           />
-          <p className="ws-auth-rise mt-4 hidden max-w-[34ch] text-[1.75rem] font-semibold leading-tight text-white [animation-delay:120ms] lg:block">
+          <p className="ws-auth-rise mt-4 hidden max-w-[34ch] text-[1.75rem] font-semibold leading-tight text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] [animation-delay:120ms] lg:block">
             The employers&rsquo; voice in catering and hospitality.
           </p>
-          <p className="ws-auth-rise mt-3 hidden max-w-[44ch] text-[15px] leading-relaxed text-white/85 [animation-delay:200ms] lg:block">
+          <p className="ws-auth-rise mt-3 hidden max-w-[44ch] text-[15px] leading-relaxed text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] [animation-delay:200ms] lg:block">
             Thank you for keeping members informed. Everything you publish here reaches hotels, restaurants and caterers
             across Zimbabwe.
           </p>
@@ -102,4 +102,4 @@ export function AuthCard({
 }
 
 export const authInput =
-  "mt-1.5 block min-h-12 w-full rounded-lg border border-ws-line bg-ws-page px-3.5 text-[15px] shadow-[0_1px_1px_rgb(0_0_0/0.03)] transition-[border-color,box-shadow] duration-150 hover:border-[#d4d1cb] focus:border-primary focus:shadow-[0_0_0_4px_rgb(95_4_3/0.1)] aria-[invalid=true]:border-ws-danger"
+  "mt-1.5 block min-h-12 w-full rounded-lg border border-ws-line bg-ws-page px-3.5 text-[15px] shadow-[0_1px_1px_rgb(0_0_0/0.03)] transition-[border-color,box-shadow] duration-150 hover:border-ws-line-strong focus:border-primary focus:shadow-[0_0_0_4px_rgb(95_4_3/0.1)] aria-[invalid=true]:border-ws-danger"

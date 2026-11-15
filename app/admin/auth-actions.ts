@@ -31,7 +31,7 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
     return { error: "Too many sign-in attempts. Wait 15 minutes, then try again, or reset your password." }
   }
   const supabase = await staffClient()
-  const { error } = await supabase.auth.signInWithPassword(parsed.data)
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data)
   if (error) {
     return {
       error:
@@ -43,7 +43,10 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   // Password alone never opens the dashboard: next comes the authenticator code (or setting one up).
   const staff = await getStaff()
   if (!staff) {
+    // Right password but access revoked: say so, so they know whom to ask.
+    const { data: me } = await supabase.from("profiles").select("revoked").eq("id", data.user.id).maybeSingle()
     await supabase.auth.signOut()
+    if (me?.revoked) return { error: "Your access to the dashboard has been turned off. Ask a CEAZ admin if you need it back." }
     return { error: "That email and password don't match an account. Check them, or reset your password." }
   }
   const next = safeNext(form.get("next"))

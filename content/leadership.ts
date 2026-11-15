@@ -11,30 +11,55 @@ import { leaderSchema, leadershipFileSchema, type Leader } from "./schema"
  */
 export type { Leader } from "./schema"
 
+/** A group of people under one heading (Executive committee, Secretariat, or one CEAZ added). */
+export type LeadershipGroup = { key: string; title: string; people: Leader[] }
+
 type Leadership = {
+  /** Heading of the President's section (the website shows the President's name; this names the section). */
+  presidentTitle: string
   president: Leader
   presidentQuote: { text: string; attribution: string }
-  executive: Leader[]
-  secretariat: Leader[]
+  /** Every other section in page order, empty ones left out. */
+  groups: LeadershipGroup[]
 }
 
-/** President, the President's quote, the other executive members and the secretariat. */
+/** The President, their quote, then each section with people in it, in the order set in the dashboard. */
 export async function getLeadership(): Promise<Leadership> {
-  if (!supabaseConfigured()) return readSingle("leadership.json", leadershipFileSchema)
+  if (!supabaseConfigured()) {
+    const file = await readSingle("leadership.json", leadershipFileSchema)
+    return {
+      presidentTitle: "President",
+      president: file.president,
+      presidentQuote: file.presidentQuote,
+      groups: [
+        { key: "executive", title: "Executive committee", people: file.executive },
+        { key: "secretariat", title: "Secretariat", people: file.secretariat },
+      ].filter((g) => g.people.length > 0),
+    }
+  }
   const client = publicClient()
-  const [leaders, quote] = await Promise.all([
+  const [leaders, quote, sections] = await Promise.all([
     client.from("leaders").select("section, name, role, organisation, bio, photo_url, approval_note, position").order("position"),
     client.from("settings").select("value").eq("key", "president_quote").maybeSingle(),
+    client.from("leadership_sections").select("key, title, position").order("position").order("key"),
   ])
   if (leaders.error) throw new Error(`Could not load leadership from Supabase: ${leaders.error.message}`)
   if (quote.error) throw new Error(`Could not load the President's quote from Supabase: ${quote.error.message}`)
+  if (sections.error) throw new Error(`Could not load leadership sections from Supabase: ${sections.error.message}`)
   const toLeader = (r: (typeof leaders.data)[number]) =>
     leaderSchema.parse({ ...r, photo: r.photo_url, approvalNote: r.approval_note })
   const bySection = (s: string) => leaders.data.filter((r) => r.section === s).map(toLeader)
-  return leadershipFileSchema.parse({
-    president: bySection("president")[0] ?? { name: "[CEAZ to supply: President]", role: "President", organisation: "-" },
-    presidentQuote: quote.data?.value ?? { text: "[CEAZ to supply: quote]", attribution: "President" },
-    executive: bySection("executive"),
-    secretariat: bySection("secretariat"),
-  })
+  const president = bySection("president")[0] ?? leaderSchema.parse({ name: "[CEAZ to supply: President]", role: "President", organisation: "-" })
+  const presidentQuote = leadershipFileSchema.shape.presidentQuote.parse(
+    quote.data?.value ?? { text: "[CEAZ to supply: quote]", attribution: "President" },
+  )
+  return {
+    presidentTitle: sections.data.find((s) => s.key === "president")?.title ?? "President",
+    president,
+    presidentQuote,
+    groups: sections.data
+      .filter((s) => s.key !== "president")
+      .map((s) => ({ key: s.key, title: s.title, people: bySection(s.key) }))
+      .filter((g) => g.people.length > 0),
+  }
 }

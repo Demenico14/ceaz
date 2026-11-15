@@ -315,7 +315,7 @@ export function WageEditor({
                         value={r.examples}
                         placeholder="Optional"
                         onChange={(e) => setRow(i, { examples: e.target.value })}
-                        className={cn(cell, "text-left placeholder:text-ws-faint")}
+                        className={cn(cell, "text-left placeholder:text-ws-muted")}
                       />
                     </td>
                     {classes.map((c) => (
@@ -334,7 +334,7 @@ export function WageEditor({
                         type="button"
                         onClick={() => set("rows", s.rows.filter((_, j) => j !== i))}
                         disabled={s.rows.length === 1}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger disabled:opacity-30"
+                        className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger disabled:opacity-30"
                       >
                         <Trash className="h-4 w-4" aria-hidden />
                         <span className="sr-only">Remove {r.grade || `row ${i + 1}`}</span>
@@ -365,7 +365,7 @@ export function WageEditor({
                 <input aria-label={`${a.name || `Allowance ${i + 1}`} amount`} inputMode="decimal" value={a.amount} placeholder="0" onChange={(e) => setAllowance(i, { amount: e.target.value.replace(/[^\d.]/g, "") })} className={cn(propertyInput, "w-24 text-right tabular-nums")} />
                 <input aria-label={`${a.name || `Allowance ${i + 1}`} per`} value={a.unit} onChange={(e) => setAllowance(i, { unit: e.target.value })} className={cn(propertyInput, "w-32")} />
                 <input aria-label={`${a.name || `Allowance ${i + 1}`} note`} value={a.note} placeholder="Note (optional)" onChange={(e) => setAllowance(i, { note: e.target.value })} className={cn(propertyInput, "min-w-40 flex-1")} />
-                <button type="button" onClick={() => set("allowances", s.allowances.filter((_, j) => j !== i))} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger">
+                <button type="button" onClick={() => set("allowances", s.allowances.filter((_, j) => j !== i))} className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger">
                   <Trash className="h-4 w-4" aria-hidden />
                   <span className="sr-only">Remove {a.name || `allowance ${i + 1}`}</span>
                 </button>
@@ -405,7 +405,7 @@ export function WageEditor({
                     else setResult(r)
                   })
                 }
-                className={buttonClass("primary", "bg-ws-danger hover:bg-[#912018]")}
+                className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
               >
                 Delete
               </button>

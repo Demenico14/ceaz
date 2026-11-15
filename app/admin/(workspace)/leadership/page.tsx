@@ -3,49 +3,49 @@ import Image from "next/image"
 import Link from "next/link"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
-import { WorkspaceHeader, buttonClass } from "@/components/admin/ui"
+import { WorkspaceHeader } from "@/components/admin/ui"
 import { QuoteEditor } from "@/components/admin/leader-editor"
-import { Plus } from "@/components/admin/icons"
+import { AddSection, SectionHeader } from "@/components/admin/leadership-sections"
 
 export const metadata: Metadata = { title: "Leadership" }
 
-const sections = [
-  { key: "president", label: "President" },
-  { key: "executive", label: "Executive" },
-  { key: "secretariat", label: "Secretariat" },
-] as const
-
 export default async function LeadershipAdminPage() {
-  await requireStaff()
+  const staff = await requireStaff()
   const supabase = await staffClient()
-  const [{ data: people }, { data: quote }] = await Promise.all([
+  const [{ data: people }, { data: quote }, { data: sectionRows }] = await Promise.all([
     supabase.from("leaders").select("id, section, name, role, organisation, photo_url, position").order("position"),
     supabase.from("settings").select("value").eq("key", "president_quote").maybeSingle(),
+    supabase.from("leadership_sections").select("key, title, position").order("position").order("key"),
   ])
+  // President first, always; the rest in the order staff set.
+  const sections = [...(sectionRows ?? [])].sort((a, b) => Number(b.key === "president") - Number(a.key === "president"))
+  const movable = sections.filter((s) => s.key !== "president")
   const q = (quote?.value ?? { text: "", attribution: "" }) as { text: string; attribution: string }
 
   return (
     <>
       <WorkspaceHeader
         title="Leadership"
-        description="The President, executive and secretariat on the Leadership page. Use only names, bios and photos CEAZ has approved."
+        description="The sections and people on the website's Leadership page. Click a heading to rename it; use ⋯ to move or delete a section. Use only names, bios and photos CEAZ has approved."
       />
       {sections.map((s) => {
         const rows = (people ?? []).filter((p) => p.section === s.key)
+        const i = movable.findIndex((m) => m.key === s.key)
         return (
           <section key={s.key} aria-labelledby={`sec-${s.key}`} className="mb-12">
-            <div className="mb-2 flex items-center justify-between border-b border-ws-line pb-2">
-              <h2 id={`sec-${s.key}`} className="text-lg font-semibold">
-                {s.label}
-              </h2>
-              {(s.key !== "president" || rows.length === 0) && (
-                <Link href={`/admin/leadership/new?section=${s.key}`} className={buttonClass("quiet", "text-ws-muted")}>
-                  <Plus className="h-4 w-4" aria-hidden /> Add<span className="sr-only"> to {s.label.toLowerCase()}</span>
-                </Link>
-              )}
-            </div>
+            <SectionHeader
+              sectionKey={s.key}
+              title={s.title}
+              people={rows.length}
+              first={i <= 0}
+              last={i === movable.length - 1}
+              isAdmin={staff.role === "admin"}
+              canAdd={s.key !== "president" || rows.length === 0}
+            />
             {rows.length === 0 ? (
-              <p className="py-3 text-sm text-ws-muted">Nobody yet.</p>
+              <p className="py-3 text-sm text-ws-muted">
+                Nobody yet.{s.key !== "president" && " The section shows on the website once it has someone."}
+              </p>
             ) : (
               <ul className="divide-y divide-ws-line">
                 {rows.map((p) => (
@@ -73,7 +73,8 @@ export default async function LeadershipAdminPage() {
           </section>
         )
       })}
-      <QuoteEditor initial={q} />
+      <AddSection />
+      <QuoteEditor initial={q} canEdit={staff.role === "admin"} />
     </>
   )
 }

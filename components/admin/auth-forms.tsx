@@ -12,7 +12,7 @@ function Error({ message }: { message?: string }) {
   if (!message) return null
   return (
     // Keyed by the message, so a repeated mistake shakes again.
-    <p key={message} role="alert" className="ws-nudge mb-5 flex gap-2 rounded-lg bg-[#fdecea] px-3.5 py-3 text-sm text-ws-danger">
+    <p key={message} role="alert" className="ws-nudge mb-5 flex gap-2 rounded-lg bg-ws-danger-soft px-3.5 py-3 text-sm text-ws-danger">
       <Warning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>{message}</span>
     </p>
@@ -45,7 +45,7 @@ export function SignInForm({ next }: { next?: string }) {
           required
           autoFocus
           placeholder="you@example.com"
-          className={`${authInput} placeholder:text-ws-faint`}
+          className={`${authInput} placeholder:text-ws-muted`}
         />
       </label>
       <div className="mt-4 flex items-baseline justify-between">
@@ -168,8 +168,8 @@ export function SetPasswordForm({ personal = [] }: { personal?: string[] }) {
                   ? strength <= 1
                     ? "bg-ws-danger"
                     : strength === 2
-                      ? "bg-[#c98a1b]"
-                      : "bg-[#1c6a39]"
+                      ? "bg-ws-warn"
+                      : "bg-ws-live-ink"
                   : "bg-ws-line"
               }`}
             />

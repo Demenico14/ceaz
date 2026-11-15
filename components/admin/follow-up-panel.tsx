@@ -125,7 +125,7 @@ export function FollowUpPanel({
                       else setResult(r)
                     })
                   }
-                  className={buttonClass("primary", "bg-ws-danger hover:bg-[#912018]")}
+                  className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
                 >
                   Delete
                 </button>

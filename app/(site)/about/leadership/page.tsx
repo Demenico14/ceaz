@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
 })
 
 export default async function LeadershipPage() {
-  const { president, presidentQuote, executive, secretariat } = await getLeadership()
+  const { presidentTitle, president, presidentQuote, groups } = await getLeadership()
   return (
     <>
       <PageHero
@@ -24,7 +24,7 @@ export default async function LeadershipPage() {
         intro={<p>CEAZ is led by an executive drawn from member businesses across the industry.</p>}
       />
 
-      <Section aria-labelledby="president">
+      <Section aria-label={presidentTitle}>
         <div className="grid gap-12 md:grid-cols-[minmax(0,360px)_1fr] lg:gap-20">
           <PersonCard person={president} large showName={false} />
           <div>
@@ -58,27 +58,24 @@ export default async function LeadershipPage() {
         </section>
       )}
 
-      <Section aria-labelledby="executive">
-        <SectionHeading id="executive" title="Executive committee" />
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
-          {executive.map((p, i) => (
-            <Reveal as="li" key={i} delay={(i % 3) * 0.08}>
-              <PersonCard person={p} />
-            </Reveal>
-          ))}
-        </ul>
-      </Section>
-
-      <Section tone="muted" aria-labelledby="secretariat">
-        <SectionHeading id="secretariat" title="Secretariat" />
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
-          {secretariat.map((p, i) => (
-            <li key={i}>
-              <PersonCard person={p} />
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {groups.map((g, gi) => (
+        <Section key={g.key} tone={gi % 2 === 1 ? "muted" : undefined} aria-labelledby={`group-${g.key}`}>
+          <SectionHeading id={`group-${g.key}`} title={g.title} />
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
+            {g.people.map((p, i) =>
+              gi === 0 ? (
+                <Reveal as="li" key={i} delay={(i % 3) * 0.08}>
+                  <PersonCard person={p} />
+                </Reveal>
+              ) : (
+                <li key={i}>
+                  <PersonCard person={p} />
+                </li>
+              ),
+            )}
+          </ul>
+        </Section>
+      ))}
     </>
   )
 }

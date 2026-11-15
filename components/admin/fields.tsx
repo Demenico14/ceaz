@@ -26,7 +26,7 @@ import {
  */
 
 export const propertyInput =
-  "block min-h-9 w-full rounded-md bg-transparent px-2 py-1.5 text-[15px] text-ws-ink transition-colors placeholder:text-ws-faint hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line),0_0_0_3px_rgb(95_4_3/0.12)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--color-ws-danger)]"
+  "block min-h-9 w-full rounded-md bg-transparent px-2 py-1.5 text-[15px] text-ws-ink transition-colors placeholder:text-ws-muted hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line),0_0_0_3px_rgb(95_4_3/0.12)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--color-ws-danger)]"
 
 /** Grows with its content, like a paragraph. */
 export function AutoGrow({
@@ -94,7 +94,7 @@ export function PropertyControl({
           {...common}
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
-          className={cn(propertyInput, "cursor-pointer appearance-none pr-8", !value && "text-ws-faint")}
+          className={cn(propertyInput, "cursor-pointer appearance-none pr-8", !value && "text-ws-muted")}
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23686660'%3E%3Cpath d='M4.4 6.2 8 9.8l3.6-3.6.8.8L8 11.4 3.6 7z'/%3E%3C/svg%3E\")",
@@ -113,33 +113,7 @@ export function PropertyControl({
       )
     case "boolean": {
       const on = value === true || value === "true"
-      return (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          id={id}
-          aria-describedby={describedBy}
-          onClick={() => onChange(!on)}
-          className="flex min-h-9 items-center gap-2.5 rounded-md px-2 text-[15px] hover:bg-ws-hover"
-        >
-          <span
-            aria-hidden
-            className={cn(
-              "relative block h-5 w-9 shrink-0 rounded-full transition-colors",
-              on ? "bg-primary" : "bg-[#d9d7d2]",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] transition-transform",
-                on ? "translate-x-[18px]" : "translate-x-0.5",
-              )}
-            />
-          </span>
-          {on ? "Yes" : "No"}
-        </button>
-      )
+      return <Switch id={id} checked={on} onChange={onChange} describedBy={describedBy} />
     }
     case "file":
       return <FileControl {...common} field={field} value={String(value ?? "")} onChange={onChange} />
@@ -156,6 +130,48 @@ export function PropertyControl({
         />
       )
   }
+}
+
+/** On/off switch for yes-or-no settings. The words beside it say what "on" means here. */
+export function Switch({
+  checked,
+  onChange,
+  id,
+  labelledBy,
+  describedBy,
+  onLabel = "Yes",
+  offLabel = "No",
+}: {
+  checked: boolean
+  onChange: (next: boolean) => void
+  id?: string
+  labelledBy?: string
+  describedBy?: string
+  onLabel?: string
+  offLabel?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      id={id}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-9 items-center gap-2.5 rounded-md px-2 text-[15px] hover:bg-ws-hover pointer-coarse:min-h-11"
+    >
+      <span aria-hidden className={cn("relative block h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-primary" : "bg-ws-switch-off")}>
+        <span
+          className={cn(
+            "absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] transition-transform",
+            checked ? "translate-x-[18px]" : "translate-x-0.5",
+          )}
+        />
+      </span>
+      {checked ? onLabel : offLabel}
+    </button>
+  )
 }
 
 /** Uploads straight to Supabase Storage through a one-time address from the server. */
@@ -209,7 +225,7 @@ function FileControl({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+            className="inline-flex h-8 pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
           >
             <Trash className="h-4 w-4" aria-hidden /> Remove
           </button>
@@ -230,7 +246,7 @@ function FileControl({
       />
       <label
         htmlFor={id}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-ws-line px-2.5 text-sm font-medium hover:bg-ws-hover has-[:focus-visible]:outline-2"
+        className="inline-flex h-8 pointer-coarse:h-11 cursor-pointer items-center gap-1.5 rounded-md border border-ws-line px-2.5 text-sm font-medium hover:bg-ws-hover has-[:focus-visible]:outline-2"
       >
         {state.busy ? <CircleNotch className="h-4 w-4 animate-spin" aria-hidden /> : <UploadSimple className="h-4 w-4" aria-hidden />}
         {state.busy ? "Uploading…" : value ? "Replace" : field.bucket === "images" ? "Upload photo" : "Upload PDF"}
@@ -340,7 +356,7 @@ export function BodyEditor({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => apply(tool)}
               title={tool.label}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink disabled:opacity-40"
+              className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink disabled:opacity-40"
             >
               <tool.Icon className="h-[18px] w-[18px]" aria-hidden />
               <span className="sr-only">{tool.label}</span>
@@ -357,7 +373,7 @@ export function BodyEditor({
                 aria-pressed={active}
                 onClick={() => setPreview(mode === "Preview")}
                 className={cn(
-                  "h-7 rounded px-2.5 font-medium",
+                  "h-7 pointer-coarse:h-10 rounded px-2.5 font-medium",
                   active ? "bg-ws-page shadow-[0_1px_2px_rgb(0_0_0/0.08)]" : "text-ws-muted hover:text-ws-ink",
                 )}
               >
@@ -369,7 +385,7 @@ export function BodyEditor({
       </div>
       {preview ? (
         <div className="min-h-40 py-1">
-          {value.trim() ? <Markdown>{value}</Markdown> : <p className="text-ws-faint">Nothing to preview yet.</p>}
+          {value.trim() ? <Markdown>{value}</Markdown> : <p className="text-ws-muted">Nothing to preview yet.</p>}
         </div>
       ) : (
         <AutoGrow

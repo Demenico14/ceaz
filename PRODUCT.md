@@ -10,8 +10,8 @@ web
 
 - **Public site visitors:** HR managers, owners and payroll staff at Zimbabwe's hotels, restaurants, fast-food outlets, clubs and caterers. They come, mostly on phones, for specific obligations: current minimum wages, the collective bargaining agreement (CBA), NEC circulars, levies, compliance and how to join CEAZ.
 - **CEAZ staff (content dashboard at /admin):** a small secretariat team who keep the site current. Two roles, confirmed 15 November 2026:
-  - **Editors** create and edit news, events, CBA library documents, FAQs, leadership and legal pages.
-  - **Admins** can also publish wage schedules, delete content and invite or remove people.
+  - **Editors** write: drafts of news, events and CBA library documents (sent to an admin with Ask to publish), FAQs, leadership, wage drafts, applications and messages.
+  - **Admins** publish: everything editors do, plus publishing and changing live content, legal pages, the President's quote, putting wage schedules live, deleting, and managing people (updated 15 November 2026).
 
 ## Product Purpose
 

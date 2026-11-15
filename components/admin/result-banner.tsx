@@ -15,7 +15,7 @@ export const ResultBanner = forwardRef<HTMLDivElement, { result: ActionResult | 
       role={result.ok ? "status" : "alert"}
       className={cn(
         "mb-8 flex items-start gap-2 rounded-md px-3.5 py-2.5 text-sm outline-none",
-        result.ok ? "bg-ws-live text-ws-live-ink" : "bg-[#fdecea] text-ws-danger",
+        result.ok ? "bg-ws-live text-ws-live-ink" : "bg-ws-danger-soft text-ws-danger",
       )}
     >
       {!result.ok && <Warning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}

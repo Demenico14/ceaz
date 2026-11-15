@@ -3,9 +3,10 @@ import Link from "next/link"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { applicationStatuses, sectorLabel, type ApplicationStatus } from "@/lib/admin/applications"
-import { EmptyState, WorkspaceHeader, buttonClass, shortDate } from "@/components/admin/ui"
+import { EmptyState, WorkspaceHeader, shortDate } from "@/components/admin/ui"
 import { ApplicationStatusPill } from "@/components/admin/application-status"
-import { MagnifyingGlass } from "@/components/admin/icons"
+import { Banner, ListToolbar } from "@/components/admin/list-toolbar"
+import { Pagination, listHref, pageNumber, pageRange } from "@/components/admin/pagination"
 
 export const metadata: Metadata = { title: "Membership applications" }
 
@@ -21,17 +22,19 @@ type Row = {
 }
 
 /** Applications from the website's membership form, newest first. */
-export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string }> }) {
+export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; deleted?: string; page?: string }> }) {
   await requireStaff()
-  const { status = "new", q = "", deleted } = await searchParams
+  const { status = "new", q = "", deleted, page } = await searchParams
+  const p = pageNumber(page)
   const supabase = await staffClient()
 
-  const [{ data, error }, { data: all }] = await Promise.all([
+  const [{ data, count, error }, { data: all }] = await Promise.all([
     (() => {
       let query = supabase
         .from("membership_applications")
-        .select("id, reference, organisation_name, contact_name, sector, city, status, created_at")
+        .select("id, reference, organisation_name, contact_name, sector, city, status, created_at", { count: "exact" })
         .order("created_at", { ascending: false })
+        .range(...pageRange(p))
       if (status !== "all") query = query.eq("status", status)
       // Only plain words reach the database filter (no PostgREST syntax such as , . ( ) or *).
       const term = q.normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60)
@@ -52,50 +55,19 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
         description="Applications from the Join CEAZ form on the website. Contact details are personal data: use them only to process the application."
       />
 
-      <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-ws-line pb-3">
-        <nav aria-label="Filter by status" className="flex flex-wrap gap-1">
-          {tabs.map((t) => {
-            const current = status === t.value
-            const n = t.value === "all" ? (all?.length ?? 0) : (counts.get(t.value) ?? 0)
-            return (
-              <Link
-                key={t.value}
-                href={`/admin/applications?${new URLSearchParams({ status: t.value, ...(q ? { q } : {}) })}`}
-                aria-current={current ? "page" : undefined}
-                className={buttonClass("quiet", current ? "bg-ws-hover font-semibold" : "text-ws-muted")}
-              >
-                {t.label}
-                <span className="tabular-nums text-ws-muted">{n}</span>
-              </Link>
-            )
-          })}
-        </nav>
-        <form role="search" className="ml-auto" action="/admin/applications">
-          <input type="hidden" name="status" value={status} />
-          <label className="relative block">
-            <span className="sr-only">Search applications</span>
-            <MagnifyingGlass className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ws-muted" aria-hidden />
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder="Organisation, name or reference"
-              className="h-9 w-64 rounded-md bg-ws-side pl-8 pr-3 text-sm placeholder:text-ws-muted hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line)]"
-            />
-          </label>
-        </form>
-      </div>
+      <ListToolbar
+        basePath="/admin/applications"
+        param="status"
+        current={status}
+        filters={tabs.map((t) => ({ value: t.value, label: t.label, count: t.value === "all" ? (all?.length ?? 0) : (counts.get(t.value) ?? 0) }))}
+        q={q}
+        filterLabel="Filter by status"
+        searchLabel="Search applications"
+        placeholder="Organisation, name or reference"
+      />
 
-      {deleted && (
-        <p role="status" className="mb-4 rounded-md bg-ws-live px-3.5 py-2.5 text-sm text-ws-live-ink">
-          Application deleted.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="mb-4 text-sm text-ws-danger">
-          Could not load applications: {error.message}
-        </p>
-      )}
+      {deleted && <Banner>Application deleted.</Banner>}
+      {error && <Banner kind="error">Could not load applications: {error.message}</Banner>}
 
       {rows.length === 0 ? (
         <EmptyState
@@ -125,6 +97,13 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           ))}
         </ul>
       )}
+      <Pagination
+        page={p}
+        total={count ?? 0}
+        href={(n) => listHref("/admin/applications", { status, q }, n)}
+        label="Application pages"
+        noun={["application", "applications"]}
+      />
     </>
   )
 }
