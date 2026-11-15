@@ -3,7 +3,7 @@ import { buttonClass } from "./ui"
 import { CaretRight } from "./icons"
 
 /** Rows per page on every long dashboard list. */
-export const PAGE_SIZE = 50
+export const PAGE_SIZE = 10
 
 /** The page number from a `?page=` value: 1 when missing or nonsense. */
 export function pageNumber(value: string | undefined) {

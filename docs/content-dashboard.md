@@ -32,7 +32,7 @@ Security details and the settings CEAZ must switch on: [security-audit.md](secur
 | **People** (admins) | **Add people** (email invitation), set their role, and from each row's **⋯** menu: reset two-step sign-in, **Revoke access** (keeps the account and history; restore any time) or remove the account. The dashboard always keeps at least one admin with access |
 | **Audit log** (admins) | Every change: who, what, when. Written by the database; it can't be edited or deleted |
 
-Long lists (applications, messages, contacts, news, events, CBA library, audit log) show 50 at a time, with Previous and Next underneath.
+Long lists (applications, messages, contacts, news, events, CBA library, audit log) show 10 at a time, with Previous and Next underneath.
 
 Roles (enforced by the database, not just the screens):
 - **Editors write.** They create and edit drafts of news, events and CBA library
