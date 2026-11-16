@@ -148,7 +148,7 @@ export function WelcomeTour({ name, isAdmin }: { name: string; isAdmin: boolean 
       className="ws-pop m-auto w-[min(540px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-ws-line bg-ws-page p-0 text-ws-ink shadow-[0_2px_6px_rgb(0_0_0/0.06),0_32px_72px_-24px_rgb(0_0_0/0.4)] backdrop:bg-black/30"
     >
       <div className="relative bg-ws-select/70 px-7 pb-6 pt-7">
-        <button type="button" onClick={finish} className="absolute right-4 top-4 rounded-md px-2 py-1 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink">
+        <button type="button" onClick={finish} className="absolute right-3 top-3 inline-flex min-h-9 pointer-coarse:min-h-11 items-center rounded-md px-2.5 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink">
           Skip tour
         </button>
         <span key={step} aria-hidden className="ws-pop grid h-14 w-14 place-items-center rounded-2xl bg-ws-page text-primary shadow-[0_1px_3px_rgb(0_0_0/0.08)]">

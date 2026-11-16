@@ -83,7 +83,7 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
                 )}
               >
                 {t.label}
-                <span className="text-ws-faint tabular-nums">{counts[t.key]}</span>
+                <span className="text-ws-muted tabular-nums">{counts[t.key]}</span>
               </button>
             ),
           )}

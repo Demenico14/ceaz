@@ -367,33 +367,25 @@
   background: linear-gradient(90deg, var(--brand-600), var(--brand-500) 55%, var(--clay));
 }
 
-/* Breathing loader (components/site/breathing-loader.tsx) */
+/* CEAZ plate loader (components/site/breathing-loader.tsx) */
 @keyframes ceaz-breathe {
   0%,
   100% {
-    transform: scale(0.9);
-    opacity: 0.7;
+    transform: scale(0.97);
   }
   50% {
-    transform: scale(1.04);
-    opacity: 1;
+    transform: scale(1.025);
   }
 }
-@keyframes ceaz-halo {
-  0%,
-  100% {
-    transform: scale(0.9);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.35);
-    opacity: 1;
+@keyframes ceaz-orbit {
+  to {
+    transform: rotate(1turn);
   }
 }
 @keyframes ceaz-fade {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.68;
   }
   50% {
     opacity: 1;
@@ -401,6 +393,21 @@
 }
 .breathe {
   animation: ceaz-breathe 1.6s ease-in-out infinite;
+}
+.ceaz-loader-mark {
+  animation: ceaz-breathe 2.2s ease-in-out infinite;
+}
+.ceaz-loader-orbit {
+  border: 1px solid color-mix(in srgb, var(--brand-600) 16%, transparent);
+  animation: ceaz-orbit 2.8s linear infinite;
+}
+.ceaz-loader-orbit::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 2px solid transparent;
+  border-top-color: var(--clay);
+  border-radius: inherit;
 }
 /* Only show a loader for real waits: it appears after 300ms, so quick page changes don't flash it. */
 @keyframes ceaz-appear {
@@ -411,16 +418,13 @@
 .loader-appear {
   animation: ceaz-appear 0.3s ease-out 0.3s both;
 }
-.breathe-halo {
-  animation: ceaz-halo 1.6s ease-in-out infinite;
-}
 @media (prefers-reduced-motion: reduce) {
   .breathe {
     animation: ceaz-fade 2.4s ease-in-out infinite !important;
-    animation-duration: 2.4s !important;
   }
-  .breathe-halo {
-    display: none;
+  .ceaz-loader-mark,
+  .ceaz-loader-orbit {
+    animation: none !important;
   }
   .photo-shimmer {
     animation: none !important;

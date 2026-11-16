@@ -69,7 +69,7 @@ export function SignInForm({ next }: { next?: string }) {
           type="button"
           onClick={() => setShow((v) => !v)}
           aria-pressed={show}
-          className="absolute right-1.5 top-[calc(50%+3px)] inline-flex h-8 -translate-y-1/2 items-center gap-1 rounded px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+          className="absolute right-1.5 top-[calc(50%+3px)] inline-flex h-8 pointer-coarse:h-11 -translate-y-1/2 items-center gap-1 rounded px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
         >
           {show ? <EyeSlash className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
           {show ? "Hide" : "Show"}
@@ -149,7 +149,7 @@ export function SetPasswordForm({ personal = [] }: { personal?: string[] }) {
           type="button"
           onClick={() => setShow((v) => !v)}
           aria-pressed={show}
-          className="absolute right-1.5 top-[calc(50%+3px)] inline-flex h-8 -translate-y-1/2 items-center gap-1 rounded px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+          className="absolute right-1.5 top-[calc(50%+3px)] inline-flex h-8 pointer-coarse:h-11 -translate-y-1/2 items-center gap-1 rounded px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
         >
           {show ? <EyeSlash className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
           {show ? "Hide" : "Show"}

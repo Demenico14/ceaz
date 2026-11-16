@@ -1,11 +1,7 @@
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 
-/**
- * Loading indicator: the CEAZ spoon-and-fork mark gently breathes in and out
- * (scale and opacity, about 1.6s per breath). With "reduce motion" switched on
- * it only fades softly. Pure CSS, so it costs no JavaScript.
- */
+/** CEAZ's plate mark with a slow, utensil-like orbit to signal loading. */
 export function BreathingLoader({
   label = "Loading…",
   size = "md",
@@ -16,11 +12,18 @@ export function BreathingLoader({
   className?: string
 }) {
   const px = size === "lg" ? 88 : size === "sm" ? 36 : 64
+
   return (
-    <div role="status" aria-live="polite" className={cn("loader-appear flex flex-col items-center gap-4", className)}>
-      <span className="breathe relative grid place-items-center" style={{ width: px, height: px }}>
-        <span aria-hidden className="breathe-halo absolute inset-0 rounded-full bg-primary/15" />
-        <Image src="/brand/ceaz-mark.png" alt="" width={px} height={px} className="relative rounded-full" />
+    <div role="status" aria-live="polite" className={cn("ceaz-loader flex flex-col items-center gap-4", className)}>
+      <span className="ceaz-loader-stage relative grid place-items-center" style={{ width: px + 20, height: px + 20 }}>
+        <span aria-hidden className="ceaz-loader-orbit absolute inset-0 rounded-full" />
+        <Image
+          src="/brand/icon-512.png"
+          alt=""
+          width={px}
+          height={px}
+          className="ceaz-loader-mark relative rounded-full"
+        />
       </span>
       <span className={size === "sm" ? "sr-only" : "text-[15px] font-medium text-muted-foreground"}>{label}</span>
     </div>

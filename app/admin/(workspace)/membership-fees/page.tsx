@@ -21,7 +21,20 @@ export default async function MembershipFeesPage() {
     const { data: who } = await supabase.from("profiles").select("full_name").eq("id", latest.updated_by).maybeSingle()
     by = who?.full_name || null
   }
-  const sitePhotos = Object.entries(photos).map(([key, p]) => ({ key, src: p.src, label: p.alt.length > 48 ? `${p.alt.slice(0, 46)}…` : p.alt }))
+  // Short names for the picker; the full description stays as the photo's alt text.
+  const names: Record<string, string> = {
+    heroChef: "Chef at a flaming pan",
+    kitchenTeam: "Kitchen team",
+    barista: "Barista at the counter",
+    cafeOwner: "Café owner",
+    hrDocuments: "Paperwork and HR",
+    teamDiscussion: "Team meeting",
+    housekeeping: "Housekeeping",
+    waiter: "Waiter serving",
+    waitress: "Waitress serving",
+    professionals: "Hospitality professionals",
+  }
+  const sitePhotos = Object.entries(photos).map(([key, p]) => ({ key, src: p.src, label: names[key] ?? p.alt.slice(0, 40) }))
   const initial: CategoryDraft[] = (rows ?? []).map((r) => ({
     id: r.id,
     name: r.name,

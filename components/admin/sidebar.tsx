@@ -263,7 +263,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
                   <button
                     type="button"
                     onClick={() => toggleFavourite(f)}
-                    className="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-ws-muted opacity-0 hover:bg-ws-hover hover:text-ws-ink focus-visible:opacity-100 group-hover/fav:opacity-100 pointer-coarse:opacity-100"
+                    className="absolute right-1 top-1/2 inline-flex h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11 -translate-y-1/2 items-center justify-center rounded text-ws-muted opacity-0 hover:bg-ws-hover hover:text-ws-ink focus-visible:opacity-100 group-hover/fav:opacity-100 pointer-coarse:opacity-100"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden />
                     <span className="sr-only">Remove {f.title} from favourites</span>
@@ -304,7 +304,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-9 items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover"
+            className="flex min-h-9 pointer-coarse:min-h-11 items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover"
           >
             <ArrowSquareOut className={icon} aria-hidden /> View the website
             <span className="sr-only"> (opens in a new tab)</span>
