@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import type { ActionResult } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
-import { buttonClass } from "./ui"
 import { DotsThree } from "./icons"
 
 /** A question before an action worth a second thought. */
@@ -86,46 +85,3 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
     </div>
   )
 }
-
-/* ------------------------------------------------------------ confirm dialog */
-
-/** A small modal for actions worth a second thought. Native <dialog>: focus is kept inside, Escape cancels. */
-export function ConfirmDialog({ confirm, busy, onCancel, onConfirm }: { confirm: Confirm | null; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (confirm && !d.open) d.showModal()
-    if (!confirm && d.open) d.close()
-  }, [confirm])
-  return (
-    <dialog
-      ref={ref}
-      onClose={onCancel}
-      onClick={(e) => e.target === ref.current && onCancel()}
-      aria-labelledby="confirm-title"
-      className="ws-pop m-auto w-[min(420px,calc(100vw-32px))] rounded-xl border border-ws-line bg-ws-page p-0 text-ws-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.35)] backdrop:bg-black/25"
-    >
-      {confirm && (
-        <div className="p-5">
-          <h2 id="confirm-title" className="text-[17px] font-semibold text-pretty">{confirm.title}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ws-muted text-pretty">{confirm.body}</p>
-          <div className="mt-5 flex justify-end gap-2">
-            <button type="button" autoFocus onClick={onCancel} className={buttonClass("outline")}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onConfirm}
-              className={buttonClass("primary", confirm.danger ? "bg-ws-danger hover:bg-ws-danger-hover" : undefined)}
-            >
-              {confirm.action}
-            </button>
-          </div>
-        </div>
-      )}
-    </dialog>
-  )
-}
-

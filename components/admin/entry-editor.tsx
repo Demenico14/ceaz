@@ -10,6 +10,7 @@ import { AutoGrow, BodyEditor, PropertyControl } from "./fields"
 import { Callout, StatusPill, buttonClass, shortDate } from "./ui"
 import { EditorBar, ResultBanner } from "./result-banner"
 import { ArrowSquareOut, CaretRight, CircleNotch, Lock, PaperPlaneTilt, Trash } from "./icons"
+import { confirmAction } from "./safety"
 
 type Value = string | boolean | string[]
 type Values = Record<string, Value>
@@ -64,7 +65,6 @@ export function EntryEditor({
   const [slugTouched, setSlugTouched] = useState(Boolean(initial))
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
-  const [confirmDelete, setConfirmDelete] = useState(false)
   const summaryRef = useRef<HTMLDivElement>(null)
 
   const id = (initial?.id as string | undefined) ?? null
@@ -326,32 +326,27 @@ export function EntryEditor({
               ? "A new draft. Nothing shows on the website until you publish it."
               : "A new draft. Nothing shows on the website until an admin publishes it."}
         </p>
-        {id && canDelete && !confirmDelete && (
-          <button type="button" onClick={() => setConfirmDelete(true)} className={buttonClass("danger")}>
+        {id && canDelete && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={async () => {
+              const ok = await confirmAction({
+                title: `Delete "${values.title || `this ${c.singular}`}"?`,
+                body: isLive ? "It's taken off the website and deleted for good. This can't be undone." : "This can't be undone.",
+                action: `Delete ${c.singular}`,
+              })
+              if (!ok) return
+              start(async () => {
+                const r = await deleteEntry(c.key, id)
+                if (r.ok) router.replace(`/admin/${c.key}?deleted=1`)
+                else setResult(r)
+              })
+            }}
+            className={buttonClass("danger")}
+          >
             <Trash className="h-4 w-4" aria-hidden /> Delete {c.singular}
           </button>
-        )}
-        {id && canDelete && confirmDelete && (
-          <div role="group" aria-label="Confirm delete" className="flex flex-wrap items-center gap-2 text-sm text-ws-ink">
-            <span>Delete permanently? This can&rsquo;t be undone.</span>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  const r = await deleteEntry(c.key, id)
-                  if (r.ok) router.replace(`/admin/${c.key}?deleted=1`)
-                  else setResult(r)
-                })
-              }
-              className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
-            >
-              Delete
-            </button>
-            <button type="button" onClick={() => setConfirmDelete(false)} className={buttonClass("quiet")} autoFocus>
-              Keep it
-            </button>
-          </div>
         )}
       </footer>
     </form>

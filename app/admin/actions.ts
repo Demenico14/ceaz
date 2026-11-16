@@ -168,7 +168,14 @@ export async function createUpload(
   if (!rules.types.includes(type) || size > rules.max) return { ok: false, error: `Choose ${rules.words}.` }
 
   const ext = bucket === "documents" ? "pdf" : (type.split("/")[1] ?? "jpg").replace("jpeg", "jpg")
-  const base = slugify(name.replace(/\.[a-z0-9]+$/i, "")) || "file"
+  // Keep the original capitals ("SI 25 of 2022"), but only safe characters in the address.
+  const base =
+    name
+      .replace(/\.[a-z0-9]+$/i, "")
+      .normalize("NFKD")
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "file"
   const path = `${new Date().toISOString().slice(0, 10)}/${base}-${crypto.randomUUID().slice(0, 8)}.${ext}`
 
   const supabase = await staffClient()

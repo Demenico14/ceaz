@@ -6,7 +6,7 @@ import { inviteStaff, removeStaff, resetTwoFactor, setStaffAccess, setStaffRole,
 import { cn } from "@/lib/utils"
 import { propertyInput } from "./fields"
 import { Banner } from "./list-toolbar"
-import { ConfirmDialog, RowMenu, type Confirm } from "./menu"
+import { RowMenu, type Confirm } from "./menu"
 import { buttonClass, shortDate } from "./ui"
 import { ArrowCounterClockwise, CaretDown, DeviceMobile, EnvelopeSimple, Info, Prohibit, Trash, UserPlus, X } from "./icons"
 import { confirmAction, withReauth } from "./safety"
@@ -43,7 +43,6 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
   const [pending, start] = useTransition()
   const [adding, setAdding] = useState(false)
   const [filter, setFilter] = useState<Status | "all">("all")
-  const [confirm, setConfirm] = useState<Confirm | null>(null)
 
   const act = (fn: () => Promise<ActionResult>, after?: () => void) =>
     start(async () => {
@@ -54,6 +53,10 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
         router.refresh()
       }
     })
+
+  // Ask "Are you sure?" (the shared dialog), then run the action.
+  const setConfirm = (c: Confirm) =>
+    void confirmAction({ title: c.title, body: c.body, action: c.action, danger: c.danger ?? false }).then((ok) => ok && act(c.run))
 
   const counts = { all: people.length, active: 0, invited: 0, revoked: 0 }
   for (const p of people) counts[statusOf(p)]++
@@ -264,12 +267,6 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
         </tbody>
       </table>
 
-      <ConfirmDialog
-        confirm={confirm}
-        busy={pending}
-        onCancel={() => setConfirm(null)}
-        onConfirm={() => confirm && act(confirm.run, () => setConfirm(null))}
-      />
     </>
   )
 }

@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation"
 import { createLeadershipSection, deleteLeadershipSection, moveLeadershipSection, type ActionResult } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
 import { InlineHeading } from "./inline-heading"
-import { ConfirmDialog, RowMenu, type Confirm, type MenuItem } from "./menu"
+import { RowMenu, type Confirm, type MenuItem } from "./menu"
+import { confirmAction } from "./safety"
 import { Banner } from "./list-toolbar"
 import { buttonClass } from "./ui"
 import { ArrowDown, ArrowUp, Plus, Trash } from "./icons"
@@ -33,7 +34,6 @@ export function SectionHeader({
   canAdd: boolean
 }) {
   const router = useRouter()
-  const [confirm, setConfirm] = useState<Confirm | null>(null)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
   const president = sectionKey === "president"
@@ -48,6 +48,9 @@ export function SectionHeader({
         router.refresh()
       }
     })
+
+  const setConfirm = (c: Confirm) =>
+    void confirmAction({ title: c.title, body: c.body, action: c.action, danger: c.danger ?? true }).then((ok) => ok && run(c.run))
 
   const items: MenuItem[] = president
     ? []
@@ -91,12 +94,6 @@ export function SectionHeader({
         </div>
       </div>
       {result && !result.ok && <Banner kind="error">{result.error}</Banner>}
-      <ConfirmDialog
-        confirm={confirm}
-        busy={pending}
-        onCancel={() => setConfirm(null)}
-        onConfirm={() => confirm && run(confirm.run, () => setConfirm(null))}
-      />
     </>
   )
 }

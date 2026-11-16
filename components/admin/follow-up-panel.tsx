@@ -9,7 +9,7 @@ import { AutoGrow, propertyInput } from "./fields"
 import { useUnsavedWarning } from "./result-banner"
 import { buttonClass } from "./ui"
 import { Trash } from "./icons"
-import { withReauth } from "./safety"
+import { confirmAction, withReauth } from "./safety"
 
 const kinds = {
   application: {
@@ -52,7 +52,6 @@ export function FollowUpPanel({
   const [saved, setSaved] = useState(initial)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
-  const [confirm, setConfirm] = useState(false)
   const dirty = JSON.stringify(v) !== JSON.stringify(saved)
   useUnsavedWarning(dirty)
 
@@ -112,35 +111,23 @@ export function FollowUpPanel({
 
       {canDelete && (
         <div className="mt-6 border-t border-ws-line pt-4 text-sm">
-          {confirm ? (
-            <div role="group" aria-label="Confirm delete">
-              <p>{k.deleteQuestion}</p>
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() =>
-                    start(async () => {
-                      const r = await withReauth(() => k.remove(id))
-                      if (r.ok) router.replace(k.back)
-                      else setResult(r)
-                    })
-                  }
-                  className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
-                >
-                  Delete
-                </button>
-                <button type="button" autoFocus onClick={() => setConfirm(false)} className={buttonClass("quiet")}>
-                  Keep
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setConfirm(true)} className={buttonClass("danger", "-ml-3")}>
-              <Trash className="h-4 w-4" aria-hidden /> {k.deleteLabel}
-            </button>
-          )}
-          <p className="mt-2 text-[13px] text-ws-muted">Delete once the privacy notice&rsquo;s retention period has passed.</p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={async () => {
+              const ok = await confirmAction({ title: k.deleteQuestion, body: "This can't be undone. The audit log keeps a record that it was deleted.", action: k.deleteLabel })
+              if (!ok) return
+              start(async () => {
+                const r = await withReauth(() => k.remove(id))
+                if (r.ok) router.replace(k.back)
+                else setResult(r)
+              })
+            }}
+            className={buttonClass("danger", "-ml-3")}
+          >
+            <Trash className="h-4 w-4" aria-hidden /> {k.deleteLabel}
+          </button>
+          <p className="mt-2 text-[13px] text-ws-muted">Delete once it&rsquo;s no longer needed, in line with the Privacy Policy.</p>
         </div>
       )}
     </aside>

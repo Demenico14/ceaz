@@ -199,6 +199,7 @@ function ReauthDialog({ pending, onDone }: { pending: Pending<null, boolean> | n
               {error}
             </p>
           )}
+          <p className="mt-3 text-[13px] text-ws-muted">Lost or replaced your phone? Ask an admin to reset your two-step sign-in from People.</p>
           <div className="mt-6 flex justify-end gap-2">
             <button type="button" onClick={() => close(false)} className={buttonClass("outline")}>
               Cancel

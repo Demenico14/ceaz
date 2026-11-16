@@ -53,7 +53,6 @@ export function WageEditor({
   const [codeTouched, setCodeTouched] = useState(Boolean(id))
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
-  const [confirm, setConfirm] = useState<"current" | "delete" | null>(null)
   const banner = useRef<HTMLDivElement>(null)
   const dirty = JSON.stringify(s) !== JSON.stringify(saved)
   useUnsavedWarning(dirty)
@@ -71,9 +70,9 @@ export function WageEditor({
     if (
       intent === "make-current" &&
       !(await confirmAction({
-        title: "Make this schedule current?",
-        body: "It goes live on the Wages page straight away and the schedule now in force moves to the archive.",
-        action: "Make current",
+        title: "Put this schedule live?",
+        body: `It replaces the current schedule on the Wages page and the home page banner; the one it replaces moves to the archive. Only continue if ${s.verified_by || "a named person"} has checked every figure against the signed source.`,
+        action: "Yes, make it current",
         danger: false,
       }))
     )
@@ -81,7 +80,6 @@ export function WageEditor({
     start(async () => {
       const r = await withReauth(() => saveSchedule(id, payload(), intent))
       setResult(r)
-      setConfirm(null)
       if (r.ok) {
         const status = intent === "make-current" ? "current" : intent === "archive" ? "superseded" : intent === "back-to-draft" ? "draft" : s.status
         const next = { ...s, status } as ScheduleDraft
@@ -151,32 +149,12 @@ export function WageEditor({
           </button>
         )}
         {isAdmin && !live && (
-          <button type="button" disabled={pending} onClick={() => setConfirm("current")} className={buttonClass("primary")}>
+          <button type="button" disabled={pending} onClick={() => run("make-current")} className={buttonClass("primary")}>
             Make current
           </button>
         )}
       </EditorBar>
 
-      {confirm === "current" && (
-        <div role="alertdialog" aria-labelledby="mc-title" aria-describedby="mc-body" className="mb-8 rounded-lg border border-ws-line bg-ws-side p-5">
-          <p id="mc-title" className="font-semibold">
-            Put this schedule live?
-          </p>
-          <p id="mc-body" className="mt-1 text-sm text-ws-muted">
-            It replaces the current schedule on the wages page and the home page banner. The one it replaces moves to the archive.
-            Only continue if {s.verified_by ? <strong className="text-ws-ink">{s.verified_by}</strong> : "a named person"} has checked
-            every figure against the signed source.
-          </p>
-          <div className="mt-4 flex gap-2">
-            <button type="button" disabled={pending} onClick={() => run("make-current")} className={buttonClass("primary")}>
-              Yes, make it current
-            </button>
-            <button type="button" autoFocus onClick={() => setConfirm(null)} className={buttonClass("quiet")}>
-              Not yet
-            </button>
-          </div>
-        </div>
-      )}
 
       <ResultBanner ref={banner} result={result} />
       {editorLocked && (
@@ -412,31 +390,22 @@ export function WageEditor({
 
       {id && isAdmin && !live && (
         <footer className="mt-16 flex flex-wrap items-center justify-end gap-2 border-t border-ws-line pt-6 text-sm">
-          {confirm === "delete" ? (
-            <>
-              <span>Delete this schedule permanently? This can&rsquo;t be undone.</span>
-              <button
-                type="button"
-                onClick={() =>
-                  start(async () => {
-                    const r = await withReauth(() => deleteSchedule(id))
-                    if (r.ok) router.replace("/admin/wages")
-                    else setResult(r)
-                  })
-                }
-                className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
-              >
-                Delete
-              </button>
-              <button type="button" autoFocus onClick={() => setConfirm(null)} className={buttonClass("quiet")}>
-                Keep it
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setConfirm("delete")} className={buttonClass("danger")}>
-              <Trash className="h-4 w-4" aria-hidden /> Delete schedule
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={async () => {
+              const ok = await confirmAction({ title: "Delete this wage schedule?", body: "It's deleted for good. This can't be undone.", action: "Delete schedule" })
+              if (!ok) return
+              start(async () => {
+                const r = await withReauth(() => deleteSchedule(id))
+                if (r.ok) router.replace("/admin/wages")
+                else setResult(r)
+              })
+            }}
+            className={buttonClass("danger")}
+          >
+            <Trash className="h-4 w-4" aria-hidden /> Delete schedule
+          </button>
         </footer>
       )}
     </form>

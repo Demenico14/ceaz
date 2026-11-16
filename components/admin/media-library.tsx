@@ -6,7 +6,6 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createUpload, deleteMedia, type ActionResult } from "@/app/admin/actions"
 import type { MediaFile } from "@/lib/admin/media"
-import { cn } from "@/lib/utils"
 import { Banner } from "./list-toolbar"
 import { confirmAction, withReauth } from "./safety"
 import { EmptyState, WorkspaceHeader, buttonClass, shortDate } from "./ui"
@@ -18,7 +17,10 @@ const size = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 
 /** A readable name from the stored file name ("2026-11-16/annual-report-3f9a2c1d.pdf" → "annual report"). */
-const niceName = (name: string) => name.replace(/-[0-9a-f]{8}(?=\.[a-z]+$)/i, "").replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ")
+const niceName = (name: string) => {
+  const words = name.replace(/-[0-9a-f]{8}(?=\.[a-z]+$)/i, "").replace(/\.[a-z]+$/i, "").replace(/[-_]+/g, " ")
+  return words === words.toLowerCase() ? words.charAt(0).toUpperCase() + words.slice(1) : words
+}
 
 /**
  * The media library: every uploaded PDF and photo as a gallery. Filter by
@@ -190,7 +192,7 @@ export function MediaLibrary({ files, isAdmin }: { files: MediaFile[]; isAdmin: 
                 </a>
                 <div className="flex flex-1 flex-col gap-2 p-3.5">
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] font-medium first-letter:uppercase" title={f.name}>
+                    <p className="truncate text-[15px] font-medium" title={f.name}>
                       {niceName(f.name)}
                     </p>
                     <p className="text-[13px] text-ws-muted tabular-nums">
@@ -228,7 +230,7 @@ export function MediaLibrary({ files, isAdmin }: { files: MediaFile[]; isAdmin: 
                         disabled={pending || used}
                         title={used ? "In use on the website: change that page first" : undefined}
                         onClick={() => remove(f)}
-                        className={cn(buttonClass("danger", "ml-auto w-9 px-0"), used && "opacity-40")}
+                        className={buttonClass("danger", "ml-auto w-9 px-0")}
                       >
                         <Trash className="h-4 w-4" aria-hidden />
                         <span className="sr-only">

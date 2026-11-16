@@ -10,6 +10,7 @@ import { AutoGrow, PropertyControl, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { buttonClass } from "./ui"
 import { CaretRight, Trash } from "./icons"
+import { confirmAction } from "./safety"
 
 type Leader = {
   section: string
@@ -40,7 +41,6 @@ export function LeaderEditor({
   const [saved, setSaved] = useState(initial)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
-  const [confirm, setConfirm] = useState(false)
   const banner = useRef<HTMLDivElement>(null)
   const dirty = JSON.stringify(p) !== JSON.stringify(saved)
   useUnsavedWarning(dirty)
@@ -209,31 +209,26 @@ export function LeaderEditor({
 
       {id && canDelete && (
         <footer className="mt-16 flex flex-wrap items-center justify-end gap-2 border-t border-ws-line pt-6 text-sm">
-          {confirm ? (
-            <>
-              <span>Remove {p.name || "this person"} from the website? This can&rsquo;t be undone.</span>
-              <button
-                type="button"
-                onClick={() =>
-                  start(async () => {
-                    const r = await deleteLeader(id)
-                    if (r.ok) router.replace("/admin/leadership")
-                    else setResult(r)
-                  })
-                }
-                className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
-              >
-                Remove
-              </button>
-              <button type="button" autoFocus onClick={() => setConfirm(false)} className={buttonClass("quiet")}>
-                Keep
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setConfirm(true)} className={buttonClass("danger")}>
-              <Trash className="h-4 w-4" aria-hidden /> Remove person
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={pending}
+            onClick={async () => {
+              const ok = await confirmAction({
+                title: `Remove ${p.name || "this person"} from the website?`,
+                body: "Their name, role, bio and photo are deleted from the Leadership page. This can't be undone.",
+                action: "Remove person",
+              })
+              if (!ok) return
+              start(async () => {
+                const r = await deleteLeader(id)
+                if (r.ok) router.replace("/admin/leadership")
+                else setResult(r)
+              })
+            }}
+            className={buttonClass("danger")}
+          >
+            <Trash className="h-4 w-4" aria-hidden /> Remove person
+          </button>
         </footer>
       )}
     </form>
