@@ -17,7 +17,8 @@ export async function SiteFooter() {
         <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-2 lg:mb-16 lg:grid-cols-4 lg:gap-8">
           <div className="col-span-2 md:col-span-2 lg:col-span-1">
             <Logo size="lg" className="-ml-1" />
-            <p className="mt-6 text-sm leading-relaxed text-inverse-muted">
+            <p className="mt-5 text-lg font-semibold tracking-wide">{site.slogan}</p>
+            <p className="mt-2 text-sm leading-relaxed text-inverse-muted">
               The employer party to the National Employment Council for the Catering Industry.
             </p>
             <ul className="mt-4 text-[15px]">

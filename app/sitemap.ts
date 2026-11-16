@@ -11,6 +11,7 @@ const staticRoutes = [
   "/about",
   "/about/leadership",
   "/about/partners",
+  "/about/constitution",
   "/who-is-covered",
   "/services",
   "/labour-desk",

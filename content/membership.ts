@@ -91,6 +91,22 @@ export const categories: MembershipCategory[] = [
   },
 ]
 
+/** Joining and leaving, from the constitution (see content/constitution.ts). */
+export const joiningRules = [
+  {
+    title: "Ordinary membership",
+    body: "Open to any employer registered with the industry's National Employment Council, or holding a certificate of registration or operating licence as an establishment issued in Zimbabwe.",
+  },
+  {
+    title: "Associate membership",
+    body: "Open to individuals, partnerships, companies and establishments whose work the Executive Committee considers to be of allied interest to the association.",
+  },
+  {
+    title: "Leaving",
+    body: "A member may resign by giving one calendar month's notice in writing. Money owed to the association must still be paid.",
+  },
+]
+
 export const feesNote =
   "CEAZ membership fees are separate from NEC charges. The NEC declaration fee and the 1.5% employer and 1.5% employee levies are paid to the NEC, not to CEAZ."
 

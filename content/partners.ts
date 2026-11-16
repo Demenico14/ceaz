@@ -68,8 +68,8 @@ export const partners: Partner[] = [
     shortName: "EMCOZ",
     relationship: "CEAZ is a sub-sector affiliated to EMCOZ.",
     url: null,
-    // No logo until EMCOZ agrees to CEAZ showing it.
-    logo: null,
-    logoPermission: false,
+    // Logo supplied by CEAZ on 16 November 2026, cropped to the emblem.
+    logo: "/partners/emcoz-emblem.png",
+    logoPermission: true, // Supplied by CEAZ for the website (written copy of EMCOZ's permission to be filed: CONTENT_TODO.md).
   },
 ]

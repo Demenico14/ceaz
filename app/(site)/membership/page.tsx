@@ -1,5 +1,6 @@
 import { photos } from "@/content/images"
-import { applicationSteps, benefits, feesNote, membershipIntro } from "@/content/membership"
+import Link from "next/link"
+import { applicationSteps, benefits, feesNote, joiningRules, membershipIntro } from "@/content/membership"
 import { getMembershipCategories } from "@/content/membership-fees"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
@@ -44,6 +45,29 @@ export default async function MembershipPage() {
             </Reveal>
           ))}
         </ul>
+      </Section>
+
+      <Section aria-labelledby="who-can-join" className="border-t border-border">
+        <SectionHeading
+          id="who-can-join"
+          title="Who can join"
+          intro={
+            <p>
+              These rules come from the CEAZ constitution.{" "}
+              <Link href="/about/constitution" className="font-medium text-primary underline underline-offset-4">
+                Read the summary
+              </Link>
+            </p>
+          }
+        />
+        <dl className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+          {joiningRules.map((r) => (
+            <div key={r.title} className="border-t border-border pt-6">
+              <dt className="mb-3 font-semibold text-xl lg:text-2xl">{r.title}</dt>
+              <dd className="leading-relaxed text-muted-foreground">{r.body}</dd>
+            </div>
+          ))}
+        </dl>
       </Section>
 
       <Section tone="muted" aria-labelledby="categories">

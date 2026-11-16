@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { photos } from "@/content/images"
 import { about } from "@/content/about"
 import { mandate, priorities } from "@/content/services"
@@ -135,14 +136,21 @@ export default function AboutPage() {
             <div key={g.label} className="border-t border-border pt-4">
               <dt className="mb-2 font-semibold text-lg">{g.label}</dt>
               <dd className="text-sm">
-                <Text value={g.value} />
+                {"href" in g && g.href ? (
+                  <Link href={g.href} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 hover:no-underline">
+                    {g.value}
+                  </Link>
+                ) : (
+                  <Text value={g.value} />
+                )}
               </dd>
             </div>
           ))}
         </dl>
-        <div className="mt-16 grid gap-6 md:grid-cols-2">
+        <div className="mt-16 grid gap-6 md:grid-cols-3">
           <LinkCard href="/about/leadership" title="Leadership" description="Our President and executive." />
           <LinkCard href="/about/partners" title="Partners" description="The bodies we work with." />
+          <LinkCard href="/about/constitution" title="Constitution" description="A summary of our rules." />
         </div>
       </Section>
 

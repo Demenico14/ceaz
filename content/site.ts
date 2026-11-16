@@ -12,6 +12,8 @@ export const site = {
   domain: "ceaz.co.zw",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://ceaz.co.zw",
   tagline: "The employers' voice in the catering and hospitality industry",
+  /** CEAZ's own slogan, from its membership leaflet. */
+  slogan: "Catering to the Nation",
   description:
     "The Catering Employers' Association of Zimbabwe (CEAZ) is the employer party to the National Employment Council for the Catering Industry. We represent hotels, restaurants, fast-food outlets, clubs and caterers in collective bargaining, and help employers comply with the industry agreement.",
 

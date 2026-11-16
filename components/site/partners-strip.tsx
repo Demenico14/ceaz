@@ -27,12 +27,12 @@ export function PartnerLogo({ partner, className }: { partner: Partner; classNam
 
 /**
  * Partners as one quiet row of logos on a single white panel (logos are
- * supplied on white), name underneath. Two across on phones, four on desktop.
+ * supplied on white), name underneath. Two across on phones, five on desktop.
  * Each links to the partner's website, or their TBCZ directory profile.
  */
 export function PartnersStrip() {
   return (
-    <ul className="grid grid-cols-2 overflow-hidden rounded-lg bg-white shadow-card lg:grid-cols-4">
+    <ul className="grid grid-cols-2 overflow-hidden rounded-lg bg-white shadow-card lg:grid-cols-5">
       {partners.map((p, i) => {
         const href = p.url ?? p.profile
         const cell = cn(
@@ -61,9 +61,11 @@ export function PartnersStrip() {
               // a bottom border on every row but the last (works for odd counts too).
               i % 2 === 0 && i < partners.length - 1 && "border-r",
               i < partners.length - (partners.length % 2 || 2) && "border-b",
-              // Four columns on desktop: the same rules for rows of four.
-              i < partners.length - (partners.length % 4 || 4) ? "lg:border-b" : "lg:border-b-0",
-              (i + 1) % 4 === 0 || i === partners.length - 1 ? "lg:border-r-0" : "lg:border-r",
+              // An odd one out on phones takes the whole last row.
+              partners.length % 2 === 1 && i === partners.length - 1 && "col-span-2 lg:col-span-1",
+              // Five columns on desktop: the same rules for rows of five.
+              i < partners.length - (partners.length % 5 || 5) ? "lg:border-b" : "lg:border-b-0",
+              (i + 1) % 5 === 0 || i === partners.length - 1 ? "lg:border-r-0" : "lg:border-r",
             )}
           >
             {href ? (

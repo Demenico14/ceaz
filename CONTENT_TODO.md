@@ -52,7 +52,7 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 | | Item |
 |---|---|
 | | A fuller founding history (the 1930s founding and 17 April 1979 registration are on the site) |
-| | Constitution, code of conduct and latest annual report (PDFs) |
+| | Code of conduct and latest annual report (PDFs); a PDF of the constitution, if CEAZ wants the full text online |
 | | Registration number |
 | | A bio and photo for the President (Laurence Dhemba), and term of office |
 | | A short quote from the President |
@@ -72,7 +72,7 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 | | Item |
 |---|---|
 | | ZiG rates, if CEAZ accepts ZiG (USD rates for Categories A to E are on the site) |
-| | Whether to publish the constitution's membership rules (who may join, associate membership): the copy supplied is an amendments draft |
+| | The final, adopted constitution: the site's summary (`content/constitution.ts`) is based on the amendments draft, and must be updated when the final text is adopted |
 | | Response time after an application is received |
 
 ## 7. Partners (`content/partners.ts`)
