@@ -712,14 +712,15 @@ export async function inviteStaff(input: z.input<typeof inviteInput>): Promise<A
   } catch {
     return { ok: false, error: "Invitations aren't set up yet: the server needs SUPABASE_SERVICE_ROLE_KEY (see docs/content-dashboard.md)." }
   }
-  // The link in the email is built from this site's configured address, never from what the browser sends.
+  // The link in the email always points at the live website (NEXT_PUBLIC_SITE_URL), even when the
+  // invite is sent from a local copy, and is never built from what the browser sends.
   const { headers } = await import("next/headers")
   const h = await headers()
   const host = h.get("host") ?? ""
-  const site =
-    process.env.NODE_ENV === "production"
-      ? (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${host}`)
-      : `${h.get("x-forwarded-proto") ?? "http"}://${host}`
+  const site = (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === "production" ? `https://${host}` : `${h.get("x-forwarded-proto") ?? "http"}://${host}`)
+  ).replace(/\/$/, "")
   const { error } = await service.auth.admin.inviteUserByEmail(parsed.data.email, {
     data: { full_name: parsed.data.name, role: parsed.data.role },
     redirectTo: `${site}/admin/auth/confirm?next=/admin/set-password`,
