@@ -1,12 +1,10 @@
 import { z } from "zod"
 import { site } from "@/content/site"
 import { conditions as defaultConditionGroups, conditionsSource } from "@/content/conditions"
-import { compliance as defaultComplianceItems } from "@/content/compliance"
 
 /**
  * Site settings edited by admins in the dashboard and read by the website:
- * contact details, the Labour Desk conditions summary and the compliance
- * guide. Each is stored as one validated record (table "settings"); the
+ * contact details and the Labour Desk conditions summary. Each is stored as one validated record (table "settings"); the
  * values in content/*.ts are the starting text and the fallback.
  * Shared by the server (validation) and the dashboard editors, so no
  * server-only imports here.
@@ -14,10 +12,6 @@ import { compliance as defaultComplianceItems } from "@/content/compliance"
 
 const text = (max: number) => z.string().trim().max(max)
 const email = z.string().trim().email("Enter a valid email address")
-const httpsUrl = z
-  .string()
-  .trim()
-  .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "Use a full web address starting https://")
 
 /* ------------------------------------------------------------ contact details */
 
@@ -97,46 +91,8 @@ export const defaultConditions: Conditions = {
   })),
 }
 
-/* ------------------------------------------------------------ compliance guide */
-
-export const complianceGroupIds = ["labour", "tax", "licensing"] as const
-
-export const complianceSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        id: z.string().regex(/^[a-z0-9-]{1,48}$/),
-        group: z.enum(complianceGroupIds),
-        title: text(120).min(2, "Every obligation needs a title"),
-        body: text(600).min(2, "Add a short explanation"),
-        points: z.array(text(300)).transform((v) => v.filter(Boolean)),
-        rate: text(200),
-        verified: z.boolean(),
-        sourceLabel: text(150),
-        sourceUrl: httpsUrl,
-      }),
-    )
-    .max(40),
-})
-export type Compliance = z.output<typeof complianceSchema>
-
-export const defaultCompliance: Compliance = {
-  items: defaultComplianceItems.map((c) => ({
-    id: c.id,
-    group: c.group,
-    title: c.title,
-    body: c.body,
-    points: c.points ?? [],
-    rate: c.rate?.value ?? "",
-    verified: c.rate?.verified ?? false,
-    sourceLabel: c.source.label,
-    sourceUrl: c.source.url ?? "",
-  })),
-}
-
 export const siteSettings = {
   contact: { key: "site_contact", schema: contactSchema, fallback: defaultContact },
   conditions: { key: "labour_conditions", schema: conditionsSchema, fallback: defaultConditions },
-  compliance: { key: "compliance_guide", schema: complianceSchema, fallback: defaultCompliance },
 } as const
 export type SiteSettingName = keyof typeof siteSettings

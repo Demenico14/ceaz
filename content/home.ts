@@ -15,7 +15,7 @@ export const home = {
   quickLinks: [
     {
       title: "Labour Desk",
-      description: "Agreements, wages, conditions and compliance guides in one place.",
+      description: "Agreements, wages, conditions and NEC portals in one place.",
       href: "/labour-desk",
       icon: "ClipboardText",
     },

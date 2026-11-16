@@ -2,14 +2,14 @@ import "server-only"
 import { cache } from "react"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
-import { siteSettings, type Compliance, type Conditions, type Contact } from "@/lib/admin/site-settings"
+import { siteSettings, type Conditions, type Contact } from "@/lib/admin/site-settings"
 import { tbc } from "./placeholder"
 
 /**
- * CONTACT DETAILS, CONDITIONS SUMMARY AND COMPLIANCE GUIDE — edited by admins
+ * CONTACT DETAILS AND CONDITIONS SUMMARY — edited by admins
  * in the dashboard. Read once per request; anything never saved (or invalid)
- * falls back to the starting text in content/site.ts, conditions.ts and
- * compliance.ts, so the website never breaks.
+ * falls back to the starting text in content/site.ts and conditions.ts,
+ * so the website never breaks.
  */
 const loadAll = cache(async (): Promise<Record<string, unknown>> => {
   if (!supabaseConfigured()) return {}
@@ -40,9 +40,6 @@ export async function getConditions(): Promise<Conditions> {
   return (await read("conditions")) as Conditions
 }
 
-export async function getCompliance(): Promise<Compliance> {
-  return (await read("compliance")) as Compliance
-}
 
 /** "Paternoster Court, Office 1, 157 Josiah Chinamano Avenue, Harare, Zimbabwe" */
 export function fullAddress(c: Contact) {

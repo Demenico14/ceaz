@@ -12,12 +12,15 @@ export function pageMetadata({
   path,
   type = "website",
   publishedTime,
+  image,
 }: {
   title: string
   description: string
   path: string
   type?: "website" | "article"
   publishedTime?: string
+  /** Social card image for this page (e.g. a news story's photo); the site default otherwise. */
+  image?: { url: string; alt: string }
 }): Metadata {
   const fullTitle = `${title} | ${site.name}`
   return {
@@ -31,14 +34,14 @@ export function pageMetadata({
       url: path,
       siteName: site.name,
       locale: "en_ZW",
-      images: [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }],
+      images: image ? [{ url: image.url, alt: image.alt }] : [{ url: site.ogImage, width: 1200, height: 630, alt: site.name }],
       ...(publishedTime ? { publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [site.ogImage],
+      images: [image?.url ?? site.ogImage],
     },
   }
 }

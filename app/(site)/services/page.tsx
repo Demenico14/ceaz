@@ -9,7 +9,7 @@ import { CtaBand } from "@/components/site/cta-band"
 export const metadata = pageMetadata({
   title: "Services for catering and hospitality employers",
   description:
-    "Collective bargaining, labour-relations and disciplinary advice, compliance help, policy advocacy and training for catering and hospitality employers in Zimbabwe.",
+    "Collective bargaining, labour-relations and disciplinary advice, help for small businesses, policy advocacy and training for catering and hospitality employers in Zimbabwe.",
   path: "/services",
 })
 
@@ -28,7 +28,7 @@ export default function ServicesPage() {
       </Section>
       <CtaBand
         title="Need help with a labour question?"
-        body="Members can contact the CEAZ Labour Desk for guidance on the agreement, disputes and compliance."
+        body="Members can contact the CEAZ Labour Desk for guidance on the agreement and disputes."
         primary={{ label: "Ask the Labour Desk", href: "/contact" }}
         secondary={{ label: "Become a member", href: "/membership#apply" }}
         photo={photos.waiter}

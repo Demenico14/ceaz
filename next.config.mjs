@@ -78,6 +78,14 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The Compliance hub was removed on 16 November 2026: send old links to the Labour Desk.
+  ...(isExport
+    ? {}
+    : {
+        async redirects() {
+          return [{ source: "/labour-desk/compliance", destination: "/labour-desk", permanent: true }]
+        },
+      }),
   ...(output === "export" || output === "standalone" ? { output } : {}),
   ...(isExport ? { trailingSlash: true } : {}),
   images: {

@@ -4,9 +4,9 @@ import { useRef, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { saveSiteSetting, type ActionResult } from "@/app/admin/actions"
-import type { Compliance, Conditions, Contact, SiteSettingName } from "@/lib/admin/site-settings"
+import type { Conditions, Contact, SiteSettingName } from "@/lib/admin/site-settings"
 import { cn } from "@/lib/utils"
-import { AutoGrow, Switch, propertyInput } from "./fields"
+import { AutoGrow, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { Callout, WorkspaceHeader, buttonClass } from "./ui"
 import { ArrowDown, ArrowSquareOut, ArrowUp, CaretRight, Lock, Plus, Trash } from "./icons"
@@ -398,116 +398,6 @@ export function ConditionsEditor({ initial, canEdit }: { initial: Conditions; ca
           onClick={() => setGroups([...v.groups, { id: slugId(`group-${v.groups.length + 1}`, v.groups.map((g) => g.id)), title: "", intro: "", items: [{ label: "", value: "", note: "" }] }])}
         />
       )}
-    </Frame>
-  )
-}
-
-/* ------------------------------------------------------------ compliance guide */
-
-const groupTitles: Record<Compliance["items"][number]["group"], string> = {
-  labour: "Labour law",
-  tax: "Payroll taxes and levies",
-  licensing: "Licensing and data",
-}
-
-export function ComplianceEditor({ initial, canEdit }: { initial: Compliance; canEdit: boolean }) {
-  const { value, setValue, result, pending, dirty, save, banner } = useSetting("compliance", initial, canEdit)
-  const items = value.items
-  const setItems = (next: Compliance["items"]) => setValue({ items: next })
-  const edit = (i: number, patch: Partial<Compliance["items"][number]>) => setItems(items.map((x, j) => (j === i ? { ...x, ...patch } : x)))
-  return (
-    <Frame
-      title="Compliance hub"
-      description="The rules beyond the industry agreement, shown on the Labour Desk. Labour law and payroll obligations only: business tax and licensing are HAZ's side. Only mark a rate verified once it has been checked with the official body (NSSA, ZIMRA, ZIMDEF)."
-      viewHref="/labour-desk/compliance"
-      canEdit={canEdit}
-      dirty={dirty}
-      pending={pending}
-      result={result}
-      bannerRef={banner}
-      onSave={save}
-    >
-      {(Object.keys(groupTitles) as (keyof typeof groupTitles)[]).map((group) => (
-        <section key={group} aria-labelledby={`cg-${group}`} className="mb-14">
-          <h2 id={`cg-${group}`} className="mb-4 border-b border-ws-line pb-2 text-lg font-semibold">
-            {groupTitles[group]}
-          </h2>
-          <ol className="space-y-10">
-            {items.map((it, i) => {
-              if (it.group !== group) return null
-              const name = it.title.trim() || "this obligation"
-              const sameGroup = items.map((x, j) => (x.group === group ? j : -1)).filter((j) => j >= 0)
-              const pos = sameGroup.indexOf(i)
-              return (
-                <li key={it.id} className="border-b border-ws-line pb-8 last:border-b-0">
-                  <div className="flex items-start gap-2">
-                    <label htmlFor={`ci-${i}`} className="sr-only">Title</label>
-                    <input
-                      id={`ci-${i}`}
-                      value={it.title}
-                      onChange={(e) => edit(i, { title: e.target.value })}
-                      placeholder="Title, e.g. NSSA contributions"
-                      className="ws-doc-input min-w-0 flex-1 text-[1.25rem] font-semibold leading-tight"
-                    />
-                    {canEdit && (
-                      <BlockTools
-                        name={name}
-                        first={pos === 0}
-                        last={pos === sameGroup.length - 1}
-                        onMove={(by) => setItems(moveIn(items, i, sameGroup[pos + by] - i))}
-                        onRemove={() => setItems(items.filter((_, j) => j !== i))}
-                      />
-                    )}
-                  </div>
-                  <div className="mt-2 space-y-0.5">
-                    <Row label="What it means" htmlFor={`ci-${i}-body`}>
-                      <AutoGrow id={`ci-${i}-body`} value={it.body} onChange={(e) => edit(i, { body: e.target.value })} className={area} />
-                    </Row>
-                    <Row label="Key points" htmlFor={`ci-${i}-points`} hint="Optional. One per line.">
-                      <AutoGrow id={`ci-${i}-points`} value={it.points.join("\n")} onChange={(e) => edit(i, { points: e.target.value.split("\n") })} className={area} />
-                    </Row>
-                    <Row label="Rate" htmlFor={`ci-${i}-rate`} hint="Optional. Leave empty if there is no rate to show.">
-                      <input id={`ci-${i}-rate`} value={it.rate} onChange={(e) => edit(i, { rate: e.target.value })} className={input} />
-                    </Row>
-                    {it.rate && (
-                      <Row label="Rate checked">
-                        <Switch checked={it.verified} onChange={(on) => edit(i, { verified: on })} onLabel="Verified with the official body" offLabel="To be confirmed" />
-                      </Row>
-                    )}
-                    <Row label="Source" htmlFor={`ci-${i}-src`}>
-                      <input id={`ci-${i}-src`} value={it.sourceLabel} onChange={(e) => edit(i, { sourceLabel: e.target.value })} placeholder="e.g. Zimbabwe Revenue Authority" className={input} />
-                    </Row>
-                    <Row label="Source link" htmlFor={`ci-${i}-url`}>
-                      <input id={`ci-${i}-url`} value={it.sourceUrl} onChange={(e) => edit(i, { sourceUrl: e.target.value })} placeholder="https://" className={input} />
-                    </Row>
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-          {canEdit && (
-            <AddButton
-              label={`Add to ${groupTitles[group].toLowerCase()}`}
-              onClick={() =>
-                setItems([
-                  ...items,
-                  {
-                    id: slugId(`${group}-item`, items.map((x) => x.id)),
-                    group,
-                    title: "",
-                    body: "",
-                    points: [],
-                    rate: "",
-                    verified: false,
-                    sourceLabel: "",
-                    sourceUrl: "",
-                  },
-                ])
-              }
-            />
-          )}
-        </section>
-      ))}
     </Frame>
   )
 }

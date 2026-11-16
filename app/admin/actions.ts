@@ -523,12 +523,11 @@ export async function saveMembershipCategories(input: z.input<typeof categoriesI
   return { ok: true, message: "Saved. The Membership page shows the changes." }
 }
 
-/* ------------------------------------------------------------ contact details, conditions, compliance (admins) */
+/* ------------------------------------------------------------ contact details, conditions (admins) */
 
 const settingLabels = {
   contact: "Contact details saved. The website shows them everywhere, including the legal pages.",
   conditions: "Saved. The Conditions summary on the Labour Desk is updated.",
-  compliance: "Saved. The Compliance hub on the Labour Desk is updated.",
 } as const
 
 /** Saves one of the site-wide records. Admins only: contact details, figures and legal obligations. */

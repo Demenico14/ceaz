@@ -11,7 +11,7 @@ import { LinkCard } from "@/components/site/link-card"
 import { Reveal } from "@/components/site/reveal"
 import { ServicesList } from "@/components/site/services-list"
 import { PartnersStrip } from "@/components/site/partners-strip"
-import { NewsCard } from "@/components/site/news-card"
+import { NewsRow, NewsTeaser } from "@/components/site/news-story"
 import { FacebookFeed } from "@/components/site/facebook-feed"
 import { ButtonLink } from "@/components/site/button-link"
 import { CtaBand } from "@/components/site/cta-band"
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const quickIcons = { ClipboardText, Signpost, Bank, Mail }
 
 export default async function HomePage() {
-  const latest = (await getNews()).slice(0, 2)
+  const [first, ...others] = (await getNews()).slice(0, 4)
   return (
     <>
       <HomeHero />
@@ -99,11 +99,14 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_400px]">
           <div>
             <SectionHeading id="latest-news" title="Latest from CEAZ" />
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {latest.map((n) => (
-                <NewsCard key={n.slug} item={n} />
-              ))}
-            </div>
+            {first && <NewsTeaser item={first} large />}
+            {others.length > 0 && (
+              <div className="mt-8 divide-y divide-border border-t border-border">
+                {others.map((n) => (
+                  <NewsRow key={n.slug} item={n} />
+                ))}
+              </div>
+            )}
             <div className="mt-8">
               <ButtonLink href="/news" variant="text">
                 All news

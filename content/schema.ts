@@ -41,6 +41,10 @@ export const newsSchema = z.object({
   excerpt: z.string().trim().min(20, "Add a one- or two-sentence summary"),
   /** Markdown: paragraphs, ## headings, lists, bold, italics and links. */
   body: z.string().trim().min(1, "Add the story"),
+  /** Optional lead photo: an uploaded image address, or /images/… */
+  image: z.string().trim().min(1).nullish(),
+  imageCaption: z.string().trim().nullish(),
+  imageCredit: z.string().trim().nullish(),
   isSample: z.boolean().optional(),
 })
 export type NewsItem = z.output<typeof newsSchema> & { slug: string }

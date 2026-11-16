@@ -13,7 +13,7 @@ import { getContact } from "@/content/site-settings"
 export const metadata = pageMetadata({
   title: "Labour Desk: HR guidance for catering employers",
   description:
-    "Agreements, wages, conditions, compliance guides and NEC portals for HR managers in Zimbabwe's catering and hospitality industry.",
+    "Agreements, wages, conditions and NEC portals for HR managers in Zimbabwe's catering and hospitality industry.",
   path: "/labour-desk",
 })
 
@@ -26,7 +26,7 @@ export default async function LabourDeskPage() {
         title="Labour Desk"
         photo={photos.hrDocuments}
         breadcrumbs={[{ label: "Labour Desk" }]}
-        intro={<p>The industry agreement, wages, conditions and compliance guides, in plain English.</p>}
+        intro={<p>The industry agreement, wages and conditions, in plain English.</p>}
       />
       <WageScheduleBanner />
 

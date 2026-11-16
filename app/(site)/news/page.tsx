@@ -2,7 +2,7 @@ import { getNews } from "@/content/news"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
-import { NewsList } from "@/components/site/news-list"
+import { NewsList, NewsRuleHeading } from "@/components/site/news-list"
 import { FacebookFeed } from "@/components/site/facebook-feed"
 import { ButtonLink } from "@/components/site/button-link"
 
@@ -25,17 +25,18 @@ export default async function NewsPage() {
           Events and training
         </ButtonLink>
       </PageHero>
-      <Section>
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-[1fr_auto]">
-          <h2 className="sr-only">Latest news</h2>
-          <NewsList items={items} />
-          <aside className="lg:w-[420px]" aria-labelledby="fb-title">
-            <h2 id="fb-title" className="mb-6 text-xl font-semibold">
-              On Facebook
-            </h2>
-            <FacebookFeed />
-          </aside>
-        </div>
+      <Section className="pt-12 lg:pt-16">
+        <NewsList
+          items={items}
+          aside={
+            <aside aria-labelledby="fb-title" className="min-w-0">
+              <NewsRuleHeading id="fb-title" className="mb-6">
+                On Facebook
+              </NewsRuleHeading>
+              <FacebookFeed />
+            </aside>
+          }
+        />
       </Section>
     </>
   )

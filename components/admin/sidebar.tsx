@@ -30,7 +30,6 @@ import {
   Tag,
   Newspaper,
   Question,
-  ShieldCheck,
   SignOut,
   User,
   X,
@@ -68,7 +67,6 @@ const sections: { title: string; items: Item[] }[] = [
       { href: "/admin/documents", label: "CBA library", Icon: Books },
       { href: "/admin/wages", label: "Wages", Icon: Coins },
       { href: "/admin/conditions", label: "Conditions", Icon: ClipboardText, adminOnly: true },
-      { href: "/admin/compliance", label: "Compliance", Icon: ShieldCheck, adminOnly: true },
     ],
   },
 ]

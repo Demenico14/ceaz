@@ -81,22 +81,12 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 | | Confirm each partnership (NEC Catering, HAZ, TBCZ, ROAZ) and the wording of each relationship |
 | | Confirm that CEAZ is a member of TBCZ, and that TBCZ is the former Zimbabwe Council of Tourism (ZCT). The site shows them as one body |
 | | Website links for HAZ and ROAZ (they link to their TBCZ directory profiles for now). TBCZ links to tbcz.co.zw |
-| | Logo permission (NEC Catering, HAZ, TBCZ, ROAZ) was confirmed to the web team on 15 November 2026: keep a copy of each partner's written permission on file |
-| | **Do not add EMCOZ** unless CEAZ confirms an affiliation |
+| | Logo permission (NEC Catering, HAZ, TBCZ, ROAZ, EMCOZ) was confirmed to the web team on 15 November 2026: keep a copy of each partner's written permission on file |
+| | EMCOZ added 16 November 2026 (CEAZ is an affiliated sub-sector); keep a copy of EMCOZ's logo permission on file |
 
-## 8. Compliance hub (`content/compliance.ts`)
+## 8. Compliance hub
 
-Rates must be checked against the primary body before they are shown. Then set `verified: true`.
-
-| | Item |
-|---|---|
-| | NSSA contribution rates and earnings ceiling (verify with NSSA) |
-| | PAYE bands and AIDS levy (verify with ZIMRA) |
-| | ZIMDEF levy rate and the ZIMDEF website address |
-| | ZTA tourism levy rate |
-| | POTRAZ licence tiers and fees |
-| | Link to the gazetted SI 191 of 2024 (retrenchment) |
-| | Check all external links still work (NSSA, ZIMRA, ZTA, POTRAZ, Veritas) |
+Removed on 16 November 2026: CEAZ asked for only the information it supplied. Old links go to the Labour Desk.
 
 ## 9. News and events (`content/news.ts`, `content/events.ts`)
 

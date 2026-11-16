@@ -96,7 +96,7 @@ export default async function ConditionsPage() {
           </p>
         </Notice>
       </Section>
-      <RelatedLinks items={[relatedPages.wages, relatedPages.cba, relatedPages.compliance, relatedPages.faqs]} />
+      <RelatedLinks items={[relatedPages.wages, relatedPages.cba, relatedPages.covered, relatedPages.faqs]} />
     </>
   )
 }

@@ -18,7 +18,6 @@ const staticRoutes = [
   "/labour-desk/cba-library",
   "/labour-desk/wages",
   "/labour-desk/conditions",
-  "/labour-desk/compliance",
   "/faqs",
   "/membership",
   "/news",

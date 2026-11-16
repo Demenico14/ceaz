@@ -21,6 +21,13 @@ const optionalUrl = optional.refine(
   (v) => v === null || /^(https?:\/\/|\/(?!\/))/.test(v),
   "Use a full web address starting https://",
 )
+/** A photo uploaded through the dashboard (images bucket), or one of the site's own images. */
+const optionalPhoto = optional.refine((v) => {
+  if (v === null) return true
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")
+  if (base && v.startsWith(`${base}/storage/v1/object/public/images/`)) return true
+  return /^\/images\/[\w./-]+$/.test(v) && !v.includes("..")
+}, "Upload the photo here; links to photos on other websites can't be used.")
 const bool = z.union([z.boolean(), z.enum(["true", "false"]).transform((v) => v === "true")])
 const title = z.string().trim().min(5, "Add a title of at least 5 characters").max(160, "Keep the title under 160 characters")
 
@@ -32,6 +39,9 @@ export const entrySchemas = {
     category: z.enum(newsCategories, { error: "Choose a category" }),
     excerpt: z.string().trim().min(20, "Add a one- or two-sentence summary (at least 20 characters)"),
     body: z.string().trim().min(1, "Write the story"),
+    image_url: optionalPhoto,
+    image_caption: optional.refine((v) => v === null || v.length <= 300, "Keep the caption under 300 characters"),
+    image_credit: optional.refine((v) => v === null || v.length <= 120, "Keep the credit under 120 characters"),
     is_sample: bool.default(false),
   }),
   events: z.object({

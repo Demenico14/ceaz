@@ -19,7 +19,6 @@ import {
   ClipboardText,
   Newspaper,
   Question,
-  ShieldCheck,
   User,
 } from "@/components/admin/icons"
 
@@ -129,7 +128,6 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { href: "/admin/documents", label: "CBA library", note: `${docsLive.count ?? 0} documents`, Icon: Books },
     { href: "/admin/wages", label: "Wages", note: current ? `In force from ${shortDate(current.effective_from)}` : "None live", Icon: Coins },
     { href: "/admin/conditions", label: "Conditions", note: "Hours, leave, NEC levies", Icon: ClipboardText },
-    { href: "/admin/compliance", label: "Compliance", note: "Labour law, NSSA, PAYE, ZIMDEF", Icon: ShieldCheck },
   ]
 
   const labels = { news: "News", events: "Events", documents: "CBA library" } as const

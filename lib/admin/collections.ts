@@ -72,6 +72,22 @@ export const collections: Record<Collection["key"], Collection> = {
         hint: "One or two sentences for the news list and search results.",
       },
       {
+        name: "image_url",
+        label: "Photo",
+        kind: "file",
+        bucket: "images",
+        accept: "image/jpeg,image/png,image/webp",
+        hint: "Optional. Shown at the top of the story and in news lists. Landscape works best (at least 1600px wide).",
+      },
+      {
+        name: "image_caption",
+        label: "Photo caption",
+        kind: "text",
+        placeholder: "What the photo shows",
+        hint: "Optional. Describe what is in the photo; also read out to people using screen readers.",
+      },
+      { name: "image_credit", label: "Photo credit", kind: "text", placeholder: "e.g. CEAZ, or the photographer's name" },
+      {
         name: "is_sample",
         label: "Sample",
         kind: "boolean",

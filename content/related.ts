@@ -21,11 +21,6 @@ export const relatedPages = {
     title: "CBA library",
     description: "The industry's agreements, amendments, policies and NEC circulars.",
   },
-  compliance: {
-    href: "/labour-desk/compliance",
-    title: "Compliance guides",
-    description: "Labour law, retrenchment, NSSA, PAYE and ZIMDEF.",
-  },
   covered: {
     href: "/who-is-covered",
     title: "Who is covered?",

@@ -4,10 +4,11 @@ import { photos } from "@/content/images"
 
 /** Where each uploaded file is used on the website, keyed by its public address. */
 export async function mediaUsage(supabase: SupabaseClient) {
-  const [docs, leaders, categories] = await Promise.all([
+  const [docs, leaders, categories, news] = await Promise.all([
     supabase.from("documents").select("id, title, file_url").not("file_url", "is", null),
     supabase.from("leaders").select("id, name, photo_url").not("photo_url", "is", null),
     supabase.from("membership_categories").select("name, photo").not("photo", "is", null),
+    supabase.from("news").select("id, title, image_url").not("image_url", "is", null),
   ])
   const map = new Map<string, { label: string; href: string }[]>()
   const add = (url: string | null, label: string, href: string) => {
@@ -17,6 +18,7 @@ export async function mediaUsage(supabase: SupabaseClient) {
   for (const d of docs.data ?? []) add(d.file_url, `CBA library: ${d.title}`, `/admin/documents/${d.id}`)
   for (const l of leaders.data ?? []) add(l.photo_url, `Leadership: ${l.name}`, `/admin/leadership/${l.id}`)
   for (const c of categories.data ?? []) add(c.photo, `Membership fees: ${c.name}`, "/admin/membership-fees")
+  for (const n of news.data ?? []) add(n.image_url, `News: ${n.title}`, `/admin/news/${n.id}`)
   return map
 }
 
