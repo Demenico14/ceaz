@@ -24,6 +24,7 @@ type Item = { id: string; group: string; title: string; detail?: string; href: s
 const pages = (isAdmin: boolean) =>
   [
     ["Home", "/admin"],
+    ["Settings", "/admin/settings", "account tour password two-step people audit contact legal"],
     ["Applications", "/admin/applications"],
     ["Messages", "/admin/messages"],
     ["Contacts", "/admin/contacts"],
@@ -35,6 +36,9 @@ const pages = (isAdmin: boolean) =>
     ["FAQs", "/admin/faqs"],
     ["Leadership", "/admin/leadership", "president executive secretariat"],
     ["Legal pages", "/admin/legal", "privacy terms cookies"],
+    ["Conditions summary", "/admin/conditions", "hours overtime leave levies nec deductions exemptions"],
+    ["Compliance hub", "/admin/compliance", "nssa paye zimra zimdef zta potraz vat tax"],
+    ["Contact details", "/admin/contact-details", "phone email address office hours dpo potraz licence map"],
     ...(isAdmin
       ? [
           ["People", "/admin/people"],

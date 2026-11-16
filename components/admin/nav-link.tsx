@@ -10,14 +10,18 @@ export function NavLink({
   exact = false,
   children,
   onNavigate,
+  also = [],
 }: {
   href: string
   exact?: boolean
+  /** Other sections that count as this entry (e.g. People counts as Settings). */
+  also?: string[]
   children: React.ReactNode
   onNavigate?: () => void
 }) {
   const path = usePathname()
-  const current = exact ? path === href : path === href || path.startsWith(`${href}/`)
+  const under = (h: string) => path === h || path.startsWith(`${h}/`)
+  const current = exact ? path === href : under(href) || also.some(under)
   return (
     <Link
       href={href}

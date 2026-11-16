@@ -4,6 +4,9 @@ import { staffClient } from "@/lib/supabase/server"
 import { WorkspaceHeader } from "@/components/admin/ui"
 import { PeopleManager, type Person } from "@/components/admin/people-manager"
 import { RoleTable } from "@/components/admin/role-table"
+import { SettingsCrumb } from "@/components/admin/settings-crumb"
+import { Callout } from "@/components/admin/ui"
+import { Warning } from "@/components/admin/icons"
 
 export const metadata: Metadata = { title: "People" }
 
@@ -43,10 +46,17 @@ export default async function PeoplePage() {
 
   return (
     <>
+      <SettingsCrumb />
       <WorkspaceHeader
         title="People"
         description="Who can open the dashboard. Editors write drafts and ask for them to be published; admins publish, change what's live, delete things and manage people."
       />
+      {people.filter((p) => p.role === "admin" && !p.revoked).length < 2 && (
+        <Callout icon={Warning} tone="wait" className="mb-6">
+          <strong className="font-semibold">You&rsquo;re the only admin.</strong> Make a second person an admin, so someone can
+          revoke access, reset two-step sign-in and publish if you&rsquo;re away or leave CEAZ.
+        </Callout>
+      )}
       <PeopleManager people={people} meId={me.id} serviceEnabled={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
       <RoleTable />
     </>

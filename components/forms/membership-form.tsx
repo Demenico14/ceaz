@@ -5,7 +5,6 @@ import Link from "next/link"
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "@/components/site/icons"
 import { submitMembership } from "@/app/actions/membership"
 import { classOptions, heardAboutOptions, sectorOptions } from "@/content/membership"
-import { site } from "@/content/site"
 import { membershipSchema } from "@/lib/schemas/membership"
 import { HONEYPOT_FIELD } from "@/lib/schemas/common"
 import { Turnstile } from "./turnstile"
@@ -57,7 +56,7 @@ function optionLabel(options: readonly { value: string; label: string }[], value
   return options.find((o) => o.value === value)?.label ?? value
 }
 
-export function MembershipForm() {
+export function MembershipForm({ accountsEmail }: { accountsEmail: string }) {
   const [step, setStep] = useState(0)
   const [summary, setSummary] = useState<Record<string, string>>({})
   const progressRef = useRef<HTMLParagraphElement>(null)
@@ -117,8 +116,8 @@ export function MembershipForm() {
         )}
         <p className="leading-relaxed text-foreground/85">
           CEAZ will review your details and contact you. For invoices and payment, email{" "}
-          <a href={`mailto:${site.emails.accounts}`} className="text-primary underline underline-offset-4">
-            {site.emails.accounts}
+          <a href={`mailto:${accountsEmail}`} className="text-primary underline underline-offset-4">
+            {accountsEmail}
           </a>
           .
         </p>

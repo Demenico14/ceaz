@@ -3,6 +3,7 @@ import Link from "next/link"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { StatusPill, WorkspaceHeader, shortDate } from "@/components/admin/ui"
+import { SettingsCrumb } from "@/components/admin/settings-crumb"
 
 export const metadata: Metadata = { title: "Legal pages" }
 
@@ -15,6 +16,7 @@ export default async function LegalListPage() {
   const rows = [...(data ?? [])].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug))
   return (
     <>
+      <SettingsCrumb />
       <WorkspaceHeader
         title="Legal pages"
         description={

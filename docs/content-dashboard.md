@@ -30,7 +30,11 @@ Security details and the settings CEAZ must switch on: [security-audit.md](secur
 | **FAQs** | Edit questions and answers in place, reorder them, save once |
 | **Leadership** | Sections (President, Executive committee, Secretariat, and any you add) with their people and photos, plus the President's quote. Click a heading to rename it; **Add a section** at the bottom adds one; each section's **⋯** menu moves it up or down or deletes it (admins; deleting also removes its people). The President section can be renamed but not deleted. A new section shows on the website once it has someone in it |
 | **Legal pages** | Privacy notice, terms of use and cookie notice, section by section |
-| **People** (admins) | **Add people** (email invitation), set their role, and from each row's **⋯** menu: reset two-step sign-in, **Revoke access** (keeps the account and history; restore any time) or remove the account. The dashboard always keeps at least one admin with access |
+| **Conditions** (admins edit) | The Labour Desk conditions summary: groups such as Hours and overtime, Leave or NEC levies, each with rows of condition, value and note; plus the Statutory Instrument it is based on |
+| **Compliance** (admins edit) | The Compliance hub: obligations under Labour law, Tax and levies, and Licensing and data, each with an explanation, key points, an optional rate (marked verified only once checked with the official body) and a source link |
+| **Contact details** (admins edit) | Emails, phone numbers, address, map, office hours, the Data Protection Officer and the POTRAZ licence number. Used in the footer, Contact page, Membership page, search results and the legal pages ({{DPO name}}, {{DPO email}}, {{POTRAZ licence}}, {{address}}, {{email}}, {{phone}} fill in automatically). The dashboard sign-in screen keeps the built-in details |
+| **Settings** | One place for Contact details, Legal pages, People and the Audit log (the last two for admins), plus your account and **Take the tour again** |
+| **People** (admins, in Settings) | **Add people** (email invitation), set their role, and from each row's **⋯** menu: reset two-step sign-in, **Revoke access** (keeps the account and history; restore any time) or remove the account. The dashboard always keeps at least one admin with access |
 | **Audit log** (admins) | Every change: who, what, when. Written by the database; it can't be edited or deleted |
 
 Long lists (applications, messages, contacts, news, events, CBA library, audit log) show 10 at a time, with Previous and Next underneath.
@@ -45,6 +49,17 @@ Roles (enforced by the database, not just the screens):
   schedule current, deleting, managing people and the audit log. Drafts waiting
   for them appear under **Ready to publish** on Home and in each list.
 - The full table is on the **People** page.
+
+First sign-in: choose a password, set up two-step sign-in (a "Getting started"
+strip shows the steps), then a short tour of the dashboard written for your
+role. Skip it any time; take it again from **Settings**.
+
+When someone leaves: another admin opens **Settings → People**, presses **⋯**
+beside their name and chooses **Revoke access** (it takes effect on their next
+click; their past work stays in the audit log). **Remove from dashboard**
+deletes the account entirely. The dashboard always keeps at least one admin,
+so keep two: if the only admin leaves, nobody can revoke their access from the
+dashboard and it has to be done in Supabase.
 
 Getting around (works like Notion):
 - **Search** (top of the sidebar, or ⌘K / Ctrl K anywhere): type a title, a
@@ -93,6 +108,11 @@ In Supabase → Authentication:
    - Reset password: `{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/admin/set-password`
 
    (Links using the default templates also work, via /admin/auth/welcome.)
+
+   Ready-made, branded versions: copy the whole of `docs/email-templates/invite.html`
+   into *Invite user* (subject: "You're invited to the CEAZ dashboard") and
+   `docs/email-templates/reset-password.html` into *Reset password* (subject:
+   "Reset your CEAZ dashboard password"). They already use the links above.
 4. **SMTP**: Supabase's built-in email sends only a few messages an hour. Before
    launch, set up custom SMTP (e.g. the CEAZ mail provider) so invitations and
    resets arrive reliably.

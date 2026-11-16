@@ -17,8 +17,9 @@ import {
   CalendarBlank,
   CaretDoubleLeft,
   CaretDoubleRight,
+  ClipboardText,
+  Gear,
   EnvelopeSimple,
-  ClockCounterClockwise,
   Coins,
   House,
   IdentificationCard,
@@ -29,23 +30,39 @@ import {
   Tag,
   Newspaper,
   Question,
-  Scales,
+  ShieldCheck,
   SignOut,
-  UsersThree,
   User,
   X,
 } from "./icons"
 
-const content = [
-  { href: "/admin/news", label: "News", Icon: Newspaper },
-  { href: "/admin/events", label: "Events", Icon: CalendarBlank },
-  { href: "/admin/documents", label: "CBA library", Icon: Books },
-  { href: "/admin/wages", label: "Wages", Icon: Coins },
-  { href: "/admin/membership-fees", label: "Membership fees", Icon: Tag, adminOnly: true },
-  { href: "/admin/faqs", label: "FAQs", Icon: Question },
-  { href: "/admin/leadership", label: "Leadership", Icon: User },
-  { href: "/admin/legal", label: "Legal pages", Icon: Scales, adminOnly: true },
-] as { href: string; label: string; Icon: typeof Newspaper; adminOnly?: boolean }[]
+type Item = { href: string; label: string; Icon: typeof Newspaper; adminOnly?: boolean }
+
+/** The website's pages, grouped as visitors meet them. */
+const sections: { title: string; items: Item[] }[] = [
+  {
+    title: "Content",
+    items: [
+      { href: "/admin/news", label: "News", Icon: Newspaper },
+      { href: "/admin/events", label: "Events", Icon: CalendarBlank },
+      { href: "/admin/faqs", label: "FAQs", Icon: Question },
+      { href: "/admin/leadership", label: "Leadership", Icon: User },
+      { href: "/admin/membership-fees", label: "Membership fees", Icon: Tag, adminOnly: true },
+    ],
+  },
+  {
+    title: "Labour Desk",
+    items: [
+      { href: "/admin/documents", label: "CBA library", Icon: Books },
+      { href: "/admin/wages", label: "Wages", Icon: Coins },
+      { href: "/admin/conditions", label: "Conditions", Icon: ClipboardText, adminOnly: true },
+      { href: "/admin/compliance", label: "Compliance", Icon: ShieldCheck, adminOnly: true },
+    ],
+  },
+]
+
+/** Pages that live inside Settings. */
+const settingsPages = ["/admin/contact-details", "/admin/legal", "/admin/people", "/admin/activity"]
 
 /** True on wide screens (lg and up), where the sidebar is always shown. */
 const WIDE = "(min-width: 1024px)"
@@ -219,6 +236,11 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
               <House className={icon} aria-hidden /> Home
             </NavLink>
           </li>
+          <li>
+            <NavLink href="/admin/settings" also={settingsPages} onNavigate={close}>
+              <Gear className={icon} aria-hidden /> Settings
+            </NavLink>
+          </li>
         </ul>
 
         {favourites.length > 0 && (
@@ -266,9 +288,11 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           </li>
         </ul>
 
-        <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Content</p>
+        {sections.map((section) => (
+          <div key={section.title}>
+        <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">{section.title}</p>
         <ul className="space-y-0.5">
-          {content.map(({ href, label, Icon, adminOnly }) => (
+          {section.items.map(({ href, label, Icon, adminOnly }) => (
             <li key={href}>
               <NavLink href={href} onNavigate={close}>
                 <Icon className={icon} aria-hidden /> {label}
@@ -282,24 +306,9 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
             </li>
           ))}
         </ul>
+          </div>
+        ))}
 
-        {staff.role === "admin" && (
-          <>
-            <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Admin</p>
-            <ul className="space-y-0.5">
-              <li>
-                <NavLink href="/admin/people" onNavigate={close}>
-                  <UsersThree className={icon} aria-hidden /> People
-                </NavLink>
-              </li>
-              <li>
-                <NavLink href="/admin/activity" onNavigate={close}>
-                  <ClockCounterClockwise className={icon} aria-hidden /> Audit log
-                </NavLink>
-              </li>
-            </ul>
-          </>
-        )}
 
         </div>
         <div className="shrink-0 space-y-0.5 border-t border-ws-line pt-3">

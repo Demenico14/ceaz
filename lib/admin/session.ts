@@ -13,6 +13,8 @@ export type Staff = {
   hasTwoFactor: boolean
   /** Signed in with password AND authenticator code this session (aal2). */
   verified: boolean
+  /** Has seen (or skipped) the first-time tour. */
+  onboarded: boolean
 }
 
 /**
@@ -34,7 +36,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const amr = (claims?.claims?.amr ?? []) as { method: string; timestamp: number }[]
   const signedInAt = Math.max(0, ...amr.filter((m) => m.method !== "totp").map((m) => m.timestamp))
   if (signedInAt && Date.now() / 1000 - signedInAt > MAX_SESSION_HOURS * 3600) return null
-  const { data: profile } = await supabase.from("profiles").select("full_name, role, revoked").eq("id", data.user.id).maybeSingle()
+  const { data: profile } = await supabase.from("profiles").select("full_name, role, revoked, onboarded_at").eq("id", data.user.id).maybeSingle()
   // No profile (never invited) or access revoked by an admin: no dashboard.
   if (!profile || profile.revoked) return null
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
@@ -46,6 +48,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
     role: profile.role as Role,
     hasTwoFactor,
     verified: hasTwoFactor && aal?.currentLevel === "aal2",
+    onboarded: Boolean(profile.onboarded_at),
   }
 })
 

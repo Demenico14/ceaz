@@ -13,11 +13,11 @@ import type { Block } from "./schema"
 export type LegalSection = { heading: string; blocks: Block[] }
 export type LegalDoc = { title: string; intro: string; lastUpdated: string; isDraft: boolean; sections: LegalSection[] }
 
-const dpo = site.dataProtectionOfficer
+const dpo = { name: "{{DPO name}}", email: "{{DPO email}}" }
 const UPDATED = "2026-11-15"
 const p = (text: string): Block => ({ type: "p", text })
 const ul = (...items: string[]): Block => ({ type: "ul", items })
-const address = [...site.address.lines, site.address.city, site.address.country].join(", ")
+const address = "{{address}}"
 
 export const privacyNotice: LegalDoc = {
   title: "Privacy Policy",
@@ -42,9 +42,9 @@ export const privacyNotice: LegalDoc = {
         p(`CEAZ is the data controller in respect of personal information processed under this Policy. Our contact details are:`),
         ul(
           `Postal and physical address: ${address}`,
-          `Email: ${site.emails.general}`,
-          `Telephone: ${site.phones.join(", ")}`,
-          `Data controller licence issued by the Postal and Telecommunications Regulatory Authority of Zimbabwe (POTRAZ): ${site.potrazLicence}`,
+          "Email: {{email}}",
+          "Telephone: {{phone}}",
+          `Data controller licence issued by the Postal and Telecommunications Regulatory Authority of Zimbabwe (POTRAZ): {{POTRAZ licence}}`,
         ),
       ],
     },
@@ -350,7 +350,7 @@ export const terms: LegalDoc = {
     },
     {
       heading: "Contact",
-      blocks: [p(`Enquiries regarding these Terms may be addressed to ${site.emails.general} or in writing to ${address}.`)],
+      blocks: [p(`Enquiries regarding these Terms may be addressed to {{email}} or in writing to ${address}.`)],
     },
   ],
 }

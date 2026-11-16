@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { MapPin } from "@/components/site/icons"
-import { site } from "@/content/site"
 import { useConsent } from "@/lib/consent"
 
 /**
@@ -15,7 +14,7 @@ import { useConsent } from "@/lib/consent"
  */
 const SESSION_KEY = "ceaz_show_map"
 
-export function MapEmbed({ src, className }: { src: string; className?: string }) {
+export function MapEmbed({ src, address, className }: { src: string; address: string; className?: string }) {
   const consent = useConsent()
   const [loadOnce, setLoadOnce] = useState(false)
   useEffect(() => {
@@ -36,8 +35,7 @@ export function MapEmbed({ src, className }: { src: string; className?: string }
   }
   // Same place as the embed's pin (its "q"), falling back to the written address.
   const query =
-    new URL(src).searchParams.get("q") ??
-    [...site.address.lines.filter((l) => !l.startsWith("[")), site.address.city].join(", ")
+    new URL(src).searchParams.get("q") ?? address
   const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 
   if (consent === "accepted" || loadOnce) {

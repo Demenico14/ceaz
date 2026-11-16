@@ -1,5 +1,6 @@
 import { ExternalLink } from "@/components/site/icons"
-import { compliance, complianceGroups } from "@/content/compliance"
+import { complianceGroups } from "@/content/compliance"
+import { getCompliance } from "@/content/site-settings"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
@@ -18,7 +19,12 @@ export const metadata = pageMetadata({
   path: "/labour-desk/compliance",
 })
 
-export default function CompliancePage() {
+export default async function CompliancePage() {
+  const compliance = (await getCompliance()).items.map((c) => ({
+    ...c,
+    rate: c.rate ? { value: c.rate, verified: c.verified } : null,
+    source: { label: c.sourceLabel, url: c.sourceUrl || null },
+  }))
   return (
     <>
       <LongRead />
@@ -70,7 +76,7 @@ export default function CompliancePage() {
                         {c.title}
                       </h3>
                       <p className="leading-relaxed text-muted-foreground">{c.body}</p>
-                      {c.points && (
+                      {c.points.length > 0 && (
                         <ul className="mt-4 space-y-2 text-sm">
                           {c.points.map((p) => (
                             <li key={p} className="flex gap-3">

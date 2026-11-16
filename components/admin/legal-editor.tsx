@@ -54,6 +54,10 @@ export function LegalEditor({ slug, initial, canEdit }: { slug: string; initial:
         state={!canEdit ? "Read only" : pending ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
         crumbs={
           <>
+            <Link href="/admin/settings" className="rounded px-1 hover:bg-ws-hover hover:text-ws-ink">
+              Settings
+            </Link>
+            <CaretRight className="h-3.5 w-3.5" aria-hidden />
             <Link href="/admin/legal" className="rounded px-1 hover:bg-ws-hover hover:text-ws-ink">
               Legal pages
             </Link>
@@ -82,6 +86,12 @@ export function LegalEditor({ slug, initial, canEdit }: { slug: string; initial:
         </Callout>
       )}
 
+      <p className="mb-8 max-w-[62ch] text-[13px] leading-relaxed text-ws-muted">
+        Words in double braces fill in from <Link href="/admin/contact-details" className="underline underline-offset-4 hover:text-ws-ink">Contact details</Link>:{" "}
+        <code className="text-ws-ink">{"{{DPO name}}"}</code>, <code className="text-ws-ink">{"{{DPO email}}"}</code>,{" "}
+        <code className="text-ws-ink">{"{{POTRAZ licence}}"}</code>, <code className="text-ws-ink">{"{{address}}"}</code>,{" "}
+        <code className="text-ws-ink">{"{{email}}"}</code> and <code className="text-ws-ink">{"{{phone}}"}</code>.
+      </p>
       <fieldset disabled={!canEdit} className="m-0 min-w-0 border-0 p-0">
 
       <label htmlFor="legal-title" className="sr-only">

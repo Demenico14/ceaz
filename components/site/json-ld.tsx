@@ -1,4 +1,5 @@
 import { site } from "@/content/site"
+import { getContact } from "@/content/site-settings"
 
 const base = site.url.replace(/\/$/, "")
 
@@ -17,7 +18,8 @@ export function JsonLd({ data }: { data: object }) {
  * including a search action that points at the CBA library's search (?q=).
  * Only confirmed details are included.
  */
-export function OrganizationJsonLd() {
+export async function OrganizationJsonLd() {
+  const contact = await getContact()
   const organisation = {
     "@type": "Organization",
     "@id": `${base}/#organization`,
@@ -25,30 +27,30 @@ export function OrganizationJsonLd() {
     alternateName: site.shortName,
     url: base,
     logo: { "@type": "ImageObject", url: `${base}/brand/icon-512.png`, width: 512, height: 512 },
-    email: site.emails.general,
+    email: contact.emails.general,
     description: site.description,
     areaServed: { "@type": "Country", name: "Zimbabwe" },
-    ...(site.phones[0] && !site.phones[0].startsWith("[") ? { telephone: site.phones[0] } : {}),
+    ...(contact.phones[0] && !contact.phones[0].startsWith("[") ? { telephone: contact.phones[0] } : {}),
     address: {
       "@type": "PostalAddress",
-      streetAddress: site.address.lines.filter((l) => !l.startsWith("[")).join(", "),
-      addressLocality: site.address.city,
+      streetAddress: contact.address.lines.filter((l) => !l.startsWith("[")).join(", "),
+      addressLocality: contact.address.city,
       addressCountry: "ZW",
     },
     contactPoint: [
       {
         "@type": "ContactPoint",
         contactType: "general enquiries",
-        email: site.emails.general,
-        ...(site.phones[0] && !site.phones[0].startsWith("[") ? { telephone: site.phones[0] } : {}),
+        email: contact.emails.general,
+        ...(contact.phones[0] && !contact.phones[0].startsWith("[") ? { telephone: contact.phones[0] } : {}),
         hoursAvailable: {
           "@type": "OpeningHoursSpecification",
-          dayOfWeek: site.openingHours.days,
-          opens: site.openingHours.opens,
-          closes: site.openingHours.closes,
+          dayOfWeek: contact.openingHours.days,
+          opens: contact.openingHours.opens,
+          closes: contact.openingHours.closes,
         },
       },
-      { "@type": "ContactPoint", contactType: "membership and fees", email: site.emails.accounts },
+      { "@type": "ContactPoint", contactType: "membership and fees", email: contact.emails.accounts },
     ],
     ...(site.social.facebook ? { sameAs: [site.social.facebook] } : {}),
   }

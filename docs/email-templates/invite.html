@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>You're invited to the CEAZ dashboard</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f5f3ef;-webkit-text-size-adjust:100%;">
+    <!-- Preview text shown in the inbox list -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f5f3ef;">
+      Accept your invitation, choose a password and set up two-step sign-in. It takes about two minutes.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f3ef;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+            <!-- Header -->
+            <tr>
+              <td style="background-color:#5f0403;border-radius:14px 14px 0 0;padding:26px 32px;">
+                <img src="{{ .SiteURL }}/brand/ceaz-logo-white.png" width="140" height="43" alt="CEAZ" style="display:block;border:0;outline:none;text-decoration:none;height:auto;max-width:140px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;" />
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="background-color:#ffffff;padding:36px 32px 8px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;color:#2c2b29;">
+                <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700;color:#2c2b29;">
+                  You&rsquo;re invited to the CEAZ dashboard
+                </h1>
+                <p style="margin:0 0 14px;font-size:16px;line-height:1.6;">
+                  {{ if .Data.full_name }}Hello {{ .Data.full_name }},{{ else }}Hello,{{ end }}
+                </p>
+                <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">
+                  You&rsquo;ve been invited to help keep the Catering Employers&rsquo; Association of Zimbabwe website up to date,
+                  as {{ if eq .Data.role "admin" }}an <strong>admin</strong>{{ else }}an <strong>editor</strong>{{ end }}.
+                </p>
+
+                <!-- Button -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
+                  <tr>
+                    <td align="center" bgcolor="#5f0403" style="border-radius:10px;">
+                      <a href="{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;next=/admin/set-password"
+                        style="display:inline-block;padding:14px 28px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;line-height:1;color:#ffffff;text-decoration:none;border-radius:10px;">
+                        Accept invitation
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- What happens next -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f5f2;border-radius:10px;margin:0 0 24px;">
+                  <tr>
+                    <td style="padding:20px 22px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;">
+                      <p style="margin:0 0 12px;font-size:14px;font-weight:700;color:#2c2b29;">What happens next</p>
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td valign="top" style="padding:0 12px 10px 0;font-size:14px;font-weight:700;color:#5f0403;">1</td>
+                          <td style="padding:0 0 10px;font-size:14px;line-height:1.5;color:#2c2b29;">Choose a password (at least 12 characters, with a capital, a number and a symbol).</td>
+                        </tr>
+                        <tr>
+                          <td valign="top" style="padding:0 12px 10px 0;font-size:14px;font-weight:700;color:#5f0403;">2</td>
+                          <td style="padding:0 0 10px;font-size:14px;line-height:1.5;color:#2c2b29;">Set up two-step sign-in with an authenticator app. Install <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong> on your phone first.</td>
+                        </tr>
+                        <tr>
+                          <td valign="top" style="padding:0 12px 0 0;font-size:14px;font-weight:700;color:#5f0403;">3</td>
+                          <td style="padding:0;font-size:14px;line-height:1.5;color:#2c2b29;">Take a one-minute tour of the dashboard.</td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#686660;">
+                  This invitation works once and expires in 24 hours. If it has expired, ask the admin who invited you to send a new one.
+                </p>
+                <p style="margin:0 0 28px;font-size:13px;line-height:1.6;color:#686660;word-break:break-all;">
+                  Button not working? Copy this address into your browser:<br />
+                  <a href="{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;next=/admin/set-password" style="color:#5f0403;">{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;next=/admin/set-password</a>
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="background-color:#ffffff;border-top:1px solid #ebe9e5;border-radius:0 0 14px 14px;padding:20px 32px 28px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#686660;">
+                Not expecting this? You can ignore this email: no account is active until the invitation is accepted.<br />
+                Catering Employers&rsquo; Association of Zimbabwe &middot; No. 157 Paternoster Court, J. Chinamano Ave / 7th Street, Harare
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

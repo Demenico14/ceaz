@@ -12,6 +12,7 @@ const rows: { job: string; editor: boolean | string; admin: boolean | string }[]
   { job: "Make a wage schedule current", editor: false, admin: true },
   { job: "FAQs and leadership: edit and add", editor: true, admin: true },
   { job: "Legal pages, membership fees and the President's quote", editor: "Read only", admin: true },
+  { job: "Conditions, compliance and contact details", editor: "Read only", admin: true },
   { job: "Applications and messages: read, reply, set status", editor: true, admin: true },
   { job: "Delete anything", editor: false, admin: true },
   { job: "Add people, change roles, revoke access", editor: false, admin: true },

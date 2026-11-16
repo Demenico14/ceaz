@@ -5,9 +5,11 @@ import { Logo } from "./logo"
 import { FacebookLink } from "./facebook-link"
 import { Text } from "./text"
 import { CookieSettingsButton } from "./cookie-banner"
+import { getContact } from "@/content/site-settings"
 
 /** The template's dark four-column footer, rebuilt from content files. */
-export function SiteFooter() {
+export async function SiteFooter() {
+  const contact = await getContact()
   const year = new Date().getFullYear()
   return (
     <footer className="inverse bg-inverse-deep text-inverse-foreground">
@@ -21,23 +23,23 @@ export function SiteFooter() {
             <ul className="mt-4 text-[15px]">
               <li className="flex flex-wrap items-baseline gap-x-2">
                 <a
-                  href={`mailto:${site.emails.general}`}
+                  href={`mailto:${contact.emails.general}`}
                   className="inline-flex min-h-11 items-center text-inverse-muted hover:text-white hover:underline"
                 >
-                  {site.emails.general}
+                  {contact.emails.general}
                 </a>
                 <span className="text-sm text-inverse-muted/80">General</span>
               </li>
               <li className="flex flex-wrap items-baseline gap-x-2">
                 <a
-                  href={`mailto:${site.emails.accounts}`}
+                  href={`mailto:${contact.emails.accounts}`}
                   className="inline-flex min-h-11 items-center text-inverse-muted hover:text-white hover:underline"
                 >
-                  {site.emails.accounts}
+                  {contact.emails.accounts}
                 </a>
                 <span className="text-sm text-inverse-muted/80">Membership and fees</span>
               </li>
-              {site.phones.map((p) => (
+              {contact.phones.map((p) => (
                 <li key={p} className="flex min-h-11 items-center text-inverse-muted">
                   {p.startsWith("[") ? (
                     <Text value={p} />

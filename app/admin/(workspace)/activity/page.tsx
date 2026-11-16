@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { auditAreas, describeChanges } from "@/lib/admin/audit"
 import { EmptyState, WorkspaceHeader, buttonClass } from "@/components/admin/ui"
+import { SettingsCrumb } from "@/components/admin/settings-crumb"
 
 export const metadata: Metadata = { title: "Audit log" }
 
@@ -53,6 +54,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
+      <SettingsCrumb />
       <WorkspaceHeader
         title="Audit log"
         description="Every change to the website's content, membership applications and people: who made it and when. Entries can't be edited or deleted."

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { conditions, conditionsSource } from "@/content/conditions"
+import { getConditions } from "@/content/site-settings"
 import { getCurrentMainAgreement } from "@/content/documents"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
@@ -18,7 +18,10 @@ export const metadata = pageMetadata({
 })
 
 export default async function ConditionsPage() {
-  const currentMainAgreement = await getCurrentMainAgreement()
+  const [currentMainAgreement, { source: conditionsSource, groups: conditions }] = await Promise.all([
+    getCurrentMainAgreement(),
+    getConditions(),
+  ])
   return (
     <>
       <LongRead />
@@ -72,7 +75,7 @@ export default async function ConditionsPage() {
                 </div>
                 <dl className="divide-y divide-border border-y border-border">
                   {g.items.map((it) => (
-                    <div key={it.label} className="grid gap-1 py-5 sm:grid-cols-[220px_1fr] sm:gap-8">
+                    <div key={`${it.label}-${it.value}`} className="grid gap-1 py-5 sm:grid-cols-[220px_1fr] sm:gap-8">
                       <dt className="text-sm text-muted-foreground">{it.label}</dt>
                       <dd>
                         <span className="font-semibold text-xl">{it.value}</span>

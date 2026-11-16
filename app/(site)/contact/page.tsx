@@ -1,6 +1,6 @@
 import { photos } from "@/content/images"
 import { Clock, Mail, MapPin, Phone } from "@/components/site/icons"
-import { necCatering, site, telHref } from "@/content/site"
+import { necCatering, telHref } from "@/content/site"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section, SectionHeading } from "@/components/site/section"
@@ -8,6 +8,7 @@ import { ContactForm } from "@/components/forms/contact-form"
 import { MapEmbed } from "@/components/site/map-embed"
 import { FacebookLink } from "@/components/site/facebook-link"
 import { Text } from "@/components/site/text"
+import { getContact } from "@/content/site-settings"
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -16,7 +17,8 @@ export const metadata = pageMetadata({
   path: "/contact",
 })
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContact()
   return (
     <>
       <PageHero
@@ -40,8 +42,8 @@ export default function ContactPage() {
                 <li className="flex gap-4">
                   <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
                   <div>
-                    <a href={`mailto:${site.emails.general}`} className="text-primary underline underline-offset-4">
-                      {site.emails.general}
+                    <a href={`mailto:${contact.emails.general}`} className="text-primary underline underline-offset-4">
+                      {contact.emails.general}
                     </a>
                     <p className="text-sm text-muted-foreground">General enquiries</p>
                   </div>
@@ -50,15 +52,15 @@ export default function ContactPage() {
                   <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
                   <div>
                     <a
-                      href={`mailto:${site.emails.accounts}`}
+                      href={`mailto:${contact.emails.accounts}`}
                       className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
                     >
-                      {site.emails.accounts}
+                      {contact.emails.accounts}
                     </a>
                     <p className="text-sm text-muted-foreground">Membership and fees</p>
                   </div>
                 </li>
-                {site.phones.map((p) => (
+                {contact.phones.map((p) => (
                   <li key={p} className="flex gap-4">
                     <Phone aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
                     {p.startsWith("[") ? (
@@ -73,19 +75,19 @@ export default function ContactPage() {
                 <li className="flex gap-4">
                   <MapPin aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
                   <address className="not-italic">
-                    {site.address.lines.map((l) => (
+                    {contact.address.lines.map((l) => (
                       <span key={l} className="block">
                         <Text value={l} />
                       </span>
                     ))}
                     <span className="block">
-                      {site.address.city}, {site.address.country}
+                      {contact.address.city}, {contact.address.country}
                     </span>
                   </address>
                 </li>
                 <li className="flex gap-4">
                   <Clock aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
-                  <Text value={site.officeHours} />
+                  <Text value={contact.officeHours} />
                 </li>
               </ul>
               <div className="mt-8">
@@ -93,9 +95,10 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {site.mapEmbedUrl ? (
+            {contact.mapEmbedUrl ? (
               <MapEmbed
-                src={site.mapEmbedUrl}
+                src={contact.mapEmbedUrl}
+                address={[...contact.address.lines, contact.address.city].join(", ")}
                 className="aspect-[4/3] w-full overflow-hidden border border-border bg-muted"
               />
             ) : (

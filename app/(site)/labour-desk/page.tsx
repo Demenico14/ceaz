@@ -1,6 +1,6 @@
 import { photos } from "@/content/images"
 import { mainNav } from "@/content/navigation"
-import { necCatering, site, telHref } from "@/content/site"
+import { necCatering, telHref } from "@/content/site"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section, SectionHeading } from "@/components/site/section"
@@ -8,6 +8,7 @@ import { LinkCard } from "@/components/site/link-card"
 import { Reveal } from "@/components/site/reveal"
 import { WageScheduleBanner } from "@/components/site/wage-schedule-banner"
 import { ButtonLink } from "@/components/site/button-link"
+import { getContact } from "@/content/site-settings"
 
 export const metadata = pageMetadata({
   title: "Labour Desk: HR guidance for catering employers",
@@ -16,7 +17,8 @@ export const metadata = pageMetadata({
   path: "/labour-desk",
 })
 
-export default function LabourDeskPage() {
+export default async function LabourDeskPage() {
+  const contact = await getContact()
   const links = mainNav.find((g) => g.href === "/labour-desk")?.children?.filter((c) => c.href !== "/labour-desk") ?? []
   return (
     <>
@@ -79,8 +81,8 @@ export default function LabourDeskPage() {
             className="lg:mb-0"
           />
           <div className="flex flex-col gap-4 sm:flex-row lg:justify-end">
-            <ButtonLink href={telHref(site.phones[0])} arrow={false}>
-              Call {site.phones[0]}
+            <ButtonLink href={telHref(contact.phones[0])} arrow={false}>
+              Call {contact.phones[0]}
             </ButtonLink>
             <ButtonLink href="/contact" variant="outline">
               Send a query

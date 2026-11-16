@@ -1,7 +1,6 @@
 import { photos } from "@/content/images"
 import { applicationSteps, benefits, feesNote, membershipIntro } from "@/content/membership"
 import { getMembershipCategories } from "@/content/membership-fees"
-import { site } from "@/content/site"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section, SectionHeading } from "@/components/site/section"
@@ -11,6 +10,7 @@ import { Notice } from "@/components/site/notice"
 import { ButtonLink } from "@/components/site/button-link"
 import { MembershipForm } from "@/components/forms/membership-form"
 import { Photo } from "@/components/site/photo"
+import { getContact } from "@/content/site-settings"
 
 export const metadata = pageMetadata({
   title: "Join CEAZ: membership for catering employers",
@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
 })
 
 export default async function MembershipPage() {
-  const { categories, note } = await getMembershipCategories()
+  const [{ categories, note }, contact] = await Promise.all([getMembershipCategories(), getContact()])
   return (
     <>
       <PageHero
@@ -116,7 +116,7 @@ export default async function MembershipPage() {
         <div className="grid gap-12 lg:grid-cols-[1fr_340px] lg:gap-20">
           <div>
             <SectionHeading id="apply-title" title="Membership application" className="lg:mb-10" />
-            <MembershipForm />
+            <MembershipForm accountsEmail={contact.emails.accounts} />
           </div>
           <aside className="h-fit space-y-6 border border-border bg-muted p-6 lg:sticky lg:top-28 lg:p-8">
             <h3 className="font-semibold text-xl">Before you start</h3>
@@ -138,10 +138,10 @@ export default async function MembershipPage() {
             <div className="border-t border-border pt-6 text-sm">
               <p className="mb-2">Questions about fees or invoices?</p>
               <a
-                href={`mailto:${site.emails.accounts}`}
+                href={`mailto:${contact.emails.accounts}`}
                 className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
               >
-                {site.emails.accounts}
+                {contact.emails.accounts}
               </a>
             </div>
           </aside>

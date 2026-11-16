@@ -3,6 +3,7 @@ import { z } from "zod"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
 import { cookieNotice, privacyNotice, terms, type LegalDoc } from "./legal"
+import { fullAddress, getContact } from "./site-settings"
 import type { Block } from "./schema"
 
 /**
@@ -31,7 +32,32 @@ export function blocksToMarkdown(blocks: Block[]) {
     .join("\n\n")
 }
 
+/**
+ * Words in double braces are filled in from the contact details (Dashboard →
+ * Contact details), so the legal pages always show the current ones:
+ * {{DPO name}}, {{DPO email}}, {{POTRAZ licence}}, {{address}}, {{email}}, {{phone}}.
+ */
+export const legalTokens = ["DPO name", "DPO email", "POTRAZ licence", "address", "email", "phone"] as const
+
+async function fillTokens(page: LegalPageContent): Promise<LegalPageContent> {
+  const c = await getContact()
+  const values: Record<string, string> = {
+    "dpo name": c.dpo.name,
+    "dpo email": c.dpo.email,
+    "potraz licence": c.potrazLicence,
+    address: fullAddress(c),
+    email: c.emails.general,
+    phone: c.phones.join(", "),
+  }
+  const fill = (t: string) => t.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, k: string) => values[k.toLowerCase()] ?? m)
+  return { ...page, intro: fill(page.intro), sections: page.sections.map((s) => ({ heading: fill(s.heading), body: fill(s.body) })) }
+}
+
 export async function getLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
+  return fillTokens(await loadLegalPage(slug))
+}
+
+async function loadLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
   if (!supabaseConfigured()) {
     const doc = fallbacks[slug]
     return {

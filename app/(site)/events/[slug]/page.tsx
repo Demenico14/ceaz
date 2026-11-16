@@ -14,6 +14,7 @@ import { Text } from "@/components/site/text"
 import { ButtonLink } from "@/components/site/button-link"
 import { JsonLd } from "@/components/site/json-ld"
 import { eventToIcs } from "@/lib/ics"
+import { getContact } from "@/content/site-settings"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -36,6 +37,7 @@ export default async function EventPage({ params }: Props) {
   const { slug } = await params
   const item = await getEvent(slug)
   if (!item) notFound()
+  const contact = await getContact()
   const dateText = item.date ? formatDate(item.date) : (item.dateLabel ?? "Date to be confirmed")
   const showEventSchema = !item.isSample && item.date && !isPlaceholder(item.location)
   return (
@@ -97,7 +99,7 @@ export default async function EventPage({ params }: Props) {
                 </ButtonLink>
               ) : (
                 <ButtonLink
-                  href={`mailto:${site.emails.general}?subject=${encodeURIComponent("Registration: " + item.title)}`}
+                  href={`mailto:${contact.emails.general}?subject=${encodeURIComponent("Registration: " + item.title)}`}
                   className="w-full"
                 >
                   Register by email

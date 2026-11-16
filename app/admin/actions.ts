@@ -477,6 +477,35 @@ export async function saveMembershipCategories(input: z.input<typeof categoriesI
   return { ok: true, message: "Saved. The Membership page shows the changes." }
 }
 
+/* ------------------------------------------------------------ contact details, conditions, compliance (admins) */
+
+const settingLabels = {
+  contact: "Contact details saved. The website shows them everywhere, including the legal pages.",
+  conditions: "Saved. The Conditions summary on the Labour Desk is updated.",
+  compliance: "Saved. The Compliance hub on the Labour Desk is updated.",
+} as const
+
+/** Saves one of the site-wide records. Admins only: contact details, figures and legal obligations. */
+export async function saveSiteSetting(name: string, value: unknown): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return { ok: false, error: "Only admins can change this. Ask an admin." }
+  const { siteSettings } = await import("@/lib/admin/site-settings")
+  if (!(name in siteSettings)) return { ok: false, error: "Unknown setting." }
+  const setting = siteSettings[name as keyof typeof siteSettings]
+  const parsed = setting.schema.safeParse(value)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    return { ok: false, error: issue.message, fields: fieldErrors(parsed.error) }
+  }
+  const supabase = await staffClient()
+  const { error } = await supabase.from("settings").upsert({ key: setting.key, value: parsed.data })
+  if (error) return { ok: false, error: explain(error) }
+  await refreshSite()
+  revalidatePath("/admin", "layout")
+  return { ok: true, message: settingLabels[name as keyof typeof settingLabels] }
+}
+
 /* ------------------------------------------------------------ wages */
 
 const rateInput = z
@@ -922,4 +951,17 @@ export async function searchDashboard(query: string): Promise<SearchHit[]> {
       href: `/admin/messages/${r.id}`,
     })),
   ]
+}
+
+/* ------------------------------------------------------------ first-time tour */
+
+/** Marks the tour as seen (true), or brings it back for another look (false). Only for yourself. */
+export async function setOnboarded(done: boolean): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const supabase = await staffClient()
+  const { error } = await supabase.rpc("set_onboarded", { done: Boolean(done) })
+  if (error) return { ok: false, error: explain(error) }
+  revalidatePath("/admin", "layout")
+  return { ok: true }
 }

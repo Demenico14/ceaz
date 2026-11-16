@@ -7,7 +7,17 @@ export const auditAreas: Record<string, { label: string; href?: (rowId: string) 
   faq_groups: { label: "FAQs", href: () => "/admin/faqs" },
   faq_items: { label: "FAQs", href: () => "/admin/faqs" },
   leaders: { label: "Leadership", href: (id) => `/admin/leadership/${id}` },
-  settings: { label: "Leadership", href: () => "/admin/leadership" },
+  settings: {
+    label: "Site settings",
+    href: (key) =>
+      ({
+        president_quote: "/admin/leadership",
+        site_contact: "/admin/contact-details",
+        labour_conditions: "/admin/conditions",
+        compliance_guide: "/admin/compliance",
+        membership_fees: "/admin/membership-fees",
+      })[key] ?? "/admin",
+  },
   leadership_sections: { label: "Leadership", href: () => "/admin/leadership" },
   membership_categories: { label: "Membership fees", href: () => "/admin/membership-fees" },
   legal_pages: { label: "Legal pages", href: (slug) => `/admin/legal/${slug}` },
