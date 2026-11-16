@@ -1042,27 +1042,3 @@ export async function confirmIdentity(code: string): Promise<ActionResult> {
   if (error) return { ok: false, error: "That code didn't match. Check the app and try the newest code." }
   return { ok: true, message: "Confirmed." }
 }
-
-/* ------------------------------------------------------------ media */
-
-/**
- * Deletes an uploaded PDF or photo. Admins only, with a fresh authenticator
- * code, and never while the website still uses it (that would break a page).
- */
-export async function deleteMedia(bucket: string, path: string): Promise<ActionResult> {
-  const staff = await getStaff()
-  if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
-  if (sensitive(staff)) return NEEDS_CODE
-  if (bucket !== "documents" && bucket !== "images") return { ok: false, error: "Unknown file." }
-  if (!/^[\w./-]+$/.test(path) || path.includes("..")) return { ok: false, error: "Unknown file." }
-  const { mediaUsage } = await import("@/lib/admin/media")
-  const supabase = await staffClient()
-  const url = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
-  const usage = (await mediaUsage(supabase)).get(url) ?? []
-  if (usage.length) return { ok: false, error: `It's still used by ${usage.map((u) => u.label).join(", ")}. Change that first, then delete the file.` }
-  const { error } = await supabase.storage.from(bucket).remove([path])
-  if (error) return { ok: false, error: `Could not delete: ${error.message}` }
-  revalidatePath("/admin/media")
-  return { ok: true, message: "File deleted." }
-}

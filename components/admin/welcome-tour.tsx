@@ -50,7 +50,7 @@ export function WelcomeTour({ name, isAdmin }: { name: string; isAdmin: boolean 
       body: (
         <ul className="space-y-2">
           <li><strong className="font-semibold">Members:</strong> membership applications, messages from the website and everyone who has been in touch.</li>
-          <li><strong className="font-semibold">Content</strong> and <strong className="font-semibold">Labour Desk:</strong> the website&rsquo;s pages, each opened like a document. <strong className="font-semibold">Media</strong> holds every uploaded PDF and photo.</li>
+          <li><strong className="font-semibold">Content</strong> and <strong className="font-semibold">Labour Desk:</strong> the website&rsquo;s pages, each opened like a document.</li>
           <li><strong className="font-semibold">Settings:</strong> contact details, legal pages{isAdmin ? ", people and the audit log" : " and your account"}.</li>
         </ul>
       ),
