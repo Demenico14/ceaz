@@ -67,8 +67,14 @@ export default function ConstitutionPage() {
       <Section tone="muted" aria-labelledby="seats">
         <SectionHeading
           id="seats"
+          className="scroll-mt-24"
           title="Seats on the Executive Committee"
-          intro={<p>Members in each region and sector nominate and elect their own representatives.</p>}
+          intro={
+            <p>
+              The constitution sets {constitutionSeats.total} seats: 10 for the regions and 14 for the sectors. Members in each
+              region and sector nominate and elect their own representatives.
+            </p>
+          }
         />
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           {(

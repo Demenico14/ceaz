@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { isPlaceholder } from "@/content/placeholder"
 import { getLeadership } from "@/content/leadership"
 import { pageMetadata } from "@/lib/seo"
@@ -10,7 +11,7 @@ import { Text } from "@/components/site/text"
 
 export const metadata = pageMetadata({
   title: "Leadership: CEAZ President and executive",
-  description: "Meet the President and executive of the Catering Employers' Association of Zimbabwe, drawn from member businesses across the catering and hospitality industry.",
+  description: "Meet the President, Presidium and Executive Committee of CEAZ: sector and regional representatives from across the catering and hospitality industry.",
   path: "/about/leadership",
 })
 
@@ -21,7 +22,15 @@ export default async function LeadershipPage() {
       <PageHero
         title="Leadership"
         breadcrumbs={[{ label: "About", href: "/about" }, { label: "Leadership" }]}
-        intro={<p>CEAZ is led by an executive drawn from member businesses across the industry.</p>}
+        intro={
+          <p>
+            Under the constitution, the Presidium and Executive Committee are made up of representatives of each sector of
+            the industry and each region of the country.{" "}
+            <Link href="/about/constitution#seats" className="font-medium text-primary underline underline-offset-4">
+              See the seats
+            </Link>
+          </p>
+        }
       />
 
       <Section aria-label={presidentTitle}>

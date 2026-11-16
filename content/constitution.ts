@@ -70,7 +70,7 @@ export const constitutionSections: ConstitutionSection[] = [
     title: "The Executive Committee",
     intro: "The Executive Committee is the association's governing body.",
     points: [
-      "It is elected at the Annual General Meeting from nominations by paid-up ordinary members, with representatives for each region and each sector of the industry.",
+      "It is elected at the Annual General Meeting from nominations by paid-up ordinary members. The Presidium and committee are made up of representatives of each sector of the industry and each region.",
       "The incoming committee elects a President, who must have served at least two years on the committee, and two Vice Presidents, who must each have served at least one year.",
       "The President may not serve more than four consecutive years.",
       "The committee meets at least once every three months, and may co-opt up to four more members until the next Annual General Meeting.",
@@ -96,8 +96,9 @@ export const constitutionSections: ConstitutionSection[] = [
   },
 ]
 
-/** Seats on the Executive Committee, from the schedule to the constitution. */
+/** Seats on the Executive Committee, from the schedule to the constitution (confirmed by the Administrator, 16 November 2026). */
 export const constitutionSeats = {
+  total: 24,
   regions: [
     { name: "Harare", seats: 2 },
     { name: "Bulawayo", seats: 1 },
@@ -110,11 +111,11 @@ export const constitutionSeats = {
     { name: "Midlands", seats: 1 },
   ],
   sectors: [
-    { name: "Hotels, motels, inns and lodges", seats: 4 },
-    { name: "Group head offices", seats: 2 },
-    { name: "Camps, guest houses, farm houses, residential clubs, self-catering establishments, hostels and boats", seats: 2 },
-    { name: "Independent restaurants, cafés and other eating establishments", seats: 3 },
-    { name: "Chains and franchises", seats: 2 },
-    { name: "Non-residential clubs, bars and night clubs", seats: 1 },
+    { name: "Accommodation: hotels, motels, inns and lodges", seats: 4 },
+    { name: "Accommodation: group head offices", seats: 2 },
+    { name: "Accommodation: camps, guest houses, farm houses, residential clubs, self-catering establishments, hostels and boats", seats: 2 },
+    { name: "Food and beverage: independent restaurants, cafés and other eating establishments", seats: 3 },
+    { name: "Food and beverage: chains and franchises", seats: 2 },
+    { name: "Food and beverage: non-residential clubs, bars and night clubs", seats: 1 },
   ],
 }

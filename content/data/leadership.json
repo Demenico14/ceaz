@@ -2,8 +2,11 @@
   "president": {
     "name": "Laurence Dhemba",
     "role": "President",
-    "organisation": "RTG",
-    "bio": [],
+    "organisation": "Chief Human Capital Officer, RTG",
+    "bio": [
+      "Laurence Dhemba is Chief Human Capital Officer at RTG. He has more than 10 years' experience in human resource management, including over five years as the group's Human Resources and Administration Manager. In 2017 he won HAZ's Mischeck Manyuma Best Manpower Development Award.",
+      "Earlier in his career he worked for Skie Gems, Proficiency Consulting Group International and Zimplats. He holds a master's degree in Strategic Management and Corporate Governance and a BSc in Human Resources Management, both from Midlands State University, and is a member of the Institute of People Management of Zimbabwe."
+    ],
     "photo": null
   },
   "presidentQuote": {
