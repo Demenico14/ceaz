@@ -47,6 +47,19 @@ export default function AboutPage() {
               <Text value={about.vision} />
             </dd>
           </div>
+          <div className="border-t border-border pt-4 sm:col-span-2">
+            <dt className="mb-2 text-lg font-semibold text-primary">Core values</dt>
+            <dd>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2">
+                {about.values.map((v) => (
+                  <li key={v} className="flex items-center gap-2.5">
+                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    {v}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
         </dl>
       </Section>
 

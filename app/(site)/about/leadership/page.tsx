@@ -58,24 +58,28 @@ export default async function LeadershipPage() {
         </section>
       )}
 
-      {groups.map((g, gi) => (
-        <Section key={g.key} tone={gi % 2 === 1 ? "muted" : undefined} aria-labelledby={`group-${g.key}`}>
-          <SectionHeading id={`group-${g.key}`} title={g.title} />
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
-            {g.people.map((p, i) =>
-              gi === 0 ? (
-                <Reveal as="li" key={i} delay={(i % 3) * 0.08}>
-                  <PersonCard person={p} />
-                </Reveal>
-              ) : (
-                <li key={i}>
-                  <PersonCard person={p} />
-                </li>
-              ),
-            )}
-          </ul>
-        </Section>
-      ))}
+      {groups.map((g, gi) => {
+        // Long lists without photos (the executive committee, committees) show as short rows, not big "photo to come" tiles.
+        const compact = gi > 0 && g.people.every((p) => !p.photo)
+        return (
+          <Section key={g.key} tone={gi % 2 === 1 ? "muted" : undefined} aria-labelledby={`group-${g.key}`}>
+            <SectionHeading id={`group-${g.key}`} title={g.title} />
+            <ul className={compact ? "grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3" : "grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3"}>
+              {g.people.map((p, i) =>
+                gi === 0 ? (
+                  <Reveal as="li" key={i} delay={(i % 3) * 0.08}>
+                    <PersonCard person={p} />
+                  </Reveal>
+                ) : (
+                  <li key={i}>
+                    <PersonCard person={p} compact={compact} />
+                  </li>
+                ),
+              )}
+            </ul>
+          </Section>
+        )
+      })}
     </>
   )
 }

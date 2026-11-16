@@ -137,7 +137,7 @@ export function FeesEditor({
                     value={c.name}
                     maxLength={80}
                     onChange={(e) => edit(i, { name: e.target.value })}
-                    placeholder="Category name, e.g. Contract caterers"
+                    placeholder="Category name, e.g. Category A"
                     className="ws-doc-input min-w-0 flex-1 text-[1.5rem] font-semibold leading-tight"
                   />
                   {canEdit && (
@@ -185,21 +185,21 @@ export function FeesEditor({
                         value={c.who}
                         maxLength={300}
                         onChange={(e) => edit(i, { who: e.target.value })}
-                        placeholder="One sentence, e.g. Hotel chains, resorts and lodges."
+                        placeholder="One sentence, e.g. Businesses with 1 to 10 employees."
                         className={cn(propertyInput, "resize-none leading-relaxed")}
                       />
                     </dd>
                   </div>
                   <div className={row}>
                     <dt className={label}>
-                      <label htmlFor={`cat-ex-${i}`}>Examples</label>
+                      <label htmlFor={`cat-ex-${i}`}>Points on the card</label>
                     </dt>
                     <dd>
                       <AutoGrow
                         id={`cat-ex-${i}`}
                         value={c.examples.join("\n")}
                         onChange={(e) => edit(i, { examples: e.target.value.split("\n") })}
-                        placeholder="One per line"
+                        placeholder="One per line, e.g. $100 a month"
                         className={cn(propertyInput, "resize-none leading-relaxed")}
                       />
                     </dd>
@@ -215,7 +215,7 @@ export function FeesEditor({
                           value={c[k]}
                           maxLength={40}
                           onChange={(e) => edit(i, { [k]: e.target.value })}
-                          placeholder="To be confirmed"
+                          placeholder={k === "fee_usd" ? "To be confirmed" : "Optional: leave empty to hide"}
                           className={cn(propertyInput, "max-w-xs tabular-nums")}
                         />
                       </dd>

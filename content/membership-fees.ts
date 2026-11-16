@@ -36,7 +36,8 @@ export async function getMembershipCategories(): Promise<{ categories: Membershi
       who: r.who,
       examples: (r.examples ?? []).filter(Boolean),
       feeUsd: r.fee_usd.trim() || tbc("annual fee (USD)"),
-      feeZig: r.fee_zig.trim() || tbc("annual fee (ZiG)"),
+      // Rates are set in US dollars; a ZiG figure shows only when one is entered.
+      feeZig: r.fee_zig.trim(),
       photo: categoryPhoto(r.photo, r.name),
     })),
     note: String((settings.data?.value as { note?: string } | null)?.note ?? "").trim(),

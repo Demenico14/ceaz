@@ -21,11 +21,14 @@ function initials(name: string) {
 export function PersonCard({
   person,
   large = false,
+  compact = false,
   showName = true,
   headingAs: Heading = "h3",
 }: {
   person: Leader
   large?: boolean
+  /** A short row (small initials or photo beside the name) for long lists such as committees. */
+  compact?: boolean
   /** Hide the name when a nearby heading already shows it. */
   showName?: boolean
   headingAs?: "h2" | "h3" | "p"
@@ -37,6 +40,35 @@ export function PersonCard({
           <Text value={person.role} />
         </p>
         <p className="mt-1 text-sm text-muted-foreground">To be announced</p>
+      </article>
+    )
+  }
+
+  if (compact) {
+    return (
+      <article className="flex items-center gap-4">
+        <div className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-card text-primary">
+          {person.photo ? (
+            <Image src={person.photo} alt={`Portrait of ${person.name}`} fill sizes="56px" className="object-cover" />
+          ) : (
+            <span className="text-lg font-semibold" aria-hidden>
+              {initials(person.name)}
+            </span>
+          )}
+        </div>
+        <div className="min-w-0">
+          {showName && (
+            <Heading className="text-lg font-semibold leading-snug">
+              <Text value={person.name} />
+            </Heading>
+          )}
+          <p className="text-[15px] font-medium text-primary">
+            <Text value={person.role} />
+          </p>
+          <p className="text-sm text-muted-foreground">
+            <Text value={person.organisation} />
+          </p>
+        </div>
       </article>
     )
   }

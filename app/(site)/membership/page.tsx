@@ -48,7 +48,7 @@ export default async function MembershipPage() {
 
       <Section tone="muted" aria-labelledby="categories">
         <SectionHeading id="categories" title="Membership categories" />
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {categories.map((c, i) => (
             <Reveal
               as="li"
@@ -60,7 +60,7 @@ export default async function MembershipPage() {
                 photo={c.photo}
                 rounded={false}
                 className="aspect-[16/9] w-full rounded-none sm:aspect-[4/3]"
-                sizes="(max-width: 768px) 100vw, 25vw"
+                sizes="(max-width: 768px) 100vw, 20vw"
               />
               <div className="flex flex-1 flex-col p-6 lg:p-7">
                 <h3 className="mb-3 font-semibold text-2xl">{c.name}</h3>
@@ -80,12 +80,14 @@ export default async function MembershipPage() {
                       <Text value={c.feeUsd} />
                     </dd>
                   </div>
-                  <div>
-                    <dt className="mb-1 text-sm text-muted-foreground">Annual fee (ZiG)</dt>
-                    <dd>
-                      <Text value={c.feeZig} />
-                    </dd>
-                  </div>
+                  {c.feeZig && (
+                    <div>
+                      <dt className="mb-1 text-sm text-muted-foreground">Annual fee (ZiG)</dt>
+                      <dd>
+                        <Text value={c.feeZig} />
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </div>
             </Reveal>

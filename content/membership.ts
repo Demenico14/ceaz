@@ -1,8 +1,7 @@
-import { tbc } from "./placeholder"
 import { photos, type Photo } from "./images"
 
 export const membershipIntro =
-  "CEAZ members range from large hotel chains and international franchises to fast-food outlets, entertainment venues and small family businesses. Membership gives you a voice in the agreement that sets your wage bill."
+  "CEAZ represents over 3,000 businesses, from large hotel chains and international franchises to fast-food outlets, entertainment venues and small family businesses. Membership gives you a voice in the agreement that sets your wage bill."
 
 export const benefits = [
   {
@@ -43,42 +42,52 @@ export type MembershipCategory = {
   photo: Photo
 }
 
+/** Subscription rates by number of staff (CEAZ subscription rates, supplied 16 November 2026). Edited in the dashboard. */
 export const categories: MembershipCategory[] = [
   {
-    key: "hotel-groups",
-    name: "Hotel groups",
-    who: "Hotel chains, resorts and lodges, including international brands.",
-    examples: ["Hotel groups", "Resorts and lodges", "Conference venues"],
-    feeUsd: tbc("annual fee (USD)"),
-    feeZig: tbc("annual fee (ZiG)"),
-    photo: photos.housekeeping,
+    key: "category-a",
+    name: "Category A",
+    who: "Businesses with 1 to 10 employees.",
+    examples: ["$100 a month", "$300 a quarter"],
+    feeUsd: "$1,200",
+    feeZig: "",
+    photo: photos.cafeOwner,
   },
   {
-    key: "restaurants",
-    name: "Restaurants and fast food",
-    who: "Restaurants, cafés, takeaways and quick-service franchises.",
-    examples: ["Restaurants", "Fast-food franchises", "Cafés and takeaways"],
-    feeUsd: tbc("annual fee (USD)"),
-    feeZig: tbc("annual fee (ZiG)"),
-    photo: photos.kitchenTeam,
+    key: "category-b",
+    name: "Category B",
+    who: "Businesses with 11 to 20 employees.",
+    examples: ["$120 a month", "$360 a quarter"],
+    feeUsd: "$1,440",
+    feeZig: "",
+    photo: photos.barista,
   },
   {
-    key: "clubs",
-    name: "Clubs and venues",
-    who: "Night clubs, bars, casinos and entertainment venues.",
-    examples: ["Night clubs and bars", "Casinos", "Entertainment venues"],
-    feeUsd: tbc("annual fee (USD)"),
-    feeZig: tbc("annual fee (ZiG)"),
+    key: "category-c",
+    name: "Category C",
+    who: "Businesses with 21 to 40 employees.",
+    examples: ["$180 a month", "$540 a quarter"],
+    feeUsd: "$2,160",
+    feeZig: "",
     photo: photos.waiter,
   },
   {
-    key: "sme",
-    name: "Small and medium enterprises",
-    who: "Family businesses, boarding houses, canteens and small caterers.",
-    examples: ["Family-run businesses", "Boarding and guest houses", "Canteens and caterers"],
-    feeUsd: tbc("annual fee (USD)"),
-    feeZig: tbc("annual fee (ZiG)"),
-    photo: photos.cafeOwner,
+    key: "category-d",
+    name: "Category D",
+    who: "Businesses with 41 to 75 employees.",
+    examples: ["$200 a month", "$600 a quarter"],
+    feeUsd: "$2,400",
+    feeZig: "",
+    photo: photos.kitchenTeam,
+  },
+  {
+    key: "category-e",
+    name: "Category E",
+    who: "Businesses with 76 or more employees.",
+    examples: ["$250 a month", "$750 a quarter"],
+    feeUsd: "$3,000",
+    feeZig: "",
+    photo: photos.housekeeping,
   },
 ]
 
