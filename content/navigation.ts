@@ -23,7 +23,7 @@ export const mainNav: NavGroup[] = [
       { label: "CBA library", href: "/labour-desk/cba-library", description: "Agreements, amendments and circulars" },
       { label: "Wages and allowances", href: "/labour-desk/wages", description: "Minimum wages by grade and class" },
       { label: "Conditions summary", href: "/labour-desk/conditions", description: "Hours, leave, overtime, levies" },
-      { label: "Compliance hub", href: "/labour-desk/compliance", description: "Labour law, tax and licensing" },
+      { label: "Compliance hub", href: "/labour-desk/compliance", description: "Labour law and payroll obligations" },
       { label: "FAQs", href: "/faqs", description: "Quick answers for HR managers" },
     ],
   },

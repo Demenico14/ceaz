@@ -15,7 +15,7 @@ import { relatedPages } from "@/content/related"
 export const metadata = pageMetadata({
   title: "Compliance guides for hospitality employers",
   description:
-    "Short guides on labour law, retrenchment, NSSA, PAYE, ZIMDEF, VAT on tourism, ZTA licensing and data protection for hospitality employers, with sources.",
+    "Short guides on labour law, retrenchment, NSSA, PAYE and ZIMDEF for hospitality employers, with sources.",
   path: "/labour-desk/compliance",
 })
 
@@ -25,6 +25,8 @@ export default async function CompliancePage() {
     rate: c.rate ? { value: c.rate, verified: c.verified } : null,
     source: { label: c.sourceLabel, url: c.sourceUrl || null },
   }))
+  // Only groups with at least one entry (an admin may file one under Licensing later).
+  const shownGroups = complianceGroups.filter((g) => compliance.some((c) => c.group === g.id))
   return (
     <>
       <LongRead />
@@ -33,8 +35,8 @@ export default async function CompliancePage() {
         breadcrumbs={[{ label: "Labour Desk", href: "/labour-desk" }, { label: "Compliance hub" }]}
         intro={
           <p>
-            The rules beyond the industry agreement that hospitality employers must follow. Each card links to the
-            official source.
+            The labour-law and payroll rules beyond the industry agreement that hospitality employers must follow.
+            Each card links to the official source.
           </p>
         }
       />
@@ -46,7 +48,7 @@ export default async function CompliancePage() {
           </p>
         </Notice>
         <nav aria-label="On this page" className="mb-12 flex flex-wrap gap-2">
-          {complianceGroups.map((g) => (
+          {shownGroups.map((g) => (
             <a
               key={g.id}
               href={`#group-${g.id}`}
@@ -57,7 +59,7 @@ export default async function CompliancePage() {
           ))}
         </nav>
         <div className="space-y-16">
-          {complianceGroups.map((g) => (
+          {shownGroups.map((g) => (
             <section key={g.id} id={`group-${g.id}`} aria-labelledby={`group-${g.id}-title`} className="scroll-mt-28">
               <h2 id={`group-${g.id}-title`} className="mb-6 text-2xl lg:text-3xl">
                 {g.title}

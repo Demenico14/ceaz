@@ -406,7 +406,7 @@ export function ConditionsEditor({ initial, canEdit }: { initial: Conditions; ca
 
 const groupTitles: Record<Compliance["items"][number]["group"], string> = {
   labour: "Labour law",
-  tax: "Tax and levies",
+  tax: "Payroll taxes and levies",
   licensing: "Licensing and data",
 }
 
@@ -418,7 +418,7 @@ export function ComplianceEditor({ initial, canEdit }: { initial: Compliance; ca
   return (
     <Frame
       title="Compliance hub"
-      description="The rules beyond the industry agreement, shown on the Labour Desk. Only mark a rate verified once it has been checked with the official body (ZIMRA, NSSA, ZIMDEF, ZTA, POTRAZ)."
+      description="The rules beyond the industry agreement, shown on the Labour Desk. Labour law and payroll obligations only: business tax and licensing are HAZ's side. Only mark a rate verified once it has been checked with the official body (NSSA, ZIMRA, ZIMDEF)."
       viewHref="/labour-desk/compliance"
       canEdit={canEdit}
       dirty={dirty}

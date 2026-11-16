@@ -24,7 +24,7 @@ export const relatedPages = {
   compliance: {
     href: "/labour-desk/compliance",
     title: "Compliance guides",
-    description: "Labour law, NSSA, PAYE, ZIMDEF, licensing and data protection.",
+    description: "Labour law, retrenchment, NSSA, PAYE and ZIMDEF.",
   },
   covered: {
     href: "/who-is-covered",

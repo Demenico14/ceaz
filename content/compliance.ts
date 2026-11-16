@@ -2,14 +2,16 @@ import { confirm, tbc } from "./placeholder"
 
 /**
  * COMPLIANCE HUB — short cards that link to the primary source.
+ * CEAZ is the HR arm of the industry (HAZ covers operations), so this covers
+ * labour law and payroll obligations only, not business tax or licensing.
  * Only put a rate in `rate` once it has been verified against the
- * primary body (ZIMRA, NSSA, ZIMDEF, ZTA, POTRAZ). Unverified → keep tbc().
+ * primary body (NSSA, ZIMRA, ZIMDEF). Unverified → keep tbc().
  */
 export type ComplianceGroup = "labour" | "tax" | "licensing"
 
 export const complianceGroups: { id: ComplianceGroup; title: string }[] = [
   { id: "labour", title: "Labour law" },
-  { id: "tax", title: "Tax and levies" },
+  { id: "tax", title: "Payroll taxes and levies" },
   { id: "licensing", title: "Licensing and data" },
 ]
 
@@ -69,34 +71,5 @@ export const compliance: ComplianceItem[] = [
     body: "The Zimbabwe Manpower Development Fund levy, paid by employers on the wage bill.",
     rate: { value: tbc("ZIMDEF levy rate, verified with ZIMDEF"), verified: false },
     source: { label: confirm("ZIMDEF website"), url: null },
-  },
-  {
-    id: "vat-tourism",
-    group: "tax",
-    title: "15.5% VAT on tourism services",
-    body: "From 1 January 2026, tourism services that were zero-rated are charged VAT at 15.5%.",
-    rate: { value: "15.5% from 1 January 2026", verified: true },
-    source: { label: "Zimbabwe Revenue Authority", url: "https://www.zimra.co.zw" },
-  },
-  {
-    id: "zta",
-    group: "licensing",
-    title: "ZTA licensing and levies",
-    body: "Tourism operators must be licensed by the Zimbabwe Tourism Authority and remit the tourism levy.",
-    rate: { value: tbc("tourism levy rate, verified with ZTA"), verified: false },
-    source: { label: "Zimbabwe Tourism Authority", url: "https://zimbabwetourism.net" },
-  },
-  {
-    id: "potraz",
-    group: "licensing",
-    title: "POTRAZ data protection licence",
-    body: "Businesses that process personal data, including staff and guest records, need a data controller licence from POTRAZ under the Cyber and Data Protection Act and SI 155 of 2024.",
-    points: [
-      "Appoint a Data Protection Officer.",
-      "Report personal data breaches to POTRAZ within 24 hours.",
-      "Licence fees depend on how many people's data you hold.",
-    ],
-    rate: { value: tbc("licence tiers and fees, verified with POTRAZ"), verified: false },
-    source: { label: "POTRAZ", url: "https://www.potraz.gov.zw" },
   },
 ]
