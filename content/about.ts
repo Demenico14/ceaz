@@ -3,7 +3,7 @@ import { tbc } from "./placeholder"
 /** ABOUT PAGE copy. Use only facts CEAZ has confirmed. */
 export const about = {
   intro:
-    "The Catering Employers' Association of Zimbabwe (CEAZ) represents employers in the catering and hospitality industry. It is the employer party to the collective bargaining agreements of the National Employment Council for the Catering Industry, sitting opposite the Zimbabwe Catering and Hotel Workers' Union (ZCHWU).",
+    "The Catering Employers' Association of Zimbabwe (CEAZ) represents employers in the catering and hospitality industry. It is a labour negotiating body registered with the Ministry of Labour as the employer party to the National Employment Council for the Catering Industry, where it sits opposite the Zimbabwe Catering and Hotel Workers' Union (ZCHWU), and to the Catering Industry Pension Fund.",
   role: [
     "CEAZ negotiates the industry's wages and conditions with ZCHWU through the NEC. The resulting agreements are published as Statutory Instruments and bind employers across the industry.",
     "CEAZ also represents employers on the Board of Trustees of the Catering Industry Pension Fund, and supports members with advice on labour law and relations.",

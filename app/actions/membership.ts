@@ -23,7 +23,7 @@ export async function submitMembership(_prev: FormState, formData: FormData): Pr
     return {
       status: "error",
       message:
-        "We've received the maximum number of applications from your connection this hour. Please try again in an hour, or email admin@ceaz.co.zw.",
+        "We've received the maximum number of applications from your connection this hour. Please try again in an hour, or email ceaz.zim@gmail.com.",
       values: raw,
     }
   }
@@ -46,7 +46,7 @@ export async function submitMembership(_prev: FormState, formData: FormData): Pr
     return {
       status: "error",
       message:
-        "We already have applications from this email address. Please wait an hour before sending another, or email admin@ceaz.co.zw.",
+        "We already have applications from this email address. Please wait an hour before sending another, or email ceaz.zim@gmail.com.",
       values: raw,
     }
   }
@@ -58,7 +58,7 @@ export async function submitMembership(_prev: FormState, formData: FormData): Pr
   } catch {
     return {
       status: "error",
-      message: "Sorry, we could not send your application. Please try again, or email admin@ceaz.co.zw.",
+      message: "Sorry, we could not send your application. Please try again, or email ceaz.zim@gmail.com.",
       values: raw,
     }
   }

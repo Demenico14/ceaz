@@ -138,7 +138,7 @@ export function LeaderEditor({
         {(
           [
             ["role", "Role", "e.g. Vice-President"],
-            ["organisation", "Organisation", "e.g. HR Executive, Tsebo Zimbabwe"],
+            ["organisation", "Organisation", "e.g. the member business they represent"],
           ] as const
         ).map(([k, label, ph]) => (
           <div key={k} className={row}>

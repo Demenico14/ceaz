@@ -21,7 +21,7 @@ export const services: Service[] = [
     summary: "We represent employers when wages and conditions are negotiated in the NEC for the Catering Industry.",
     points: [
       "Negotiating the industry agreement and its amendments with ZCHWU",
-      "Putting members' views on wage reviews and allowances",
+      "Negotiating wages, housing allowances and conditions of employment",
       "Explaining new agreements to members when they are signed",
     ],
     icon: "Handshake",
@@ -29,14 +29,13 @@ export const services: Service[] = [
   {
     slug: "labour-relations",
     title: "Labour relations and disciplinary advice",
-    summary: "Practical guidance on disputes, disciplinary cases and the correct procedure under the code.",
+    summary: "Free advice for members on labour law and relations, and representation when a matter reaches the NEC.",
     points: [
-      "Disciplinary procedure and hearings",
-      "Handling disputes before they reach the NEC",
-      "Retrenchment steps under the current regulations",
+      "Representing employers in disciplinary hearings at the NEC",
+      "Settling disputes between employers and employees",
+      "Advice and representation on exemptions, retrenchments and short time",
     ],
     icon: "Scale",
-    availability: confirm("scope of advisory service and who can use it"),
   },
   {
     slug: "sme-compliance",
@@ -53,7 +52,11 @@ export const services: Service[] = [
     slug: "workforce-pensions",
     title: "Workforce planning and pension guidance",
     summary: "Guidance on staffing structures, grading and the industry pension arrangements.",
-    points: ["Grading jobs and establishments correctly", "Planning for seasonal demand", "Pension fund obligations"],
+    points: [
+      "Grading jobs and establishments correctly",
+      "Pension fund obligations",
+      "Representation on the Board of Trustees of the Catering Industry Pension Fund",
+    ],
     icon: "Users",
   },
   {
@@ -62,36 +65,52 @@ export const services: Service[] = [
     summary:
       "We put employers' views to government and regulators, working with partner bodies in tourism and hospitality.",
     points: [
-      "Regulatory reform with labour partners",
+      "Lobbying on the policy decisions that affect the industry",
       "Tax and levy changes affecting hospitality",
-      "A service-delivery code for the industry",
+      "Recognition of the sector's contribution to Zimbabwe's economy",
     ],
     icon: "Landmark",
   },
   {
     slug: "training",
     title: "Training and skills",
-    summary: "Skills development to help employers keep and grow talent and slow skills migration.",
-    points: ["HR and labour-law briefings", "Skills development initiatives", "Professional and ethical governance"],
+    summary: "Seminars and training on labour matters and productivity, and learning opportunities with industry partners.",
+    points: [
+      "Seminars on labour matters and productivity",
+      "Labour-law training for members",
+      "Mentorship, leadership development and soft-skills training",
+    ],
     icon: "GraduationCap",
     availability: confirm("training calendar and formats"),
   },
 ]
 
-/** The president's stated priorities for CEAZ. */
+/** CEAZ's strategic priority areas, from its strategy document (supplied 16 November 2026). */
 export const priorities = [
-  { title: "Regulatory reform", body: "Working with labour partners on rules that fit the industry today." },
-  { title: "Skills development", body: "Building skills at home to slow the loss of trained staff abroad." },
-  { title: "Service-delivery code", body: "A standard code for service delivery across the industry." },
-  { title: "ESG", body: "Environmental, social and governance standards for hospitality employers." },
+  {
+    title: "People advisory support",
+    body: "Working with industry partners to give members exclusive learning opportunities.",
+  },
+  {
+    title: "Labour law advisory support",
+    body: "A labour-law knowledge base for easy reference, proactive training for members, and partnerships with key labour-law stakeholders.",
+  },
+  {
+    title: "Government lobbying",
+    body: "Influencing key policy changes through lobbying and advocacy, guided by a government relations strategy.",
+  },
+  {
+    title: "Pension Fund oversight",
+    body: "Compliance with pension fund regulations, a governance framework for the fund, and engagement and education for its members.",
+  },
 ]
 
-/** CEAZ's mandate, as described by its president. */
+/** What CEAZ does for the industry, from its membership leaflet (supplied 16 November 2026). */
 export const mandate = [
-  "Representing employers in labour negotiations",
-  "Promoting job creation",
-  "Advising small businesses on regulation and compliance",
-  "Guidance on workforce planning and pension funds",
-  "Policy input through the NEC",
-  "Promoting professional and ethical governance",
+  "Negotiating wages, housing allowances and conditions of employment for the industry",
+  "Settling disputes between employers and employees",
+  "Advising and representing employers on exemptions, retrenchments and short time",
+  "Representing employers in disciplinary hearings at the NEC",
+  "Running seminars on labour matters and productivity",
+  "Representing employers on the NEC and on the Board of Trustees of the Catering Industry Pension Fund",
 ]

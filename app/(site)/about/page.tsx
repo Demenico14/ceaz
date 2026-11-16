@@ -13,7 +13,7 @@ import { CtaBand } from "@/components/site/cta-band"
 export const metadata = pageMetadata({
   title: "About CEAZ: Zimbabwe's catering employers' body",
   description:
-    "CEAZ is the employer party to the National Employment Council for the Catering Industry, a party to industry agreements since at least 1980.",
+    "CEAZ is the employer party to the National Employment Council for the Catering Industry, established in the 1930s and registered in 1979.",
   path: "/about",
 })
 

@@ -1,5 +1,3 @@
-import { confirm, tbc } from "./placeholder"
-
 export type Partner = {
   name: string
   shortName: string
@@ -23,7 +21,7 @@ export function shownLogo(p: Partner): string | null {
 }
 
 /**
- * Bodies CEAZ works with. Do NOT add EMCOZ until CEAZ confirms an affiliation.
+ * Bodies CEAZ works with. Relationships confirmed by the CEAZ Administrator, 16 November 2026.
  * Ask each partner for permission before adding their logo.
  */
 export const partners: Partner[] = [
@@ -39,7 +37,7 @@ export const partners: Partner[] = [
   {
     name: "Hospitality Association of Zimbabwe",
     shortName: "HAZ",
-    relationship: "Joint advocacy and industry forums.",
+    relationship: "CEAZ is the human resources arm of the industry and HAZ covers operations. The two work together on advocacy and industry forums.",
     url: null,
     profile: "https://tbcz.co.zw/associations/haz",
     // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
@@ -49,8 +47,7 @@ export const partners: Partner[] = [
   {
     name: "Tourism Business Council of Zimbabwe",
     shortName: "TBCZ",
-    // ZCT and TBCZ shown as one body on the assumption that TBCZ is the renamed ZCT. CEAZ to confirm.
-    relationship: `Joint advocacy and industry forums. ${confirm("whether CEAZ is a member of TBCZ, and that TBCZ is the former Zimbabwe Council of Tourism (ZCT)")}`,
+    relationship: "CEAZ is a sub-sector affiliated to TBCZ, and joins it in advocacy and industry forums.",
     url: "https://tbcz.co.zw",
     // Official logo from tbcz.co.zw, downloaded 15 November 2026.
     logo: "/partners/tbcz.png",
@@ -59,13 +56,20 @@ export const partners: Partner[] = [
   {
     name: "Restaurant Operators' Association of Zimbabwe",
     shortName: "ROAZ",
-    relationship: "Cooperation on issues affecting restaurant employers.",
+    relationship: "ROAZ is a member of CEAZ, with a seat on the Executive Committee representing restaurant owners.",
     url: null,
     profile: "https://tbcz.co.zw/associations/roaz",
     // Official logo from tbcz.co.zw/associations, downloaded 15 November 2026.
     logo: "/partners/roaz.webp",
     logoPermission: true, // Partner permission reported to the web team on 15 November 2026 (written copy to be filed: CONTENT_TODO.md).
   },
+  {
+    name: "Employers' Confederation of Zimbabwe",
+    shortName: "EMCOZ",
+    relationship: "CEAZ is a sub-sector affiliated to EMCOZ.",
+    url: null,
+    // No logo until EMCOZ agrees to CEAZ showing it.
+    logo: null,
+    logoPermission: false,
+  },
 ]
-
-export const partnersNote = tbc("confirmation of each partnership and the wording of each relationship")

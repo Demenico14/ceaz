@@ -7,7 +7,7 @@ export const mainNav: NavGroup[] = [
     label: "About",
     href: "/about",
     children: [
-      { label: "Who we are", href: "/about", description: "Our role in the NEC since at least 1980" },
+      { label: "Who we are", href: "/about", description: "Our role in the NEC and our history" },
       { label: "Leadership", href: "/about/leadership", description: "President and executive" },
       { label: "Partners", href: "/about/partners", description: "Bodies we work with" },
     ],

@@ -19,7 +19,7 @@ const kinds = {
     back: "/admin/applications?status=all&deleted=1",
     deleteQuestion: "Delete this application and the applicant\u2019s details permanently?",
     deleteLabel: "Delete application",
-    notesHint: "e.g. Called on 18 Nov; invoice sent from accounts@ceaz.co.zw",
+    notesHint: "e.g. Called on 18 Nov; invoice sent by email",
   },
   message: {
     statuses: messageStatuses,

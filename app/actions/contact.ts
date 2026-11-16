@@ -22,7 +22,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
     return {
       status: "error",
       message:
-        "We're receiving a lot of messages from your connection. Please wait 10 minutes and try again, or email admin@ceaz.co.zw.",
+        "We're receiving a lot of messages from your connection. Please wait 10 minutes and try again, or email ceaz.zim@gmail.com.",
       values: raw,
     }
   }
@@ -44,7 +44,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   if (!rateLimit(`contact-email:${parsed.data.email}`, 5).ok) {
     return {
       status: "error",
-      message: "You've sent several messages in the last few minutes. Please wait 10 minutes, or email admin@ceaz.co.zw.",
+      message: "You've sent several messages in the last few minutes. Please wait 10 minutes, or email ceaz.zim@gmail.com.",
       values: raw,
     }
   }
@@ -56,7 +56,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   } catch {
     return {
       status: "error",
-      message: "Sorry, we could not send your message. Please try again, or email admin@ceaz.co.zw.",
+      message: "Sorry, we could not send your message. Please try again, or email ceaz.zim@gmail.com.",
       values: raw,
     }
   }

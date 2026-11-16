@@ -44,7 +44,7 @@ export async function getCompliance(): Promise<Compliance> {
   return (await read("compliance")) as Compliance
 }
 
-/** "No. 157 Paternoster Court, J. Chinamano Ave / 7th Street, Harare, Zimbabwe" */
+/** "Paternoster Court, Office 1, 157 Josiah Chinamano Avenue, Harare, Zimbabwe" */
 export function fullAddress(c: Contact) {
   return [...c.address.lines, c.address.city, c.address.country].join(", ")
 }

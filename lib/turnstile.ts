@@ -43,7 +43,7 @@ export async function verifyTurnstile(token: string | undefined, ip: string, act
       ok: false,
       message: expired
         ? "The security check expired. Please press send again."
-        : "We couldn't confirm you're not a bot. Please try again, or email admin@ceaz.co.zw.",
+        : "We couldn't confirm you're not a bot. Please try again, or email ceaz.zim@gmail.com.",
     }
   } catch {
     // If Cloudflare can't be reached, don't turn real people away: the

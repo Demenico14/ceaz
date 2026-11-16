@@ -28,8 +28,9 @@ export async function SiteFooter() {
                 >
                   {contact.emails.general}
                 </a>
-                <span className="text-sm text-inverse-muted/80">General</span>
+                {contact.emails.accounts !== contact.emails.general && <span className="text-sm text-inverse-muted/80">General</span>}
               </li>
+              {contact.emails.accounts !== contact.emails.general && (
               <li className="flex flex-wrap items-baseline gap-x-2">
                 <a
                   href={`mailto:${contact.emails.accounts}`}
@@ -39,6 +40,7 @@ export async function SiteFooter() {
                 </a>
                 <span className="text-sm text-inverse-muted/80">Membership and fees</span>
               </li>
+              )}
               {contact.phones.map((p) => (
                 <li key={p} className="flex min-h-11 items-center text-inverse-muted">
                   {p.startsWith("[") ? (

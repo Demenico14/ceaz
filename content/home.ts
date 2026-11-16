@@ -9,7 +9,7 @@ export const home = {
     primaryCta: { label: "Become a member", href: "/membership#apply" },
     secondaryCta: { label: "View CBAs and wages", href: "/labour-desk/cba-library" },
     /** Short fact under the buttons. */
-    note: "Employer party to the NEC for the Catering Industry, and party to industry agreements since at least 1980.",
+    note: "Employer party to the NEC for the Catering Industry. Established in the 1930s and registered in 1979.",
     photo: photos.heroChef,
   },
   quickLinks: [
@@ -42,7 +42,7 @@ export const home = {
     title: "At the bargaining table for employers",
     body: [
       "CEAZ sits opposite the Zimbabwe Catering and Hotel Workers' Union in the National Employment Council for the Catering Industry. Together we agree the wages and conditions that apply across the industry.",
-      "We have been a party to the industry's agreements since at least 1980. The agreement grades every establishment as Class 1A, 1 or 2 and sets a standard 45-hour week.",
+      "CEAZ was established in the 1930s and officially registered in 1979. The agreement grades every establishment as Class 1A, 1 or 2 and sets a standard 45-hour week.",
     ],
     photo: photos.kitchenTeam,
   },

@@ -9,12 +9,12 @@ export const benefits = [
     body: "Members' views shape CEAZ's position when wages and conditions are negotiated in the NEC.",
   },
   {
-    title: "Labour Desk advice",
-    body: "Guidance on disciplinary cases, disputes, contracts and retrenchment from people who know the industry agreement.",
+    title: "Free labour advice and representation",
+    body: "Free advice on labour law and relations, and representation at the NEC in disciplinary hearings and in exemption, retrenchment and short-time meetings.",
   },
   {
-    title: "Early wage and gazette alerts",
-    body: "Know when new wage schedules, circulars and agreements are issued, with plain-language summaries.",
+    title: "Regular industry updates",
+    body: "A regular update on industry matters, including new wage schedules, circulars and agreements, with plain-language summaries.",
   },
   {
     title: "Compliance help for smaller businesses",
@@ -26,7 +26,7 @@ export const benefits = [
   },
   {
     title: "Training and events",
-    body: "Briefings on new agreements and labour law, and industry forums with partner associations.",
+    body: "Seminars on labour matters and productivity, briefings on new agreements, and industry forums with partner associations.",
   },
 ]
 
@@ -97,7 +97,7 @@ export const feesNote =
 export const applicationSteps = [
   { title: "Apply online", body: "Complete the form below. It takes about five minutes." },
   { title: "We review", body: "CEAZ checks your details and contacts you." },
-  { title: "Invoice and payment", body: "accounts@ceaz.co.zw sends your invoice and payment options." },
+  { title: "Invoice and payment", body: "CEAZ sends your invoice and payment options by email." },
   { title: "Welcome", body: "You are added to member alerts and can use the Labour Desk." },
 ]
 

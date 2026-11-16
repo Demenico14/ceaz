@@ -45,9 +45,12 @@ export default async function ContactPage() {
                     <a href={`mailto:${contact.emails.general}`} className="text-primary underline underline-offset-4">
                       {contact.emails.general}
                     </a>
-                    <p className="text-sm text-muted-foreground">General enquiries</p>
+                    <p className="text-sm text-muted-foreground">
+                      {contact.emails.accounts === contact.emails.general ? "All enquiries, including membership and fees" : "General enquiries"}
+                    </p>
                   </div>
                 </li>
+                {contact.emails.accounts !== contact.emails.general && (
                 <li className="flex gap-4">
                   <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
                   <div>
@@ -60,6 +63,7 @@ export default async function ContactPage() {
                     <p className="text-sm text-muted-foreground">Membership and fees</p>
                   </div>
                 </li>
+                )}
                 {contact.phones.map((p) => (
                   <li key={p} className="flex gap-4">
                     <Phone aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />

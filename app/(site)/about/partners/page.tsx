@@ -1,17 +1,16 @@
 import { ExternalLink } from "@/components/site/icons"
-import { partners, partnersNote } from "@/content/partners"
+import { partners } from "@/content/partners"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
 import { Reveal } from "@/components/site/reveal"
-import { Notice } from "@/components/site/notice"
 import { Text } from "@/components/site/text"
 import { PartnerLogo } from "@/components/site/partners-strip"
 
 export const metadata = pageMetadata({
-  title: "Partners: NEC Catering, HAZ, TBCZ and ROAZ",
+  title: "Partners: NEC Catering, HAZ, TBCZ, ROAZ and EMCOZ",
   description:
-    "CEAZ works with NEC Catering, the Hospitality Association of Zimbabwe, the Tourism Business Council of Zimbabwe and ROAZ on bargaining and advocacy.",
+    "CEAZ works with NEC Catering, the Hospitality Association of Zimbabwe, the Tourism Business Council of Zimbabwe, ROAZ and EMCOZ on bargaining and advocacy.",
   path: "/about/partners",
 })
 
@@ -59,11 +58,6 @@ export default function PartnersPage() {
             </Reveal>
           ))}
         </ul>
-        <Notice kind="draft" className="mt-10">
-          <p>
-            <Text value={partnersNote} />
-          </p>
-        </Notice>
       </Section>
     </>
   )

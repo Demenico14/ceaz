@@ -1,61 +1,183 @@
 {
   "president": {
-    "name": "Kennedy Dera",
+    "name": "Laurence Dhemba",
     "role": "President",
-    "organisation": "HR Executive, Tsebo Zimbabwe",
-    "bio": [
-      "Kennedy Dera leads CEAZ as President. He is HR Executive at Tsebo Zimbabwe.",
-      "His priorities for the association are regulatory reform with labour partners, skills development to slow skills migration, a service-delivery code for the industry, and environmental, social and governance standards."
-    ],
-    "photo": null,
-    "approvalNote": "Bio and photo awaiting CEAZ approval. [CEAZ to confirm: term of office]"
+    "organisation": "RTG",
+    "bio": [],
+    "photo": null
   },
   "presidentQuote": {
     "text": "[CEAZ to supply: short quote from the President, approved by CEAZ]",
-    "attribution": "Kennedy Dera, President"
+    "attribution": "Laurence Dhemba, President"
   },
   "executive": [
     {
-      "name": "[CEAZ to supply: name]",
-      "role": "[CEAZ to supply: executive role]",
-      "organisation": "[CEAZ to supply: organisation]",
+      "name": "Memory Macheka",
+      "role": "1st Vice President",
+      "organisation": "Africansun",
       "bio": [],
       "photo": null
     },
     {
-      "name": "[CEAZ to supply: name]",
-      "role": "[CEAZ to supply: executive role]",
-      "organisation": "[CEAZ to supply: organisation]",
+      "name": "Agnes Mtotela",
+      "role": "2nd Vice President",
+      "organisation": "Cresta Hospitality",
       "bio": [],
       "photo": null
     },
     {
-      "name": "[CEAZ to supply: name]",
-      "role": "[CEAZ to supply: executive role]",
-      "organisation": "[CEAZ to supply: organisation]",
+      "name": "Isaac Nyakonda",
+      "role": "Treasurer",
+      "organisation": "Ligi Sports Bars",
       "bio": [],
       "photo": null
     },
     {
-      "name": "[CEAZ to supply: name]",
-      "role": "[CEAZ to supply: executive role]",
-      "organisation": "[CEAZ to supply: organisation]",
+      "name": "Misheck Muleya",
+      "role": "Immediate Past President",
+      "organisation": "Simbisa Brands",
       "bio": [],
       "photo": null
     },
     {
-      "name": "[CEAZ to supply: name]",
-      "role": "[CEAZ to supply: executive role]",
-      "organisation": "[CEAZ to supply: organisation]",
+      "name": "Josephat Kahwema",
+      "role": "Matabeleland South and Bulawayo representative",
+      "organisation": "Dzimbahwe",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Modester Bonda",
+      "role": "Matabeleland North representative",
+      "organisation": "VFSL",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Janet Pazvakavambwa",
+      "role": "Executive committee member",
+      "organisation": "Introwise Catering",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Gibson Sibanda",
+      "role": "Mashonaland West representative",
+      "organisation": "CUT Hotels",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Ropafadzo Mushoorwa",
+      "role": "Masvingo representative",
+      "organisation": "Triangle Country Club",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Kudzai Ratisai",
+      "role": "Executive committee member",
+      "organisation": "Cresta Hospitality",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Moxie Mudimbu",
+      "role": "Executive committee member",
+      "organisation": "Momos Hospitality Services",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Famina Omar",
+      "role": "Executive committee member",
+      "organisation": "Bronte Hotel",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Whatmore Chiware",
+      "role": "Harare representative",
+      "organisation": "Monomotapa Hospitality",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Yvonne Shango",
+      "role": "Executive committee member",
+      "organisation": "Hyatt Meikles",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Innocent Manyera",
+      "role": "Mashonaland Central representative",
+      "organisation": "Sterling Hotels",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Richard Musakwa",
+      "role": "Harare representative",
+      "organisation": "RTG",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Tonderai Jemedze",
+      "role": "Executive committee member",
+      "organisation": "Tsebo Servcor",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Sibusiso Musengi",
+      "role": "Midlands representative",
+      "organisation": "The Village",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Grace Nkomo",
+      "role": "Bulawayo representative",
+      "organisation": "Bulawayo Rainbow",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Tendai Hoto",
+      "role": "Manicaland representative",
+      "organisation": "Montclair Hotel",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Margaret Moyana",
+      "role": "Executive committee member",
+      "organisation": "Chicken Slice",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Tiwonge Munkodya",
+      "role": "Mashonaland West representative",
+      "organisation": "Kadoma Ranch Hotel",
+      "bio": [],
+      "photo": null
+    },
+    {
+      "name": "Rosemary Poshai",
+      "role": "Mashonaland East representative",
+      "organisation": "HopeFay Centre",
       "bio": [],
       "photo": null
     }
   ],
   "secretariat": [
     {
-      "name": "[CEAZ to supply: name]",
-      "role": "[CEAZ to supply: secretariat role, e.g. Executive Director]",
-      "organisation": "CEAZ secretariat",
+      "name": "Thembi Ngwenya",
+      "role": "Administrator",
+      "organisation": "CEAZ",
       "bio": [],
       "photo": null
     }

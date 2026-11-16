@@ -16,17 +16,18 @@ export const site = {
     "The Catering Employers' Association of Zimbabwe (CEAZ) is the employer party to the National Employment Council for the Catering Industry. We represent hotels, restaurants, fast-food outlets, clubs and caterers in collective bargaining, and help employers comply with the industry agreement.",
 
   emails: {
-    general: "admin@ceaz.co.zw",
-    accounts: "accounts@ceaz.co.zw",
+    // The one address CEAZ reads for all correspondence (confirmed by the Administrator, 16 November 2026).
+    general: "ceaz.zim@gmail.com",
+    accounts: "ceaz.zim@gmail.com",
   },
 
-  /** Phone numbers as shown to visitors (international format; links dial them). Supplied 15 November 2026. */
-  phones: ["+263 242 250 246"] as string[],
+  /** Phone numbers as shown to visitors (international format; links dial them). Landline 08644 020947, supplied 16 November 2026. */
+  phones: ["+263 8644 020 947"] as string[],
 
 
   address: {
-    // Supplied 15 November 2026.
-    lines: ["No. 157 Paternoster Court", "J. Chinamano Ave / 7th Street"],
+    // Supplied by the Administrator, 16 November 2026.
+    lines: ["Paternoster Court, Office 1", "157 Josiah Chinamano Avenue"],
     city: "Harare",
     country: "Zimbabwe",
   },

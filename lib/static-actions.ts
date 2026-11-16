@@ -8,7 +8,7 @@ import type { FormState } from "@/lib/schemas/common"
  */
 const unavailable = async (): Promise<FormState> => ({
   status: "error",
-  message: "Online forms are not available right now. Please email admin@ceaz.co.zw.",
+  message: "Online forms are not available right now. Please email ceaz.zim@gmail.com.",
 })
 
 export const submitMembership = unavailable

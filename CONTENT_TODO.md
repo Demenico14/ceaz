@@ -51,29 +51,28 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 
 | | Item |
 |---|---|
-| | Founding year and a short founding history |
-| | Mission and vision statements |
+| | A fuller founding history (the 1930s founding and 17 April 1979 registration are on the site) |
 | | Constitution, code of conduct and latest annual report (PDFs) |
 | | Registration number |
-| 🔴 | **Approval of the President's bio and photo** (Kennedy Dera), and term of office |
+| | A bio and photo for the President (Laurence Dhemba), and term of office |
 | | A short quote from the President |
-| | Executive committee: names, roles, organisations, photos and **consent to publish** (5 placeholder cards) |
-| | Secretariat: names and roles (e.g. Executive Director) |
+| | Photos of the presidium, executive committee and Administrator, and each person's **consent to publish** their name |
+| | Confirm two name spellings: Tiwonge Munkodya (email says Munkhondya) and Moxie Mudimbu (email says mdimbu) |
+| | Regions or sectors for executive members listed without one |
 
 ## 5. Services (`content/services.ts`)
 
 | | Item |
 |---|---|
 | | Confirm each service is actually offered, as described |
-| | Scope of the labour-relations advisory service: who can use it and the response time |
 | | Training calendar and formats |
 
 ## 6. Membership (`content/membership.ts`)
 
 | | Item |
 |---|---|
-| 🔴 | Annual fees for each category, in USD and ZiG (4 categories) |
-| | Confirm the four categories (hotel groups; restaurants and fast food; clubs and venues; SMEs) |
+| | ZiG rates, if CEAZ accepts ZiG (USD rates for Categories A to E are on the site) |
+| | Whether to publish the constitution's membership rules (who may join, associate membership): the copy supplied is an amendments draft |
 | | Response time after an application is received |
 
 ## 7. Partners (`content/partners.ts`)
@@ -152,9 +151,10 @@ real members' staff at work, with each person's consent. Keep the same file name
 These are used on the site now. CEAZ should still review the wording:
 
 - Name, role as employer party to the NEC for the Catering Industry, opposite ZCHWU.
-- Party to industry agreements since at least 1980 (Pension Fund, S.I. 359 of 1980).
-- President Kennedy Dera, HR Executive, Tsebo Zimbabwe.
-- Mandate, priorities and membership range, as described by the President.
+- Established in the 1930s, registered 17 April 1979; party to the Pension Fund agreement, S.I. 359 of 1980.
+- Presidium, executive committee, Administrator and committees for 2026-2027 (CEAZ lists supplied 16 November 2026).
+- Mission, vision, core values and strategic priority areas (CEAZ strategy document); what CEAZ does (membership leaflet); over 3,000 businesses.
+- Subscription rates, Categories A to E by number of employees.
 - CBA instruments S.I. 25/2022, 31/2021, 109/2022, 119/2022, 51/2023 and 123/2026.
 - Scope, exclusions and class grading; the conditions summary; NEC levy and declaration fee.
 - NEC Catering contact details and portals.

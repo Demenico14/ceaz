@@ -219,7 +219,7 @@ export function ContactEditor({ initial, canEdit }: { initial: Contact; canEdit:
       <Row label="Membership and fees email" htmlFor="c-accounts">
         <input id="c-accounts" type="email" value={c.emails.accounts} onChange={(e) => set({ emails: { ...c.emails, accounts: e.target.value } })} className={input} />
       </Row>
-      <Row label="Phone numbers" htmlFor="c-phones" hint="One per line, as visitors should see it, e.g. +263 242 250 246. The first is the main number.">
+      <Row label="Phone numbers" htmlFor="c-phones" hint="One per line, as visitors should see it, e.g. +263 8644 020 947. The first is the main number.">
         <AutoGrow id="c-phones" value={c.phones.join("\n")} onChange={(e) => set({ phones: e.target.value.split("\n") })} className={area} />
       </Row>
       <Row label="Street address" htmlFor="c-address" hint="One line per row, without the city.">
