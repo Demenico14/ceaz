@@ -1,5 +1,3 @@
-import { tbc } from "./placeholder"
-
 /** ABOUT PAGE copy. Use only facts CEAZ has confirmed. */
 export const about = {
   intro:
@@ -48,10 +46,4 @@ export const about = {
   vision:
     "To be the most visible, coherent and world-class employer association, providing value-adding business and human capital solutions to the tourism and hospitality sector in Zimbabwe.",
   values: ["Credibility", "Professionalism", "Integrity", "Proactive", "Transparency"],
-  governance: [
-    { label: "Constitution", value: "Read a summary of the rules", href: "/about/constitution" },
-    { label: "Code of conduct", value: tbc("code of conduct (PDF)") },
-    { label: "Annual reports", value: tbc("latest annual report (PDF)") },
-    { label: "Registration number", value: tbc("registration number") },
-  ],
 }

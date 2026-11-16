@@ -52,8 +52,7 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 | | Item |
 |---|---|
 | | A fuller founding history (the 1930s founding and 17 April 1979 registration are on the site) |
-| | Code of conduct and latest annual report (PDFs); a PDF of the constitution, if CEAZ wants the full text online |
-| | Registration number |
+| | A PDF of the constitution, if CEAZ wants the full text online |
 | | A bio and photo for the President (Laurence Dhemba), and term of office |
 | | A short quote from the President |
 | | Photos of the presidium, executive committee and Administrator, and each person's **consent to publish** their name |
