@@ -5,6 +5,7 @@ import { cancelSignIn, confirmTwoFactorSetup, startTwoFactorSetup, verifyTwoFact
 import { authInput } from "./auth-card"
 import { buttonClass } from "./ui"
 import { CircleNotch } from "./icons"
+import { OpeningDashboard } from "./opening-dashboard"
 
 function Problem({ message }: { message?: string }) {
   if (!message) return null
@@ -109,6 +110,7 @@ export function TwoFactorSetup({ next }: { next: string }) {
           <p className="font-medium">3. Type the code the app shows</p>
         </li>
       </ol>
+      <OpeningDashboard show={pending} />
       <form
         className="mt-3"
         noValidate
@@ -137,6 +139,7 @@ export function TwoFactorVerify({ next }: { next: string }) {
   const [state, action, pending] = useActionState(verifyTwoFactor, undefined)
   return (
     <>
+      <OpeningDashboard show={pending} />
       <form action={action} noValidate>
         <Problem message={state?.error} />
         <input type="hidden" name="next" value={next} />
