@@ -14,7 +14,8 @@ const rows: { job: string; editor: boolean | string; admin: boolean | string }[]
   { job: "Legal pages, membership fees and the President's quote", editor: "Read only", admin: true },
   { job: "Conditions, compliance and contact details", editor: "Read only", admin: true },
   { job: "Applications and messages: read, reply, set status", editor: true, admin: true },
-  { job: "Delete anything", editor: false, admin: true },
+  { job: "Media: upload files and copy their links", editor: true, admin: true },
+  { job: "Delete anything (asks first; sensitive changes ask for your code)", editor: false, admin: true },
   { job: "Add people, change roles, revoke access", editor: false, admin: true },
   { job: "Audit log", editor: false, admin: true },
 ]

@@ -7,6 +7,7 @@ import { AutoGrow, BodyEditor, Switch, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { Callout, buttonClass } from "./ui"
 import { ArrowSquareOut, CaretRight, Lock, Plus, Trash } from "./icons"
+import { confirmAction, withReauth } from "./safety"
 
 type Page = { title: string; intro: string; lastUpdated: string; isDraft: boolean; sections: { heading: string; body: string }[] }
 
@@ -23,7 +24,7 @@ export function LegalEditor({ slug, initial, canEdit }: { slug: string; initial:
 
   const save = () =>
     start(async () => {
-      const r = await saveLegalPage(slug, page)
+      const r = await withReauth(() => saveLegalPage(slug, page))
       setResult(r)
       if (r.ok) setSaved(page)
       requestAnimationFrame(() => banner.current?.focus())
@@ -185,7 +186,14 @@ export function LegalEditor({ slug, initial, canEdit }: { slug: string; initial:
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPage((p) => ({ ...p, sections: p.sections.filter((_, j) => j !== i) }))}
+                  onClick={async () => {
+                    const ok = await confirmAction({
+                      title: `Remove "${s.heading || `section ${i + 1}`}"?`,
+                      body: "The section and its text are removed from the page when you save.",
+                      action: "Remove section",
+                    })
+                    if (ok) setPage((p) => ({ ...p, sections: p.sections.filter((_, j) => j !== i) }))
+                  }}
                   className={buttonClass("danger", "px-2")}
                 >
                   <Trash className="h-4 w-4" aria-hidden />

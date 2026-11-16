@@ -9,6 +9,7 @@ import { Banner } from "./list-toolbar"
 import { ConfirmDialog, RowMenu, type Confirm } from "./menu"
 import { buttonClass, shortDate } from "./ui"
 import { ArrowCounterClockwise, CaretDown, DeviceMobile, EnvelopeSimple, Info, Prohibit, Trash, UserPlus, X } from "./icons"
+import { confirmAction, withReauth } from "./safety"
 
 export type Person = {
   id: string
@@ -46,7 +47,7 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
 
   const act = (fn: () => Promise<ActionResult>, after?: () => void) =>
     start(async () => {
-      const r = await fn()
+      const r = await withReauth(fn)
       setResult(r)
       if (r.ok) {
         after?.()
@@ -175,7 +176,19 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
                         aria-label={`Role for ${p.name}`}
                         value={p.role}
                         disabled={pending}
-                        onChange={(e) => act(() => setStaffRole(p.id, e.target.value as "editor" | "admin"))}
+                        onChange={async (e) => {
+                          const role = e.target.value as "editor" | "admin"
+                          const ok = await confirmAction({
+                            title: role === "admin" ? `Make ${p.name} an admin?` : `Make ${p.name} an editor?`,
+                            body:
+                              role === "admin"
+                                ? "Admins can publish, delete, change legal pages and wages, and manage people."
+                                : "They'll be able to write drafts but no longer publish, delete or manage people.",
+                            action: role === "admin" ? "Make admin" : "Make editor",
+                            danger: false,
+                          })
+                          if (ok) act(() => setStaffRole(p.id, role))
+                        }}
                         className={cn(propertyInput, "cursor-pointer appearance-none pr-7 text-sm")}
                       >
                         <option value="editor">Editor</option>

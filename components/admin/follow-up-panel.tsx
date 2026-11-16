@@ -9,6 +9,7 @@ import { AutoGrow, propertyInput } from "./fields"
 import { useUnsavedWarning } from "./result-banner"
 import { buttonClass } from "./ui"
 import { Trash } from "./icons"
+import { withReauth } from "./safety"
 
 const kinds = {
   application: {
@@ -120,7 +121,7 @@ export function FollowUpPanel({
                   disabled={pending}
                   onClick={() =>
                     start(async () => {
-                      const r = await k.remove(id)
+                      const r = await withReauth(() => k.remove(id))
                       if (r.ok) router.replace(k.back)
                       else setResult(r)
                     })

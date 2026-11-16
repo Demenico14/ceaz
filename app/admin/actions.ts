@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
-import { getStaff } from "@/lib/admin/session"
+import { getStaff, hasFreshCode, type Staff } from "@/lib/admin/session"
 import { collections, isCollectionKey } from "@/lib/admin/collections"
 import { entrySchemas, fieldErrors, slugify } from "@/lib/admin/validation"
 import { staffClient } from "@/lib/supabase/server"
@@ -17,7 +17,20 @@ import { CONTENT_TAG } from "@/lib/supabase/env"
 
 export type ActionResult =
   | { ok: true; id?: string; slug?: string; message?: string }
-  | { ok: false; error: string; fields?: Record<string, string> }
+  | { ok: false; error: string; fields?: Record<string, string>; reauth?: true }
+
+/**
+ * Sensitive actions (people and access, deleting personal data, contact
+ * details, legal pages, wages going live, deleting files) need the
+ * authenticator code from the last few minutes. The dashboard then asks for
+ * it once and retries.
+ */
+const NEEDS_CODE: ActionResult = {
+  ok: false,
+  reauth: true,
+  error: "For your protection, enter the code from your authenticator app to confirm it's you.",
+}
+const sensitive = (staff: Staff) => !hasFreshCode(staff)
 
 const NOT_SIGNED_IN: ActionResult = {
   ok: false,
@@ -190,6 +203,7 @@ export async function saveLegalPage(slug: string, input: z.input<typeof legalInp
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return { ok: false, error: "Legal pages are changed by admins only. Ask an admin." }
+  if (sensitive(staff)) return NEEDS_CODE
   if (!["privacy", "terms", "cookies"].includes(slug)) return { ok: false, error: "Unknown page." }
   const parsed = legalInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
@@ -490,6 +504,7 @@ export async function saveSiteSetting(name: string, value: unknown): Promise<Act
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return { ok: false, error: "Only admins can change this. Ask an admin." }
+  if (name === "contact" && sensitive(staff)) return NEEDS_CODE
   const { siteSettings } = await import("@/lib/admin/site-settings")
   if (!(name in siteSettings)) return { ok: false, error: "Unknown setting." }
   const setting = siteSettings[name as keyof typeof siteSettings]
@@ -584,6 +599,7 @@ export async function saveSchedule(
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (intent !== "save" && staff.role !== "admin") return ADMINS_ONLY
+  if (intent === "make-current" && sensitive(staff)) return NEEDS_CODE
   const parsed = scheduleInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
   if (intent === "make-current" && !parsed.data.verified_by) {
@@ -633,6 +649,7 @@ export async function deleteSchedule(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   const supabase = await staffClient()
   const { error } = await supabase.from("wage_schedules").delete().eq("id", id)
   if (error) return { ok: false, error: explain(error) }
@@ -653,6 +670,7 @@ export async function inviteStaff(input: z.input<typeof inviteInput>): Promise<A
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   const parsed = inviteInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
   let service
@@ -687,6 +705,7 @@ export async function setStaffRole(id: string, role: "editor" | "admin"): Promis
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   if (id === staff.id) return { ok: false, error: "You can't change your own role. Ask another admin." }
   if (role !== "editor" && role !== "admin") return { ok: false, error: "Unknown role." }
   const supabase = await staffClient()
@@ -700,6 +719,7 @@ export async function removeStaff(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   if (id === staff.id) return { ok: false, error: "You can't remove yourself. Ask another admin." }
   let service
   try {
@@ -723,6 +743,7 @@ export async function setStaffAccess(id: string, revoked: boolean): Promise<Acti
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   if (id === staff.id) return { ok: false, error: "You can't revoke your own access. Ask another admin." }
   const supabase = await staffClient()
   const { data, error } = await supabase.from("profiles").update({ revoked: Boolean(revoked) }).eq("id", id).select("full_name").maybeSingle()
@@ -761,6 +782,7 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   const supabase = await staffClient()
   const { error } = await supabase.from("membership_applications").delete().eq("id", id)
   if (error) return { ok: false, error: explain(error) }
@@ -773,6 +795,7 @@ export async function resetTwoFactor(userId: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   if (userId === staff.id) return { ok: false, error: "Ask another admin to reset your own two-step sign-in." }
   let service
   try {
@@ -817,6 +840,7 @@ export async function deleteMessage(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
   const supabase = await staffClient()
   const { error } = await supabase.from("contact_messages").delete().eq("id", id)
   if (error) return { ok: false, error: explain(error) }
@@ -964,4 +988,49 @@ export async function setOnboarded(done: boolean): Promise<ActionResult> {
   if (error) return { ok: false, error: explain(error) }
   revalidatePath("/admin", "layout")
   return { ok: true }
+}
+
+/* ------------------------------------------------------------ confirm it's you (fresh authenticator code) */
+
+/** Checks a fresh authenticator code, so the sensitive action that asked for it can go ahead. */
+export async function confirmIdentity(code: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const clean = String(code ?? "").replace(/\D/g, "")
+  if (clean.length !== 6) return { ok: false, error: "Enter the 6-digit code from your authenticator app." }
+  const { rateLimit } = await import("@/lib/rate-limit")
+  if (!rateLimit(`reauth:${staff.id}`, 8, 10 * 60_000).ok) {
+    return { ok: false, error: "Too many attempts. Wait 10 minutes, then try again." }
+  }
+  const supabase = await staffClient()
+  const { data: factors } = await supabase.auth.mfa.listFactors()
+  const factor = factors?.totp?.find((f) => f.status === "verified")
+  if (!factor) return { ok: false, error: "Two-step sign-in isn't set up on this account." }
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: clean })
+  if (error) return { ok: false, error: "That code didn't match. Check the app and try the newest code." }
+  return { ok: true, message: "Confirmed." }
+}
+
+/* ------------------------------------------------------------ media */
+
+/**
+ * Deletes an uploaded PDF or photo. Admins only, with a fresh authenticator
+ * code, and never while the website still uses it (that would break a page).
+ */
+export async function deleteMedia(bucket: string, path: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (staff.role !== "admin") return ADMINS_ONLY
+  if (sensitive(staff)) return NEEDS_CODE
+  if (bucket !== "documents" && bucket !== "images") return { ok: false, error: "Unknown file." }
+  if (!/^[\w./-]+$/.test(path) || path.includes("..")) return { ok: false, error: "Unknown file." }
+  const { mediaUsage } = await import("@/lib/admin/media")
+  const supabase = await staffClient()
+  const url = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+  const usage = (await mediaUsage(supabase)).get(url) ?? []
+  if (usage.length) return { ok: false, error: `It's still used by ${usage.map((u) => u.label).join(", ")}. Change that first, then delete the file.` }
+  const { error } = await supabase.storage.from(bucket).remove([path])
+  if (error) return { ok: false, error: `Could not delete: ${error.message}` }
+  revalidatePath("/admin/media")
+  return { ok: true, message: "File deleted." }
 }

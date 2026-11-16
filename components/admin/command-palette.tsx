@@ -34,6 +34,7 @@ const pages = (isAdmin: boolean) =>
     ["Wages", "/admin/wages", "minimum wages schedules grades"],
     ["Membership fees", "/admin/membership-fees", "annual fees subscriptions prices usd zig"],
     ["FAQs", "/admin/faqs"],
+    ["Media", "/admin/media", "photos pdfs files uploads images library"],
     ["Leadership", "/admin/leadership", "president executive secretariat"],
     ["Legal pages", "/admin/legal", "privacy terms cookies"],
     ["Conditions summary", "/admin/conditions", "hours overtime leave levies nec deductions exemptions"],

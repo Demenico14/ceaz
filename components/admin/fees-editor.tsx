@@ -9,6 +9,7 @@ import { AutoGrow, PropertyControl, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { Callout, WorkspaceHeader, buttonClass } from "./ui"
 import { ArrowDown, ArrowSquareOut, ArrowUp, Lock, Plus, Trash } from "./icons"
+import { confirmAction } from "./safety"
 
 export type CategoryDraft = {
   id?: string
@@ -47,7 +48,6 @@ export function FeesEditor({
   const [saved, setSaved] = useState({ list: initial, note: initialNote })
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
-  const [removing, setRemoving] = useState<number | null>(null)
   const banner = useRef<HTMLDivElement>(null)
   const dirty = JSON.stringify({ list, note }) !== JSON.stringify(saved)
   useUnsavedWarning(dirty)
@@ -155,28 +155,21 @@ export function FeesEditor({
                         <ArrowDown className="h-4 w-4" aria-hidden />
                         <span className="sr-only">Move {title} down</span>
                       </button>
-                      {removing === i ? (
-                        <span className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setList((l) => l.filter((_, j) => j !== i))
-                              setRemoving(null)
-                            }}
-                            className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}
-                          >
-                            Remove
-                          </button>
-                          <button type="button" autoFocus onClick={() => setRemoving(null)} className={buttonClass("quiet")}>
-                            Keep
-                          </button>
-                        </span>
-                      ) : (
-                        <button type="button" onClick={() => setRemoving(i)} className={buttonClass("danger", "w-9 px-0")}>
-                          <Trash className="h-4 w-4" aria-hidden />
-                          <span className="sr-only">Remove {title}</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const ok = await confirmAction({
+                            title: `Remove ${title}?`,
+                            body: "The category and its fees are removed from the Membership page when you save.",
+                            action: "Remove category",
+                          })
+                          if (ok) setList((l) => l.filter((_, j) => j !== i))
+                        }}
+                        className={buttonClass("danger", "w-9 px-0")}
+                      >
+                        <Trash className="h-4 w-4" aria-hidden />
+                        <span className="sr-only">Remove {title}</span>
+                      </button>
                     </div>
                   )}
                 </div>

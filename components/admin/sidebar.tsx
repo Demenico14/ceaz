@@ -22,6 +22,7 @@ import {
   EnvelopeSimple,
   Coins,
   House,
+  Images,
   IdentificationCard,
   List,
   Lock,
@@ -60,6 +61,7 @@ const sections: { title: string; items: Item[] }[] = [
       { href: "/admin/events", label: "Events", Icon: CalendarBlank },
       { href: "/admin/faqs", label: "FAQs", Icon: Question },
       { href: "/admin/leadership", label: "Leadership", Icon: User },
+      { href: "/admin/media", label: "Media", Icon: Images },
     ],
   },
   {

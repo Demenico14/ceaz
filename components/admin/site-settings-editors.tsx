@@ -10,6 +10,7 @@ import { AutoGrow, Switch, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { Callout, WorkspaceHeader, buttonClass } from "./ui"
 import { ArrowDown, ArrowSquareOut, ArrowUp, CaretRight, Lock, Plus, Trash } from "./icons"
+import { confirmAction, withReauth } from "./safety"
 
 /* ------------------------------------------------------------ shared frame */
 
@@ -25,7 +26,7 @@ function useSetting<T>(name: SiteSettingName, initial: T, canEdit: boolean) {
   useUnsavedWarning(dirty)
   const save = () =>
     start(async () => {
-      const r = await saveSiteSetting(name, value)
+      const r = await withReauth(() => saveSiteSetting(name, value))
       setResult(r)
       if (r.ok) {
         setSaved(value)
@@ -141,7 +142,6 @@ function BlockTools({
   onMove: (by: number) => void
   onRemove: () => void
 }) {
-  const [confirm, setConfirm] = useState(false)
   return (
     <div className="flex shrink-0 items-center gap-0.5">
       <button type="button" disabled={first} onClick={() => onMove(-1)} className={buttonClass("quiet", "w-9 px-0 text-ws-muted")}>
@@ -152,21 +152,16 @@ function BlockTools({
         <ArrowDown className="h-4 w-4" aria-hidden />
         <span className="sr-only">Move {name} down</span>
       </button>
-      {confirm ? (
-        <span className="flex items-center gap-1">
-          <button type="button" onClick={onRemove} className={buttonClass("primary", "bg-ws-danger hover:bg-ws-danger-hover")}>
-            Remove
-          </button>
-          <button type="button" autoFocus onClick={() => setConfirm(false)} className={buttonClass("quiet")}>
-            Keep
-          </button>
-        </span>
-      ) : (
-        <button type="button" onClick={() => setConfirm(true)} className={buttonClass("danger", "w-9 px-0")}>
-          <Trash className="h-4 w-4" aria-hidden />
-          <span className="sr-only">Remove {name}</span>
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={async () => {
+          if (await confirmAction({ title: `Remove ${name}?`, body: "It's removed from the page when you save.", action: "Remove" })) onRemove()
+        }}
+        className={buttonClass("danger", "w-9 px-0")}
+      >
+        <Trash className="h-4 w-4" aria-hidden />
+        <span className="sr-only">Remove {name}</span>
+      </button>
     </div>
   )
 }
@@ -372,7 +367,15 @@ export function ConditionsEditor({ initial, canEdit }: { initial: Conditions; ca
                           </td>
                           <td className="py-1">
                             {canEdit && (
-                              <button type="button" onClick={() => editGroup(gi, { items: g.items.filter((_, k) => k !== ii) })} className={buttonClass("danger", "w-9 px-0")}>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const filled = it.label || it.value || it.note
+                                  if (filled && !(await confirmAction({ title: `Remove "${it.label || `row ${ii + 1}`}"?`, body: "It's removed from the page when you save.", action: "Remove row" }))) return
+                                  editGroup(gi, { items: g.items.filter((_, k) => k !== ii) })
+                                }}
+                                className={buttonClass("danger", "w-9 px-0")}
+                              >
                                 <Trash className="h-4 w-4" aria-hidden />
                                 <span className="sr-only">Remove row {ii + 1} from {name}</span>
                               </button>

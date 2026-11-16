@@ -10,6 +10,7 @@ import { AutoGrow, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { StatusPill, buttonClass } from "./ui"
 import { CaretRight, Plus, Trash, Warning } from "./icons"
+import { confirmAction, withReauth } from "./safety"
 
 type Rates = { "1A": string; "1": string; "2": string }
 export type ScheduleDraft = {
@@ -66,9 +67,19 @@ export function WageEditor({
     allowances: s.allowances.map((a) => ({ ...a, amount: a.amount })),
   })
 
-  const run = (intent: "save" | "make-current" | "archive" | "back-to-draft") =>
+  const run = async (intent: "save" | "make-current" | "archive" | "back-to-draft") => {
+    if (
+      intent === "make-current" &&
+      !(await confirmAction({
+        title: "Make this schedule current?",
+        body: "It goes live on the Wages page straight away and the schedule now in force moves to the archive.",
+        action: "Make current",
+        danger: false,
+      }))
+    )
+      return
     start(async () => {
-      const r = await saveSchedule(id, payload(), intent)
+      const r = await withReauth(() => saveSchedule(id, payload(), intent))
       setResult(r)
       setConfirm(null)
       if (r.ok) {
@@ -81,6 +92,7 @@ export function WageEditor({
       }
       requestAnimationFrame(() => banner.current?.focus())
     })
+  }
   useSaveShortcut(() => !pending && !editorLocked && run("save"))
 
   const set = <K extends keyof ScheduleDraft>(k: K, v: ScheduleDraft[K]) =>
@@ -332,7 +344,11 @@ export function WageEditor({
                     <td className="py-1 text-center">
                       <button
                         type="button"
-                        onClick={() => set("rows", s.rows.filter((_, j) => j !== i))}
+                        onClick={async () => {
+                          const filled = r.grade || Object.values(r.rates).some(Boolean)
+                          if (filled && !(await confirmAction({ title: `Remove ${r.grade || `row ${i + 1}`}?`, body: "Its figures are removed when you save.", action: "Remove row" }))) return
+                          set("rows", s.rows.filter((_, j) => j !== i))
+                        }}
                         disabled={s.rows.length === 1}
                         className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger disabled:opacity-30"
                       >
@@ -365,7 +381,10 @@ export function WageEditor({
                 <input aria-label={`${a.name || `Allowance ${i + 1}`} amount`} inputMode="decimal" value={a.amount} placeholder="0" onChange={(e) => setAllowance(i, { amount: e.target.value.replace(/[^\d.]/g, "") })} className={cn(propertyInput, "w-24 text-right tabular-nums")} />
                 <input aria-label={`${a.name || `Allowance ${i + 1}`} per`} value={a.unit} onChange={(e) => setAllowance(i, { unit: e.target.value })} className={cn(propertyInput, "w-32")} />
                 <input aria-label={`${a.name || `Allowance ${i + 1}`} note`} value={a.note} placeholder="Note (optional)" onChange={(e) => setAllowance(i, { note: e.target.value })} className={cn(propertyInput, "min-w-40 flex-1")} />
-                <button type="button" onClick={() => set("allowances", s.allowances.filter((_, j) => j !== i))} className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger">
+                <button type="button" onClick={async () => {
+                  if (!(await confirmAction({ title: "Remove this allowance?", body: "It's removed when you save.", action: "Remove allowance" }))) return
+                  set("allowances", s.allowances.filter((_, j) => j !== i))
+                }} className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-danger">
                   <Trash className="h-4 w-4" aria-hidden />
                   <span className="sr-only">Remove {a.name || `allowance ${i + 1}`}</span>
                 </button>
@@ -400,7 +419,7 @@ export function WageEditor({
                 type="button"
                 onClick={() =>
                   start(async () => {
-                    const r = await deleteSchedule(id)
+                    const r = await withReauth(() => deleteSchedule(id))
                     if (r.ok) router.replace("/admin/wages")
                     else setResult(r)
                   })

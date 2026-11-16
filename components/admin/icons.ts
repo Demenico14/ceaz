@@ -33,6 +33,7 @@ export {
   HandWaving,
   House,
   IdentificationCard,
+  Images,
   Info,
   LinkSimple,
   List,

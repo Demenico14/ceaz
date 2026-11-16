@@ -4,6 +4,7 @@ import { supabaseConfigured } from "@/lib/supabase/env"
 import { Sidebar } from "@/components/admin/sidebar"
 import { CommandPalette } from "@/components/admin/command-palette"
 import { WelcomeTour } from "@/components/admin/welcome-tour"
+import { SafetyHost } from "@/components/admin/safety"
 
 /** Signed-in workspace: sidebar plus the page. Every page here needs a staff account. */
 export default async function WorkspaceLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -31,6 +32,7 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
         <div className="mx-auto max-w-[920px]">{children}</div>
       </main>
       <CommandPalette isAdmin={staff.role === "admin"} />
+      <SafetyHost />
       {!staff.onboarded && <WelcomeTour name={staff.name} isAdmin={staff.role === "admin"} />}
     </div>
   )

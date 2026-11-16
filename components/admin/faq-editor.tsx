@@ -8,6 +8,7 @@ import { AutoGrow, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { WorkspaceHeader, buttonClass } from "./ui"
 import { ArrowSquareOut, Plus, Trash } from "./icons"
+import { confirmAction } from "./safety"
 
 type Link = { label: string; href: string }
 type Item = { id?: string; question: string; answer: string; links: Link[] }
@@ -184,7 +185,13 @@ function Reorder({
         Down<span className="sr-only"> ({label})</span>
       </button>
       {onRemove && (
-        <button type="button" onClick={onRemove} className={buttonClass("danger", "px-2")}>
+        <button
+          type="button"
+          onClick={async () => {
+            if (await confirmAction({ title: `Remove ${label}?`, body: "It's removed from the FAQ page when you save.", action: "Remove" })) onRemove()
+          }}
+          className={buttonClass("danger", "px-2")}
+        >
           <Trash className="h-4 w-4" aria-hidden />
           <span className="sr-only">Remove {label}</span>
         </button>

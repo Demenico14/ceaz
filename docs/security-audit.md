@@ -28,6 +28,7 @@ what changed, and what is left for CEAZ to switch on.
 | 17 | Links and file addresses starting with `//` passed as "on this site" but led to other websites | Medium | Fixed: only `https://` addresses or paths on this site |
 | 18 | A leader's photo could be any web address; one from another site would break the Leadership page | Low | Fixed: uploaded photos or the site's own images only, checked on save and again on the page |
 | 19 | Visitors (anon) still held the database's default write permissions (blocked by row rules) | Low | Fixed: removed; the audit log can't be written by any request either |
+| 20 | A signed-in session left open could make sensitive changes without the person present | Medium | Fixed: sensitive actions need the authenticator code from the last 10 minutes (see below) |
 
 ## Second audit (15 November 2026, after roles, access, search and tables)
 
@@ -105,6 +106,17 @@ password that is the same as the old one. With leaked-password protection on
 - Session cookies are HttpOnly (page scripts can't read them), Secure on HTTPS
   and SameSite=Lax. Dashboard actions also check the request's origin
   (built into Next.js), which blocks cross-site form posts.
+
+### Confirming it's you (sensitive actions)
+These need the authenticator code entered within the last 10 minutes; the
+dashboard asks for it once, then carries on:
+- People and access: inviting, changing a role, revoking or restoring access,
+  removing a person, resetting two-step sign-in.
+- Personal data: deleting a membership application or a contact message.
+- Official details: saving contact details (where enquiries go) and legal pages.
+- Money: making a wage schedule current, deleting a wage schedule.
+- Files: deleting an uploaded file (and only if no page uses it).
+Everything that deletes or removes anything asks "Are you sure?" first.
 
 ### Pages, headers and content
 - Strict security headers on every page: Content-Security-Policy (only this

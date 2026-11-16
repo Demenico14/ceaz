@@ -15,6 +15,16 @@ export type Staff = {
   verified: boolean
   /** Has seen (or skipped) the first-time tour. */
   onboarded: boolean
+  /** When the authenticator code was last entered (Unix seconds), for sensitive actions. */
+  codeAt: number
+}
+
+/** Sensitive actions need the authenticator code entered within this many minutes. */
+export const FRESH_CODE_MINUTES = 10
+
+/** True when the code was entered recently enough for a sensitive action. */
+export function hasFreshCode(staff: Staff) {
+  return Date.now() / 1000 - staff.codeAt < FRESH_CODE_MINUTES * 60
 }
 
 /**
@@ -49,6 +59,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
     hasTwoFactor,
     verified: hasTwoFactor && aal?.currentLevel === "aal2",
     onboarded: Boolean(profile.onboarded_at),
+    codeAt: Math.max(0, ...amr.filter((m) => m.method === "totp").map((m) => m.timestamp)),
   }
 })
 
