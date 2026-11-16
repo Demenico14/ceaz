@@ -22,7 +22,6 @@ import {
   EnvelopeSimple,
   Coins,
   House,
-  Images,
   IdentificationCard,
   List,
   Lock,
@@ -61,7 +60,6 @@ const sections: { title: string; items: Item[] }[] = [
       { href: "/admin/events", label: "Events", Icon: CalendarBlank },
       { href: "/admin/faqs", label: "FAQs", Icon: Question },
       { href: "/admin/leadership", label: "Leadership", Icon: User },
-      { href: "/admin/media", label: "Media", Icon: Images },
     ],
   },
   {
@@ -177,7 +175,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           type="button"
           onClick={() => setSidebarHidden(false)}
           title={`Show sidebar (${hideKey})`}
-          className="fixed bottom-4 left-4 z-30 hidden h-9 items-center gap-1.5 rounded-md bg-ws-page/90 px-2.5 text-sm text-ws-muted border border-ws-line shadow-[0_2px_8px_-2px_rgb(0_0_0/0.12)] hover:bg-ws-hover hover:text-ws-ink lg:inline-flex"
+          className="fixed left-3 top-3 z-30 hidden h-9 items-center gap-1.5 rounded-md bg-ws-page/90 px-2.5 text-sm text-ws-muted border border-ws-line shadow-[0_2px_8px_-2px_rgb(0_0_0/0.12)] hover:bg-ws-hover hover:text-ws-ink lg:inline-flex"
         >
           <CaretDoubleRight className="h-4 w-4" aria-hidden /> Menu
           <span className="sr-only"> (show sidebar)</span>
