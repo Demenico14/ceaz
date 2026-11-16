@@ -96,12 +96,17 @@ export async function saveEntry(
       }
     }
   }
+  // Files on this entry before the save, so any removed or replaced can be deleted after it.
+  const fileFields = collections[key].fields.filter((f) => f.kind === "file").map((f) => f.name)
+  const before = id && fileFields.length ? (((await supabase.from(table).select(fileFields.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>) : {}
   const query = id
     ? supabase.from(table).update(row).eq("id", id).select("id, slug").single()
     : supabase.from(table).insert(row).select("id, slug").single()
   const { data, error } = await query
   if (error) return { ok: false, error: explain(error), fields: error.message.includes("slug") ? { slug: explain(error) } : undefined }
 
+  const { deleteUnusedFiles } = await import("@/lib/admin/media")
+  await deleteUnusedFiles(fileFields.filter((f) => before[f] && before[f] !== row[f]).map((f) => before[f]))
   await refreshSite()
   const message =
     intent === "publish" ? "Published. It's on the site now." : intent === "unpublish" ? "Moved back to draft. It's off the site." : "Saved."
@@ -133,9 +138,15 @@ export async function deleteEntry(key: string, id: string): Promise<ActionResult
   if (staff.role !== "admin") return ADMINS_ONLY
   if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
   const supabase = await staffClient()
+  const fileFields = collections[key].fields.filter((f) => f.kind === "file").map((f) => f.name)
+  const files = fileFields.length
+    ? Object.values(((await supabase.from(collections[key].table).select(fileFields.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>)
+    : []
   const { error, count } = await supabase.from(collections[key].table).delete({ count: "exact" }).eq("id", id)
   if (error) return { ok: false, error: explain(error) }
   if (!count) return { ok: false, error: "Nothing was deleted. It may already be gone." }
+  const { deleteUnusedFiles } = await import("@/lib/admin/media")
+  await deleteUnusedFiles(files)
   await refreshSite()
   return { ok: true, message: "Deleted." }
 }
@@ -322,12 +333,17 @@ export async function saveLeader(id: string | null, input: z.input<typeof leader
   const parsed = leaderInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
   const supabase = await staffClient()
+  const oldPhoto = id ? (await supabase.from("leaders").select("photo_url").eq("id", id).maybeSingle()).data?.photo_url : null
   const res = id
     ? await supabase.from("leaders").update(parsed.data).eq("id", id).select("id").single()
     : await supabase.from("leaders").insert(parsed.data).select("id").single()
   if (res.error) {
     if (res.error.code === "23505") return { ok: false, error: "There is already a President. Edit that entry instead." }
     return { ok: false, error: explain(res.error) }
+  }
+  if (oldPhoto && oldPhoto !== parsed.data.photo_url) {
+    const { deleteUnusedFiles } = await import("@/lib/admin/media")
+    await deleteUnusedFiles([oldPhoto])
   }
   await refreshSite()
   return { ok: true, id: res.data.id, message: "Saved. The Leadership page is updated." }
@@ -338,8 +354,11 @@ export async function deleteLeader(id: string): Promise<ActionResult> {
   if (!staff?.verified) return NOT_SIGNED_IN
   if (staff.role !== "admin") return ADMINS_ONLY
   const supabase = await staffClient()
+  const photo = (await supabase.from("leaders").select("photo_url").eq("id", id).maybeSingle()).data?.photo_url
   const { error } = await supabase.from("leaders").delete().eq("id", id)
   if (error) return { ok: false, error: explain(error) }
+  const { deleteUnusedFiles } = await import("@/lib/admin/media")
+  await deleteUnusedFiles([photo])
   await refreshSite()
   return { ok: true, message: "Removed." }
 }
@@ -430,9 +449,12 @@ export async function deleteLeadershipSection(key: string): Promise<ActionResult
   if (staff.role !== "admin") return ADMINS_ONLY
   if (key === "president") return { ok: false, error: "The President section can be renamed but not deleted." }
   const supabase = await staffClient()
+  const photos = ((await supabase.from("leaders").select("photo_url").eq("section", key)).data ?? []).map((r) => r.photo_url)
   const { data, error } = await supabase.from("leadership_sections").delete().eq("key", key).select("title").maybeSingle()
   if (error) return { ok: false, error: explain(error) }
   if (!data) return { ok: false, error: "That section no longer exists." }
+  const { deleteUnusedFiles } = await import("@/lib/admin/media")
+  await deleteUnusedFiles(photos)
   await refreshSite()
   revalidatePath("/admin/leadership")
   return { ok: true, message: `Section "${data.title}" deleted.` }
@@ -476,7 +498,7 @@ export async function saveMembershipCategories(input: z.input<typeof categoriesI
     }
   }
   const supabase = await staffClient()
-  const { data: existing, error: readError } = await supabase.from("membership_categories").select("id")
+  const { data: existing, error: readError } = await supabase.from("membership_categories").select("id, photo")
   if (readError) return { ok: false, error: explain(readError) }
   const keep = new Set(parsed.data.categories.flatMap((c) => (c.id ? [c.id] : [])))
   const gone = (existing ?? []).map((r) => r.id).filter((id) => !keep.has(id))
@@ -493,6 +515,9 @@ export async function saveMembershipCategories(input: z.input<typeof categoriesI
   }
   const { error } = await supabase.from("settings").upsert({ key: "membership_fees", value: { note: parsed.data.note } })
   if (error) return { ok: false, error: explain(error) }
+  const stillUsed = new Set(parsed.data.categories.map((c) => c.photo))
+  const { deleteUnusedFiles } = await import("@/lib/admin/media")
+  await deleteUnusedFiles((existing ?? []).map((r) => r.photo).filter((p) => p && !stillUsed.has(p)))
   await refreshSite()
   revalidatePath("/admin/membership-fees")
   return { ok: true, message: "Saved. The Membership page shows the changes." }

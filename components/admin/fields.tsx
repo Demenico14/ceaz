@@ -5,6 +5,7 @@ import { createUpload } from "@/app/admin/actions"
 import type { Field } from "@/lib/admin/collections"
 import { Markdown } from "@/components/site/markdown"
 import { cn } from "@/lib/utils"
+import { confirmAction } from "./safety"
 import {
   CircleNotch,
   FilePdf,
@@ -224,7 +225,15 @@ function FileControl({
           </a>
           <button
             type="button"
-            onClick={() => onChange("")}
+            onClick={async () => {
+              const what = field.bucket === "images" ? "photo" : "PDF"
+              const ok = await confirmAction({
+                title: `Remove this ${what}?`,
+                body: `When you save, the ${what} is also deleted from storage for good (unless another page still uses it). Archiving or unpublishing never deletes files.`,
+                action: `Remove ${what}`,
+              })
+              if (ok) onChange("")
+            }}
             className="inline-flex h-8 pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
           >
             <Trash className="h-4 w-4" aria-hidden /> Remove

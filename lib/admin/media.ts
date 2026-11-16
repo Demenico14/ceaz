@@ -65,3 +65,44 @@ export async function listMedia(supabase: SupabaseClient): Promise<MediaFile[]> 
   }
   return out.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))
 }
+
+/** An uploaded file's bucket and path from its public address, or null for anything else. */
+export function storageRef(url: string | null | undefined): { bucket: "documents" | "images"; path: string } | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")
+  if (!url || !base) return null
+  const m = url.match(/^(.+)\/storage\/v1\/object\/public\/(documents|images)\/(.+)$/)
+  if (!m || m[1] !== base) return null
+  const path = decodeURIComponent(m[3])
+  if (path.includes("..")) return null
+  return { bucket: m[2] as "documents" | "images", path }
+}
+
+/**
+ * After a file is removed or replaced on a page, or its entry is deleted:
+ * deletes it from Supabase Storage, but only if nothing on the website still
+ * uses it. Archiving or unpublishing never calls this, so those keep files.
+ * Never fails the save that triggered it; returns how many files went.
+ */
+export async function deleteUnusedFiles(urls: (string | null | undefined)[]): Promise<number> {
+  const candidates = [...new Set(urls.filter((u): u is string => Boolean(storageRef(u))))]
+  if (!candidates.length || !process.env.SUPABASE_SERVICE_ROLE_KEY) return 0
+  try {
+    const { serviceClient } = await import("@/lib/supabase/service")
+    const service = serviceClient()
+    // Checked across every row (drafts included), so a file shared by two pages stays.
+    const usage = await mediaUsage(service)
+    const unused = candidates.filter((u) => !usage.has(u)).map((u) => storageRef(u)!)
+    let removed = 0
+    for (const bucket of ["documents", "images"] as const) {
+      const paths = unused.filter((r) => r.bucket === bucket).map((r) => r.path)
+      if (!paths.length) continue
+      const { data, error } = await service.storage.from(bucket).remove(paths)
+      if (error) console.error(`Could not delete unused ${bucket}:`, error.message)
+      else removed += data?.length ?? 0
+    }
+    return removed
+  } catch (e) {
+    console.error("File clean-up skipped:", e)
+    return 0
+  }
+}
