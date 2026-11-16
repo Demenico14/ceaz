@@ -36,10 +36,23 @@ import {
   X,
 } from "./icons"
 
-type Item = { href: string; label: string; Icon: typeof Newspaper; adminOnly?: boolean }
+type Item = { href: string; label: string; Icon: typeof Newspaper; adminOnly?: boolean; count?: "applications" | "messages" }
 
-/** The website's pages, grouped as visitors meet them. */
+/**
+ * Sidebar order, most-used first: what's come in from members, then the
+ * website's pages, then the Labour Desk. Settings sits at the foot, beside
+ * the account, as in Notion.
+ */
 const sections: { title: string; items: Item[] }[] = [
+  {
+    title: "Members",
+    items: [
+      { href: "/admin/applications", label: "Applications", Icon: IdentificationCard, count: "applications" },
+      { href: "/admin/messages", label: "Messages", Icon: EnvelopeSimple, count: "messages" },
+      { href: "/admin/contacts", label: "Contacts", Icon: AddressBook },
+      { href: "/admin/membership-fees", label: "Membership fees", Icon: Tag, adminOnly: true },
+    ],
+  },
   {
     title: "Content",
     items: [
@@ -47,7 +60,6 @@ const sections: { title: string; items: Item[] }[] = [
       { href: "/admin/events", label: "Events", Icon: CalendarBlank },
       { href: "/admin/faqs", label: "FAQs", Icon: Question },
       { href: "/admin/leadership", label: "Leadership", Icon: User },
-      { href: "/admin/membership-fees", label: "Membership fees", Icon: Tag, adminOnly: true },
     ],
   },
   {
@@ -236,11 +248,6 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
               <House className={icon} aria-hidden /> Home
             </NavLink>
           </li>
-          <li>
-            <NavLink href="/admin/settings" also={settingsPages} onNavigate={close}>
-              <Gear className={icon} aria-hidden /> Settings
-            </NavLink>
-          </li>
         </ul>
 
         {favourites.length > 0 && (
@@ -267,51 +274,32 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           </>
         )}
 
-        <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">Members</p>
-        <ul className="space-y-0.5">
-          <li>
-            <NavLink href="/admin/applications" onNavigate={close}>
-              <IdentificationCard className={icon} aria-hidden /> Applications
-              <NewCount n={newApplications} />
-            </NavLink>
-          </li>
-          <li>
-            <NavLink href="/admin/messages" onNavigate={close}>
-              <EnvelopeSimple className={icon} aria-hidden /> Messages
-              <NewCount n={newMessages} />
-            </NavLink>
-          </li>
-          <li>
-            <NavLink href="/admin/contacts" onNavigate={close}>
-              <AddressBook className={icon} aria-hidden /> Contacts
-            </NavLink>
-          </li>
-        </ul>
-
         {sections.map((section) => (
           <div key={section.title}>
-        <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">{section.title}</p>
-        <ul className="space-y-0.5">
-          {section.items.map(({ href, label, Icon, adminOnly }) => (
-            <li key={href}>
-              <NavLink href={href} onNavigate={close}>
-                <Icon className={icon} aria-hidden /> {label}
-                {adminOnly && staff.role !== "admin" && (
-                  <>
-                    <Lock className="ml-auto h-3.5 w-3.5 text-ws-muted" aria-hidden />
-                    <span className="sr-only"> (read only)</span>
-                  </>
-                )}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+            <p className="mb-1 mt-5 px-2.5 text-xs font-semibold text-ws-muted">{section.title}</p>
+            <ul className="space-y-0.5">
+              {section.items.map(({ href, label, Icon, adminOnly, count }) => (
+                <li key={href}>
+                  <NavLink href={href} onNavigate={close}>
+                    <Icon className={icon} aria-hidden /> {label}
+                    {count && <NewCount n={count === "applications" ? newApplications : newMessages} />}
+                    {adminOnly && staff.role !== "admin" && (
+                      <>
+                        <Lock className="ml-auto h-3.5 w-3.5 text-ws-muted" aria-hidden />
+                        <span className="sr-only"> (read only)</span>
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
-
-
         </div>
         <div className="shrink-0 space-y-0.5 border-t border-ws-line pt-3">
+          <NavLink href="/admin/settings" also={settingsPages} onNavigate={close}>
+            <Gear className={icon} aria-hidden /> Settings
+          </NavLink>
           <a
             href="/"
             target="_blank"
