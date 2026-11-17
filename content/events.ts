@@ -7,7 +7,7 @@ import { eventSchema, type EventItem } from "./schema"
 /**
  * EVENTS AND TRAINING — edited in the dashboard (/admin → Events). Read from
  * Supabase (published only); without Supabase settings, from content/data/events/.
- * Leave the date empty and fill in "Date to show" while the date is not set.
+ * Leave the date empty and fill in "Date not fixed yet" until it is.
  * Each event may have a promo photo: `image_url`, `image_caption` and
  * `image_credit` in Supabase; `image`, `imageCaption`, `imageCredit` in JSON.
  */

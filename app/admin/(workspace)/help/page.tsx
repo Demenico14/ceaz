@@ -1,0 +1,166 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { requireStaff } from "@/lib/admin/session"
+import { staffClient } from "@/lib/supabase/server"
+import { WorkspaceHeader } from "@/components/admin/ui"
+import { TourAgainButton } from "@/components/admin/tour-again"
+
+export const metadata: Metadata = { title: "Help" }
+
+type Topic = { q: string; steps: React.ReactNode[]; adminOnly?: boolean; editorOnly?: boolean }
+
+/** Button and menu names, set in bold as they appear on screen. */
+function B({ children }: { children: React.ReactNode }) {
+  return <strong className="font-semibold text-ws-ink">{children}</strong>
+}
+
+const topics: Topic[] = [
+  {
+    q: "Write a news story",
+    steps: [
+      <>In the sidebar, open <B>News</B> and press <B>New story</B>.</>,
+      <>Type the headline where it says <B>Untitled</B>.</>,
+      <>Fill in <B>Date</B>, <B>Category</B> and <B>Summary</B> (one or two sentences for the news list).</>,
+      <>Optional: add a main <B>Photo</B> with a caption and credit.</>,
+      <>Write the story in the big box underneath. Press <B>Preview</B> to see it as the website will show it.</>,
+      <>Press <B>Save draft</B>. Nothing goes on the website until it is published.</>,
+    ],
+  },
+  {
+    q: "Put a story or event on the website",
+    adminOnly: true,
+    steps: [
+      <>Open the story or event and check it, using <B>Preview</B> for the text.</>,
+      <>Press <B>Publish</B>. It shows on the website within a few seconds.</>,
+      <>To take it down again, open it and press <B>Unpublish</B>. It goes back to being a draft; nothing is deleted.</>,
+    ],
+  },
+  {
+    q: "Ask an admin to publish my work",
+    editorOnly: true,
+    steps: [
+      <>Save your draft, then press <B>Ask to publish</B>.</>,
+      <>An admin sees it on their Home page under <B>Ready to publish</B>. You can keep editing the draft meanwhile.</>,
+    ],
+  },
+  {
+    q: "Add photos or a video inside a story or event",
+    steps: [
+      <>Click in the text where the photo or video should go.</>,
+      <>Press <B>Photos</B> on the toolbar and choose one or more photos. Choosing several at once shows them as a gallery.</>,
+      <>Or press <B>Video</B>: paste a YouTube or Facebook link and press <B>Add video link</B>, or upload a short MP4 clip (up to 50 MB).</>,
+      <>Each photo or video shows as a box in the text. Type a caption in the box underneath it.</>,
+      <>To take one out, press <B>Remove</B> on its box (or the × on a gallery photo). When you save, the file is removed too.</>,
+      <>To move one, drag it by its label (&ldquo;Photo&rdquo;, &ldquo;Gallery&rdquo;, &ldquo;YouTube video&rdquo;) to a new place in the text.</>,
+    ],
+  },
+  {
+    q: "Format the text: bold, headings, lists and links",
+    steps: [
+      <>It works like a word processor. Select some words, then press <B>B</B> for bold or <B>I</B> for italics (or Ctrl+B / Ctrl+I).</>,
+      <>Put the cursor in a line and press <B>H2</B> for a heading, <B>H3</B> for a smaller heading, or the list buttons for bullets or numbers. Press the same button again to undo it.</>,
+      <>For a link, select the words, press the link button and paste the web address.</>,
+      <>Made a mistake? Press the curved arrow (Undo), or Ctrl+Z.</>,
+      <>Pasting from Word or an email keeps bold, italics and links, and drops fonts and colours so the page matches the rest of the website.</>,
+    ],
+  },
+  {
+    q: "Add an event when the date isn't fixed yet",
+    steps: [
+      <>Open <B>Events</B> and press <B>New event</B>.</>,
+      <>Leave <B>Date</B> empty and type what visitors should read in <B>Date not fixed yet</B>, for example &ldquo;To be confirmed&rdquo; or &ldquo;March 2027&rdquo;.</>,
+      <>When the date is fixed, choose it in <B>Date</B>. It is then shown instead.</>,
+    ],
+  },
+  {
+    q: "Add an agreement or NEC circular",
+    steps: [
+      <>Open <B>CBA library</B> and press <B>New document</B>.</>,
+      <>Fill in the details and upload the PDF under <B>PDF</B>.</>,
+      <>Write a short plain-language <B>Summary</B> of what it changes and who it affects.</>,
+    ],
+  },
+  {
+    q: "Reply to a message or application",
+    steps: [
+      <>Open <B>Messages</B> or <B>Applications</B> and click the one you want.</>,
+      <>Press <B>Reply by email</B> (or phone the person).</>,
+      <>Set its status (for example <B>Replied</B> or <B>Contacted</B>) and add a short note so colleagues know what was done.</>,
+    ],
+  },
+  {
+    q: "I forgot my password, or I have a new phone",
+    steps: [
+      <>Forgotten password: on the sign-in page press <B>Forgotten it?</B> and follow the email.</>,
+      <>New or lost phone: ask an admin to reset your two-step sign-in. They do it from <B>Settings → People</B>.</>,
+    ],
+  },
+]
+
+/**
+ * Help inside the dashboard: short how-tos for the common jobs, written for
+ * people who aren't technical, plus who to ask when stuck.
+ */
+export default async function HelpPage() {
+  const staff = await requireStaff()
+  const isAdmin = staff.role === "admin"
+  const supabase = await staffClient()
+  const { data } = await supabase.from("profiles").select("full_name, role, revoked").eq("role", "admin")
+  const admins = (data ?? [])
+    .filter((p) => !p.revoked && p.full_name.trim())
+    .map((p) => p.full_name.trim())
+
+  const shown = topics.filter((t) => (t.adminOnly ? isAdmin : t.editorOnly ? !isAdmin : true))
+
+  return (
+    <>
+      <WorkspaceHeader
+        title="Help"
+        description="Step-by-step answers for the everyday jobs. Click a question to open it."
+      />
+
+      <ul className="divide-y divide-ws-line border-y border-ws-line">
+        {shown.map((t) => (
+          <li key={t.q}>
+            <details className="group">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[16px] font-medium text-ws-ink hover:text-primary [&::-webkit-details-marker]:hidden">
+                {t.q}
+                <span aria-hidden className="text-ws-muted transition-transform group-open:rotate-90">
+                  ›
+                </span>
+              </summary>
+              <ol className="mb-5 ml-5 list-decimal space-y-2 text-[15px] leading-relaxed text-ws-ink/90 marker:text-ws-muted">
+                {t.steps.map((s, i) => (
+                  <li key={i} className="pl-1">
+                    {s}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="help-stuck" className="mt-10 rounded-xl bg-ws-side p-5 sm:p-6">
+        <h2 id="help-stuck" className="text-[17px] font-semibold text-ws-ink">
+          Still stuck?
+        </h2>
+        <p className="mt-1 max-w-[62ch] text-[15px] text-ws-muted">
+          {admins.length
+            ? `Ask ${isAdmin ? "another" : "one of the"} dashboard admin${admins.length === 1 ? "" : "s"}: ${admins.join(", ")}.`
+            : "Ask one of the dashboard admins."}{" "}
+          Nothing you save as a draft can break the website, so it&rsquo;s safe to try things out.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <TourAgainButton />
+          <Link
+            href="/admin"
+            className="inline-flex min-h-9 items-center rounded-md px-3 text-sm font-medium text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
+          >
+            Back to Home
+          </Link>
+        </div>
+      </section>
+    </>
+  )
+}

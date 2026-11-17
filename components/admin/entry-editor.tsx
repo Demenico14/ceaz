@@ -63,6 +63,7 @@ export function EntryEditor({
   const [saved, setSaved] = useState<Values>(() => toValues(c, initial))
   const [status, setStatus] = useState(String(initial?.status ?? "draft"))
   const [slugTouched, setSlugTouched] = useState(Boolean(initial))
+  const [editSlug, setEditSlug] = useState(false)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
   const summaryRef = useRef<HTMLDivElement>(null)
@@ -252,29 +253,55 @@ export function EntryEditor({
         </p>
       )}
 
-      {/* Properties */}
-      <dl className="mt-6 space-y-0.5 border-b border-ws-line pb-6">
-        <Property label="Web address" htmlFor={fieldId("slug")} error={errors.slug} errorId={errorId("slug")}>
-          <div className="flex min-w-0 items-center">
-            <span className="shrink-0 pl-2 text-[15px] text-ws-muted">{c.publicPath("").replace(/\/$/, "/")}</span>
+      {/* Web address: made from the title, so it stays out of the way unless someone wants to change it. */}
+      {editSlug || errors.slug ? (
+        <div className="mt-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-1 text-[15px]">
+            <label htmlFor={fieldId("slug")} className="text-ws-muted">
+              Web address: {c.publicPath("").replace(/\/$/, "/")}
+            </label>
             <input
               id={fieldId("slug")}
               value={String(values.slug)}
+              autoFocus={editSlug}
               onChange={(e) => {
                 setSlugTouched(true)
                 set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))
               }}
               aria-invalid={Boolean(errors.slug) || undefined}
               aria-describedby={errorId("slug") ?? `${fieldId("slug")}-hint`}
-              className="min-h-9 w-full min-w-0 rounded-md bg-transparent px-1 py-1.5 text-[15px] hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line)]"
+              className="min-h-9 min-w-0 flex-1 basis-48 rounded-md border border-ws-line bg-ws-page px-2 py-1.5 text-[15px] focus:shadow-[0_0_0_3px_rgb(95_4_3/0.12)] focus:outline-none"
             />
           </div>
-          {isLive && (
-            <p id={`${fieldId("slug")}-hint`} className="px-2 text-[13px] text-ws-muted">
-              Changing it breaks links people have already shared.
+          {errors.slug ? (
+            <p id={errorId("slug")} className="mt-1 text-sm text-ws-danger">
+              {errors.slug}
+            </p>
+          ) : (
+            <p id={`${fieldId("slug")}-hint`} className="mt-1 text-[13px] text-ws-muted">
+              {isLive
+                ? "Changing it breaks links people have already shared."
+                : "Made from the title. Lowercase letters, numbers and hyphens only."}
             </p>
           )}
-        </Property>
+        </div>
+      ) : (
+        <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 text-[13px] text-ws-muted">
+          <span className="min-w-0 truncate">
+            Web address: {c.publicPath(String(values.slug) || "…")}
+          </span>
+          <button
+            type="button"
+            onClick={() => setEditSlug(true)}
+            className="inline-flex min-h-8 pointer-coarse:min-h-11 items-center rounded px-1.5 font-medium text-ws-muted underline underline-offset-2 hover:bg-ws-hover hover:text-ws-ink"
+          >
+            Change<span className="sr-only"> the web address</span>
+          </button>
+        </p>
+      )}
+
+      {/* Properties */}
+      <dl className="mt-6 space-y-0.5 border-b border-ws-line pb-6">
         {c.fields.map((f) => (
           <Property
             key={f.name}

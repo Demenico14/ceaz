@@ -4,6 +4,7 @@
  */
 export {
   AddressBook,
+  ArrowClockwise,
   ArrowCounterClockwise,
   ArrowDown,
   ArrowUp,
@@ -35,6 +36,7 @@ export {
   IdentificationCard,
   Images,
   Info,
+  Lifebuoy,
   LinkSimple,
   List,
   ListBullets,

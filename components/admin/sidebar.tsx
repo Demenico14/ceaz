@@ -23,6 +23,7 @@ import {
   Coins,
   House,
   IdentificationCard,
+  Lifebuoy,
   List,
   Lock,
   MagnifyingGlass,
@@ -295,6 +296,9 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
         ))}
         </div>
         <div className="shrink-0 space-y-0.5 border-t border-ws-line pt-3">
+          <NavLink href="/admin/help" onNavigate={close}>
+            <Lifebuoy className={icon} aria-hidden /> Help
+          </NavLink>
           <NavLink href="/admin/settings" also={settingsPages} onNavigate={close}>
             <Gear className={icon} aria-hidden /> Settings
           </NavLink>

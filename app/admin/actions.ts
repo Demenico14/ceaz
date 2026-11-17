@@ -581,7 +581,7 @@ const scheduleInput = z.object({
   code: z
     .string()
     .trim()
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Short ID: lowercase letters, numbers and hyphens, e.g. nec-circular-july-2026"),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens only."),
   title: z.string().trim().min(5, "Add a title, e.g. Minimum wages from 1 July 2026"),
   effective_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date it takes effect"),
   effective_to: z
@@ -658,7 +658,14 @@ export async function saveSchedule(
   const saved = id
     ? await supabase.from("wage_schedules").update(row).eq("id", id).select("id").single()
     : await supabase.from("wage_schedules").insert({ ...row, status: "draft" }).select("id").single()
-  if (saved.error) return { ok: false, error: explain(saved.error) }
+  if (saved.error) {
+    // The reference is made from the title; on a clash, show it so it can be changed.
+    if (saved.error.code === "23505" && saved.error.message.includes("code")) {
+      const msg = "Another schedule already uses this reference."
+      return { ok: false, error: `${msg} Change it below and save again.`, fields: { code: msg } }
+    }
+    return { ok: false, error: explain(saved.error) }
+  }
 
   if (intent === "make-current") {
     // The schedule it replaces moves to the archive, ending the day before.

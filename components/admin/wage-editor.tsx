@@ -232,24 +232,30 @@ export function WageEditor({
               </select>
             </dd>
           </div>
-          <div className={row}>
-            <dt className={dt}>
-              <label htmlFor="w-code">Short ID</label>
-            </dt>
-            <dd>
-              <input
-                id="w-code"
-                value={s.code}
-                aria-invalid={Boolean(errors.code) || undefined}
-                onChange={(e) => {
-                  setCodeTouched(true)
-                  set("code", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))
-                }}
-                className={propertyInput}
-              />
-              {errors.code && <p className="px-2 text-sm text-ws-danger">{errors.code}</p>}
-            </dd>
-          </div>
+          {/* The reference is made from the title automatically; it only needs attention if it clashes. */}
+          {errors.code && (
+            <div className={row}>
+              <dt className={dt}>
+                <label htmlFor="w-code">Reference</label>
+              </dt>
+              <dd>
+                <input
+                  id="w-code"
+                  value={s.code}
+                  aria-invalid
+                  aria-describedby="w-code-error"
+                  onChange={(e) => {
+                    setCodeTouched(true)
+                    set("code", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))
+                  }}
+                  className={propertyInput}
+                />
+                <p id="w-code-error" className="px-2 text-sm text-ws-danger">
+                  {errors.code} Made from the title; change a word or add the year, e.g. july-2026.
+                </p>
+              </dd>
+            </div>
+          )}
           <div className={row}>
             <dt className={dt}>
               <label htmlFor="w-checker">Checked by</label>
