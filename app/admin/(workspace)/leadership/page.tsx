@@ -39,7 +39,7 @@ export default async function LeadershipAdminPage() {
               people={rows.length}
               first={i <= 0}
               last={i === movable.length - 1}
-              isAdmin={staff.role === "admin"}
+              isAdmin={staff.isAdmin}
               canAdd={s.key !== "president" || rows.length === 0}
             />
             {rows.length === 0 ? (
@@ -74,7 +74,7 @@ export default async function LeadershipAdminPage() {
         )
       })}
       <AddSection />
-      <QuoteEditor initial={q} canEdit={staff.role === "admin"} />
+      <QuoteEditor initial={q} canEdit={staff.isAdmin} />
     </>
   )
 }

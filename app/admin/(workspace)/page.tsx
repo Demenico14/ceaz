@@ -40,7 +40,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const staff = await requireStaff()
   const { welcome, denied } = await searchParams
   const supabase = await staffClient()
-  const isAdmin = staff.role === "admin"
+  const isAdmin = staff.isAdmin
 
   const counts = (table: "news" | "events" | "documents", status: string) =>
     supabase.from(table).select("id", { count: "exact", head: true }).eq("status", status)

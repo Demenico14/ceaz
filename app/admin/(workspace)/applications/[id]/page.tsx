@@ -99,7 +99,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           kind="application"
           id={a.id}
           initial={{ status: a.status as ApplicationStatus, notes: a.notes ?? "" }}
-          canDelete={staff.role === "admin"}
+          canDelete={staff.isAdmin}
           edited={a.updated_by ? `Last updated ${inSentence(a.updated_at)}${editedBy ? ` by ${editedBy}` : ""}.` : null}
         />
       </div>

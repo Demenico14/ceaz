@@ -46,7 +46,7 @@ export default async function EntryPage({ params }: Props) {
       collectionKey={c.key}
       initial={entry}
       editedBy={editedBy}
-      isAdmin={staff.role === "admin"}
+      isAdmin={staff.isAdmin}
       requestedBy={requestedBy}
     />
   )

@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { bodyFileUrls } from "@/lib/media-embed"
 import { getStaff, hasFreshCode, type Staff } from "@/lib/admin/session"
 import { collections, isCollectionKey } from "@/lib/admin/collections"
@@ -54,6 +55,8 @@ function explain(error: { code?: string; message: string }): string {
     if (error.message.includes("one_current")) return "Another schedule is already current. Archive it first."
     return "This would create a duplicate. Change it and save again."
   }
+  if (error.code === "P0001" && error.message.includes("at least one super admin"))
+    return "The dashboard must always have at least one super admin with access. Make someone else a super admin first."
   if (error.code === "P0001" && error.message.includes("at least one admin"))
     return "The dashboard must always have at least one admin with access. Make someone else an admin first."
   if (error.code === "42501") return "You don't have permission to do this. Ask an admin."
@@ -88,7 +91,7 @@ export async function saveEntry(
   const supabase = await staffClient()
   const table = collections[key].table
   // Editors write drafts; publishing and changing what's live is for admins (the database enforces it too).
-  if (staff.role !== "admin") {
+  if (!staff.isAdmin) {
     if (intent !== "save") return { ok: false, error: "Only admins can publish or unpublish. Use Ask to publish and an admin will review it." }
     if (id) {
       const { data: current } = await supabase.from(table).select("status").eq("id", id).maybeSingle()
@@ -143,7 +146,7 @@ export async function requestPublish(key: string, id: string): Promise<ActionRes
 export async function deleteEntry(key: string, id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
   const supabase = await staffClient()
   const bodyName = collections[key].bodyField?.name
@@ -230,7 +233,7 @@ const legalInput = z.object({
 export async function saveLegalPage(slug: string, input: z.input<typeof legalInput>): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return { ok: false, error: "Legal pages are changed by admins only. Ask an admin." }
+  if (!staff.isAdmin) return { ok: false, error: "Legal pages are changed by admins only. Ask an admin." }
   if (sensitive(staff)) return NEEDS_CODE
   if (!["privacy", "terms", "cookies"].includes(slug)) return { ok: false, error: "Unknown page." }
   const parsed = legalInput.safeParse(input)
@@ -279,7 +282,7 @@ export async function saveFaqs(input: z.input<typeof faqInput>): Promise<ActionR
   const keepItems = new Set(parsed.data.flatMap((g) => g.items.flatMap((i) => (i.id ? [i.id] : []))))
   const goneGroups = (oldGroups ?? []).filter((g) => !keepGroups.has(g.id)).map((g) => g.id)
   const goneItems = (oldItems ?? []).filter((i) => !keepItems.has(i.id)).map((i) => i.id)
-  if ((goneGroups.length || goneItems.length) && staff.role !== "admin") {
+  if ((goneGroups.length || goneItems.length) && !staff.isAdmin) {
     return { ok: false, error: "Only admins can remove questions or groups. Ask an admin, or put them back." }
   }
 
@@ -362,7 +365,7 @@ export async function saveLeader(id: string | null, input: z.input<typeof leader
 export async function deleteLeader(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   const supabase = await staffClient()
   const photo = (await supabase.from("leaders").select("photo_url").eq("id", id).maybeSingle()).data?.photo_url
   const { error } = await supabase.from("leaders").delete().eq("id", id)
@@ -376,7 +379,7 @@ export async function deleteLeader(id: string): Promise<ActionResult> {
 export async function saveQuote(input: { text: string; attribution: string }): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return { ok: false, error: "The President's quote is changed by admins only. Ask an admin." }
+  if (!staff.isAdmin) return { ok: false, error: "The President's quote is changed by admins only. Ask an admin." }
   const parsed = z
     .object({ text: z.string().trim().min(1, "Add the quote"), attribution: z.string().trim().min(1, "Add who said it") })
     .safeParse(input)
@@ -456,7 +459,7 @@ export async function moveLeadershipSection(key: string, direction: "up" | "down
 export async function deleteLeadershipSection(key: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   if (key === "president") return { ok: false, error: "The President section can be renamed but not deleted." }
   const supabase = await staffClient()
   const photos = ((await supabase.from("leaders").select("photo_url").eq("section", key)).data ?? []).map((r) => r.photo_url)
@@ -498,7 +501,7 @@ const categoriesInput = z.object({
 export async function saveMembershipCategories(input: z.input<typeof categoriesInput>): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return { ok: false, error: "Membership fees are changed by admins only. Ask an admin." }
+  if (!staff.isAdmin) return { ok: false, error: "Membership fees are changed by admins only. Ask an admin." }
   const parsed = categoriesInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
   const { photos } = await import("@/content/images")
@@ -544,7 +547,7 @@ const settingLabels = {
 export async function saveSiteSetting(name: string, value: unknown): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return { ok: false, error: "Only admins can change this. Ask an admin." }
+  if (!staff.isAdmin) return { ok: false, error: "Only admins can change this. Ask an admin." }
   if (name === "contact" && sensitive(staff)) return NEEDS_CODE
   const { siteSettings } = await import("@/lib/admin/site-settings")
   if (!(name in siteSettings)) return { ok: false, error: "Unknown setting." }
@@ -639,7 +642,7 @@ export async function saveSchedule(
 ): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (intent !== "save" && staff.role !== "admin") return ADMINS_ONLY
+  if (intent !== "save" && !staff.isAdmin) return ADMINS_ONLY
   if (intent === "make-current" && sensitive(staff)) return NEEDS_CODE
   const parsed = scheduleInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
@@ -696,7 +699,7 @@ export async function saveSchedule(
 export async function deleteSchedule(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   if (sensitive(staff)) return NEEDS_CODE
   const supabase = await staffClient()
   const { error } = await supabase.from("wage_schedules").delete().eq("id", id)
@@ -705,7 +708,68 @@ export async function deleteSchedule(id: string): Promise<ActionResult> {
   return { ok: true, message: "Deleted." }
 }
 
-/* ------------------------------------------------------------ people (admins only) */
+/* ------------------------------------------------------------ people and accounts */
+
+/*
+ * Who may look after whose account (least privilege, separation of duties):
+ *   admins look after EDITORS only; super admins look after everyone, and
+ *   alone grant the admin and super admin roles and set temporary passwords.
+ * Nobody acts on their own account here (that's what another super admin is
+ * for), every action needs a fresh authenticator code, and account actions
+ * that Supabase handles outside the database are written to the audit log.
+ * The database enforces the same rules for roles and access (migration
+ * 20261117000024_super_admin).
+ */
+const SUPER_ONLY: ActionResult = { ok: false, error: "Only a super admin can do this. Ask a super admin." }
+type StaffRole = "editor" | "admin" | "superadmin"
+type Target = { id: string; name: string; role: StaffRole; email: string }
+
+/** The service-key client, or a plain-words error when the server isn't set up for it. */
+async function service(job: string): Promise<{ client: SupabaseClient } | { error: ActionResult }> {
+  try {
+    const { serviceClient } = await import("@/lib/supabase/service")
+    return { client: serviceClient() }
+  } catch {
+    return { error: { ok: false, error: `${job} needs SUPABASE_SERVICE_ROLE_KEY on the server.` } }
+  }
+}
+
+/** Checks the caller may act on this person's account; returns who they are. */
+async function accountTarget(staff: Staff, id: string): Promise<{ target: Target } | { error: ActionResult }> {
+  if (!staff.isAdmin) return { error: ADMINS_ONLY }
+  if (id === staff.id) return { error: { ok: false, error: "You can't do this to your own account. Ask a super admin." } }
+  const supabase = await staffClient()
+  const { data } = await supabase.from("profiles").select("full_name, role").eq("id", id).maybeSingle()
+  if (!data) return { error: { ok: false, error: "That person is no longer on the dashboard." } }
+  const role = data.role as StaffRole
+  if (role !== "editor" && !staff.isSuperAdmin) {
+    return { error: { ok: false, error: "Admins look after editors' accounts. Ask a super admin to do this for an admin." } }
+  }
+  return { target: { id, name: data.full_name || "this person", role, email: "" } }
+}
+
+/** Records an account action (passwords, sign-outs, two-step resets) in the audit log. */
+async function logAccount(client: SupabaseClient, staff: Staff, action: string, target: Target) {
+  await client.from("audit_log").insert({
+    actor: staff.id,
+    actor_name: staff.name,
+    action,
+    table_name: "accounts",
+    row_id: target.id,
+    label: target.name,
+  })
+}
+
+/** The live website's address, for links in emails (never built from what the browser sends in production). */
+async function siteUrl() {
+  const { headers } = await import("next/headers")
+  const h = await headers()
+  const host = h.get("host") ?? ""
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === "production" ? `https://${host}` : `${h.get("x-forwarded-proto") ?? "http"}://${host}`)
+  ).replace(/\/$/, "")
+}
 
 const inviteInput = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
@@ -713,33 +777,24 @@ const inviteInput = z.object({
   role: z.enum(["editor", "admin"]),
 })
 
-/** Emails an invitation; the person chooses their own password from the link. */
+/** Emails an invitation; the person chooses their own password from the link. Only super admins invite admins. */
 export async function inviteStaff(input: z.input<typeof inviteInput>): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   if (sensitive(staff)) return NEEDS_CODE
   const parsed = inviteInput.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message, fields: fieldErrors(parsed.error) }
-  let service
-  try {
-    const { serviceClient } = await import("@/lib/supabase/service")
-    service = serviceClient()
-  } catch {
-    return { ok: false, error: "Invitations aren't set up yet: the server needs SUPABASE_SERVICE_ROLE_KEY (see docs/content-dashboard.md)." }
+  if (parsed.data.role !== "editor" && !staff.isSuperAdmin) {
+    return { ok: false, error: "Only a super admin can invite an admin. Invite them as an editor, or ask a super admin.", fields: { role: "Editor only" } }
   }
+  const s = await service("Invitations")
+  if ("error" in s) return { ok: false, error: "Invitations aren't set up yet: the server needs SUPABASE_SERVICE_ROLE_KEY (see docs/content-dashboard.md)." }
   // The link in the email always points at the live website (NEXT_PUBLIC_SITE_URL), even when the
-  // invite is sent from a local copy, and is never built from what the browser sends.
-  const { headers } = await import("next/headers")
-  const h = await headers()
-  const host = h.get("host") ?? ""
-  const site = (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.NODE_ENV === "production" ? `https://${host}` : `${h.get("x-forwarded-proto") ?? "http"}://${host}`)
-  ).replace(/\/$/, "")
-  const { error } = await service.auth.admin.inviteUserByEmail(parsed.data.email, {
+  // invite is sent from a local copy.
+  const { error } = await s.client.auth.admin.inviteUserByEmail(parsed.data.email, {
     data: { full_name: parsed.data.name, role: parsed.data.role },
-    redirectTo: `${site}/admin/auth/confirm?next=/admin/set-password`,
+    redirectTo: `${await siteUrl()}/admin/auth/confirm?next=/admin/set-password`,
   })
   if (error) {
     return {
@@ -750,35 +805,39 @@ export async function inviteStaff(input: z.input<typeof inviteInput>): Promise<A
   return { ok: true, message: `Invitation sent to ${parsed.data.email}. The link works once and expires in 24 hours.` }
 }
 
-export async function setStaffRole(id: string, role: "editor" | "admin"): Promise<ActionResult> {
+const roleNames: Record<StaffRole, string> = { editor: "an editor", admin: "an admin", superadmin: "a super admin" }
+
+/** Changes someone's role. Granting or removing admin or super admin is for super admins only. */
+export async function setStaffRole(id: string, role: StaffRole): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
+  if (!staff.isSuperAdmin) return SUPER_ONLY
   if (sensitive(staff)) return NEEDS_CODE
-  if (id === staff.id) return { ok: false, error: "You can't change your own role. Ask another admin." }
-  if (role !== "editor" && role !== "admin") return { ok: false, error: "Unknown role." }
+  if (id === staff.id) return { ok: false, error: "You can't change your own role. Ask another super admin." }
+  if (!(role in roleNames)) return { ok: false, error: "Unknown role." }
   const supabase = await staffClient()
   const { error } = await supabase.from("profiles").update({ role }).eq("id", id)
   if (error) return { ok: false, error: explain(error) }
   revalidatePath("/admin/people")
-  return { ok: true, message: role === "admin" ? "Now an admin." : "Now an editor." }
+  return { ok: true, message: `Now ${roleNames[role]}.` }
 }
 
 export async function removeStaff(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  const t = await accountTarget(staff, id)
+  if ("error" in t) return t.error
   if (sensitive(staff)) return NEEDS_CODE
-  if (id === staff.id) return { ok: false, error: "You can't remove yourself. Ask another admin." }
-  let service
-  try {
-    const { serviceClient } = await import("@/lib/supabase/service")
-    service = serviceClient()
-  } catch {
-    return { ok: false, error: "Removing people needs SUPABASE_SERVICE_ROLE_KEY on the server." }
+  const s = await service("Removing people")
+  if ("error" in s) return s.error
+  // The database refuses this if it would leave no super admin.
+  const { error } = await s.client.auth.admin.deleteUser(id)
+  if (error) {
+    if (/super admin/i.test(error.message)) return { ok: false, error: "The dashboard must always have at least one super admin with access." }
+    return { ok: false, error: `Could not remove them: ${error.message}` }
   }
-  const { error } = await service.auth.admin.deleteUser(id)
-  if (error) return { ok: false, error: `Could not remove them: ${error.message}` }
+  await logAccount(s.client, staff, "removed the account of", t.target)
   revalidatePath("/admin/people")
   return { ok: true, message: "Removed. They can no longer sign in." }
 }
@@ -786,24 +845,103 @@ export async function removeStaff(id: string): Promise<ActionResult> {
 /**
  * Revoke or restore someone's dashboard access. Their account and history stay;
  * the database refuses them every staff right while revoked, from their next
- * click. Restoring gives back the same role.
+ * click, and revoking also ends their open sessions. Restoring gives back the same role.
  */
 export async function setStaffAccess(id: string, revoked: boolean): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  const t = await accountTarget(staff, id)
+  if ("error" in t) return t.error
   if (sensitive(staff)) return NEEDS_CODE
-  if (id === staff.id) return { ok: false, error: "You can't revoke your own access. Ask another admin." }
   const supabase = await staffClient()
   const { data, error } = await supabase.from("profiles").update({ revoked: Boolean(revoked) }).eq("id", id).select("full_name").maybeSingle()
   if (error) return { ok: false, error: explain(error) }
   if (!data) return { ok: false, error: "That person is no longer on the dashboard." }
+  if (revoked) {
+    const s = await service("Signing them out")
+    if (!("error" in s)) await s.client.rpc("end_all_sessions", { target: id })
+  }
   revalidatePath("/admin/people")
   const who = data.full_name || "They"
   return {
     ok: true,
     message: revoked ? `Access revoked. ${who} can no longer open the dashboard.` : `Access restored. ${who} can sign in again.`,
   }
+}
+
+/**
+ * Emails a password reset link to the person's own address (the safest way
+ * to help someone who forgot their password: only they see the new one).
+ */
+export async function sendPasswordReset(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const t = await accountTarget(staff, id)
+  if ("error" in t) return t.error
+  if (sensitive(staff)) return NEEDS_CODE
+  const s = await service("Password reset links")
+  if ("error" in s) return s.error
+  const { data: user, error: findError } = await s.client.auth.admin.getUserById(id)
+  if (findError || !user.user?.email) return { ok: false, error: "Couldn't find their email address." }
+  const { error } = await s.client.auth.resetPasswordForEmail(user.user.email, {
+    redirectTo: `${await siteUrl()}/admin/auth/confirm?next=/admin/set-password`,
+  })
+  if (error) {
+    return { ok: false, error: error.status === 429 ? "Too many emails just now. Wait a few minutes, then try again." : `Could not send it: ${error.message}` }
+  }
+  await logAccount(s.client, staff, "sent a password reset link to", t.target)
+  return { ok: true, message: `Reset link sent to ${user.user.email}. It works once and expires in 1 hour.` }
+}
+
+/**
+ * Super admins only, for when the person can't get email: sets a temporary
+ * password the super admin gives them in person or by phone. It signs them
+ * out everywhere, and they must choose their own password at their next
+ * sign-in. Two-step sign-in still applies.
+ */
+export async function setTemporaryPassword(id: string, password: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (!staff.isSuperAdmin) return SUPER_ONLY
+  const t = await accountTarget(staff, id)
+  if ("error" in t) return t.error
+  if (sensitive(staff)) return NEEDS_CODE
+  const s = await service("Setting a password")
+  if ("error" in s) return s.error
+  const { data: user } = await s.client.auth.admin.getUserById(id)
+  const { passwordProblem } = await import("@/lib/admin/password")
+  const problem = passwordProblem(String(password ?? ""), [t.target.name, user.user?.email ?? ""])
+  if (problem) return { ok: false, error: problem, fields: { password: problem } }
+  const { error } = await s.client.auth.admin.updateUserById(id, { password })
+  if (error) {
+    if (/weak|pwned|leaked|breach/i.test(error.message)) {
+      return { ok: false, error: "That password has appeared in a public data breach. Choose another.", fields: { password: "Choose another" } }
+    }
+    return { ok: false, error: `Could not set the password: ${error.message}` }
+  }
+  await s.client.from("profiles").update({ must_change_password: true }).eq("id", id)
+  await s.client.rpc("end_all_sessions", { target: id })
+  await logAccount(s.client, staff, "set a temporary password for", t.target)
+  revalidatePath("/admin/people")
+  return {
+    ok: true,
+    message: `Temporary password set for ${t.target.name}, and they've been signed out everywhere. Tell them in person or by phone, never by email or chat. They'll choose their own when they next sign in.`,
+  }
+}
+
+/** Ends every session someone has, on every device (for a lost laptop or a shared computer left signed in). */
+export async function signOutEverywhere(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const t = await accountTarget(staff, id)
+  if ("error" in t) return t.error
+  if (sensitive(staff)) return NEEDS_CODE
+  const s = await service("Signing someone out")
+  if ("error" in s) return s.error
+  const { error } = await s.client.rpc("end_all_sessions", { target: id })
+  if (error) return { ok: false, error: `Could not sign them out: ${error.message}` }
+  await logAccount(s.client, staff, "signed out everywhere", t.target)
+  return { ok: true, message: `${t.target.name} has been signed out on every device. They can sign in again with their password and code.` }
 }
 
 /* ------------------------------------------------------------ membership applications */
@@ -830,7 +968,7 @@ export async function updateApplication(id: string, input: z.input<typeof applic
 export async function deleteApplication(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   if (sensitive(staff)) return NEEDS_CODE
   const supabase = await staffClient()
   const { error } = await supabase.from("membership_applications").delete().eq("id", id)
@@ -843,23 +981,19 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
 export async function resetTwoFactor(userId: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  const t = await accountTarget(staff, userId)
+  if ("error" in t) return t.error
   if (sensitive(staff)) return NEEDS_CODE
-  if (userId === staff.id) return { ok: false, error: "Ask another admin to reset your own two-step sign-in." }
-  let service
-  try {
-    const { serviceClient } = await import("@/lib/supabase/service")
-    service = serviceClient()
-  } catch {
-    return { ok: false, error: "Resetting two-step sign-in needs SUPABASE_SERVICE_ROLE_KEY on the server." }
-  }
-  const { data, error } = await service.auth.admin.mfa.listFactors({ userId })
+  const s = await service("Resetting two-step sign-in")
+  if ("error" in s) return s.error
+  const { data, error } = await s.client.auth.admin.mfa.listFactors({ userId })
   if (error) return { ok: false, error: `Could not reset: ${error.message}` }
   for (const f of data?.factors ?? []) {
-    const { error: e } = await service.auth.admin.mfa.deleteFactor({ id: f.id, userId })
+    const { error: e } = await s.client.auth.admin.mfa.deleteFactor({ id: f.id, userId })
     if (e) return { ok: false, error: `Could not reset: ${e.message}` }
   }
-  // Their open sessions lose dashboard access at once: every page and action re-checks their factors.
+  // Deleting a verified factor also ends their sessions (Supabase), so they sign in again.
+  await logAccount(s.client, staff, "reset two-step sign-in for", t.target)
   revalidatePath("/admin/people")
   return { ok: true, message: "Two-step sign-in reset. They'll set up their app again next time they sign in." }
 }
@@ -888,7 +1022,7 @@ export async function updateMessage(id: string, input: z.input<typeof messageUpd
 export async function deleteMessage(id: string): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
-  if (staff.role !== "admin") return ADMINS_ONLY
+  if (!staff.isAdmin) return ADMINS_ONLY
   if (sensitive(staff)) return NEEDS_CODE
   const supabase = await staffClient()
   const { error } = await supabase.from("contact_messages").delete().eq("id", id)

@@ -39,7 +39,7 @@ export default async function LeaderPage({
     <LeaderEditor
       id={id}
       sections={sections}
-      canDelete={staff.role === "admin"}
+      canDelete={staff.isAdmin}
       initial={{
         section: data.section,
         name: data.name,

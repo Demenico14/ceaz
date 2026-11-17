@@ -23,6 +23,7 @@ export const auditAreas: Record<string, { label: string; href?: (rowId: string) 
   membership_applications: { label: "Applications", href: (id) => `/admin/applications/${id}` },
   contact_messages: { label: "Messages", href: (id) => `/admin/messages/${id}` },
   profiles: { label: "People", href: () => "/admin/people" },
+  accounts: { label: "Accounts", href: () => "/admin/people" },
 }
 
 const fieldNames: Record<string, string> = {

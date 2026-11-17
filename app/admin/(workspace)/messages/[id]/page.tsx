@@ -102,7 +102,7 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
           kind="message"
           id={m.id}
           initial={{ status: m.status, notes: m.notes ?? "" }}
-          canDelete={staff.role === "admin"}
+          canDelete={staff.isAdmin}
           edited={m.updated_by ? `Last updated ${inSentence(m.updated_at)}${editedBy ? ` by ${editedBy}` : ""}.` : null}
         />
       </div>

@@ -46,7 +46,7 @@ export default async function MembershipFeesPage() {
   }))
   return (
     <FeesEditor
-      canEdit={staff.role === "admin"}
+      canEdit={staff.isAdmin}
       initial={initial}
       note={String((settings?.value as { note?: string } | null)?.note ?? "")}
       sitePhotos={sitePhotos}

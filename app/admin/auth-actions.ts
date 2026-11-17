@@ -89,6 +89,8 @@ export async function setPassword(_: AuthState, form: FormData): Promise<AuthSta
     }
     return { error: `Could not set the password: ${error.message}` }
   }
+  // Clears "choose a new password" after a temporary one from a super admin.
+  await supabase.rpc("password_changed")
   const staff = await getStaff()
   redirect(staff && !staff.hasTwoFactor ? "/admin/two-factor/setup?welcome=1" : "/admin?welcome=1")
 }

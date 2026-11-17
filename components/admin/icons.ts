@@ -71,4 +71,6 @@ export {
   VideoCamera,
   Warning,
   X,
+  Key,
+  Password,
 } from "@phosphor-icons/react/dist/ssr"

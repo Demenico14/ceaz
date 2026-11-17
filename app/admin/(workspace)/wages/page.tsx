@@ -27,7 +27,7 @@ export default async function WagesAdminPage() {
       <WorkspaceHeader
         title="Wages"
         description={
-          staff.role === "admin"
+          staff.isAdmin
             ? "Minimum wage schedules. Type a new one in as a draft, have every figure checked against the signed source, then make it current."
             : "Minimum wage schedules. Type a new one in as a draft and have every figure checked; an admin then puts it live."
         }

@@ -119,7 +119,7 @@ const topics: Topic[] = [
  */
 export default async function HelpPage() {
   const staff = await requireStaff()
-  const isAdmin = staff.role === "admin"
+  const isAdmin = staff.isAdmin
   const supabase = await staffClient()
   const { data } = await supabase.from("profiles").select("id, full_name, role, revoked").eq("role", "admin")
   // The admins to ask, leaving out whoever is reading.

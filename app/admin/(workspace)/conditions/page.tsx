@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "Conditions summary" }
 /** Admins edit; editors can read. */
 export default async function Page() {
   const staff = await requireStaff()
-  return <ConditionsEditor initial={await loadSetting("conditions")} canEdit={staff.role === "admin"} />
+  return <ConditionsEditor initial={await loadSetting("conditions")} canEdit={staff.isAdmin} />
 }

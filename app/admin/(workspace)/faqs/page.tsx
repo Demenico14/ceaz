@@ -20,5 +20,5 @@ export default async function FaqsAdminPage() {
       .map((i) => ({ id: i.id, question: i.question, answer: i.answer, links: (i.links ?? []) as { label: string; href: string }[] })),
   }))
   // Keyed by content, so saving (which refreshes this page) reloads the editor with new ids.
-  return <FaqEditor key={JSON.stringify(groups.map((g) => [g.id, g.items.map((i) => i.id)]))} initial={groups} isAdmin={staff.role === "admin"} />
+  return <FaqEditor key={JSON.stringify(groups.map((g) => [g.id, g.items.map((i) => i.id)]))} initial={groups} isAdmin={staff.isAdmin} />
 }

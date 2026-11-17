@@ -16,7 +16,7 @@ export default async function LegalEditPage({ params }: { params: Promise<{ slug
   return (
     <LegalEditor
       slug={slug}
-      canEdit={staff.role === "admin"}
+      canEdit={staff.isAdmin}
       initial={{
         title: data.title,
         intro: data.intro,

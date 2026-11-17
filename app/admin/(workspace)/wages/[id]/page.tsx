@@ -31,7 +31,7 @@ export default async function WageSchedulePage({ params }: { params: Promise<{ i
       notes: [],
       verified_by: "",
     }
-    return <WageEditor id={null} initial={blank} isAdmin={staff.role === "admin"} documents={documents} />
+    return <WageEditor id={null} initial={blank} isAdmin={staff.isAdmin} documents={documents} />
   }
   if (!UUID.test(id)) notFound()
   const { data } = await supabase.from("wage_schedules").select("*").eq("id", id).maybeSingle()
@@ -60,5 +60,5 @@ export default async function WageSchedulePage({ params }: { params: Promise<{ i
     notes: data.notes ?? [],
     verified_by: data.verified_by ?? "",
   }
-  return <WageEditor id={id} initial={draft} isAdmin={staff.role === "admin"} documents={documents} />
+  return <WageEditor id={id} initial={draft} isAdmin={staff.isAdmin} documents={documents} />
 }

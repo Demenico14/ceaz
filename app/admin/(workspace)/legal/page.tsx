@@ -20,7 +20,7 @@ export default async function LegalListPage() {
       <WorkspaceHeader
         title="Legal pages"
         description={
-          staff.role === "admin"
+          staff.isAdmin
             ? "The privacy notice, terms of use and cookie notice. Have changes checked by a data protection practitioner before publishing them as final."
             : "The privacy notice, terms of use and cookie notice. Only admins can change them; you can read them here."
         }

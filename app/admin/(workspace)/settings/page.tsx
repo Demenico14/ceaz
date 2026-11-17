@@ -26,7 +26,7 @@ export const metadata: Metadata = { title: "Settings" }
  */
 export default async function SettingsPage() {
   const staff = await requireStaff()
-  const isAdmin = staff.role === "admin"
+  const isAdmin = staff.isAdmin
   const supabase = await staffClient()
 
   const [contact, { data: legal }, people, lastChange] = await Promise.all([
@@ -41,7 +41,7 @@ export default async function SettingsPage() {
   const missing = [!contact.dpo.name && "Data Protection Officer", !contact.potrazLicence && "POTRAZ licence"].filter(Boolean) as string[]
   const drafts = (legal ?? []).filter((l) => l.is_draft).length
   const active = (people.data ?? []).filter((p) => !p.revoked)
-  const admins = active.filter((p) => p.role === "admin").length
+  const admins = active.filter((p) => p.role === "admin" || p.role === "superadmin").length
 
   const website: Row[] = [
     {

@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "Contact details" }
 /** Admins edit; editors can read. */
 export default async function Page() {
   const staff = await requireStaff()
-  return <ContactEditor initial={await loadSetting("contact")} canEdit={staff.role === "admin"} />
+  return <ContactEditor initial={await loadSetting("contact")} canEdit={staff.isAdmin} />
 }

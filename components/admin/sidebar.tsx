@@ -282,7 +282,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
                   <NavLink href={href} onNavigate={close}>
                     <Icon className={icon} aria-hidden /> {label}
                     {count && <NewCount n={count === "applications" ? newApplications : newMessages} />}
-                    {adminOnly && staff.role !== "admin" && (
+                    {adminOnly && !staff.isAdmin && (
                       <>
                         <Lock className="ml-auto h-3.5 w-3.5 text-ws-muted" aria-hidden />
                         <span className="sr-only"> (read only)</span>
@@ -320,7 +320,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
             </span>
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-medium">{staff.name}</p>
-              <p className="truncate text-xs text-ws-muted">{staff.role === "admin" ? "Admin · publishes" : "Editor · writes drafts"}</p>
+              <p className="truncate text-xs text-ws-muted">{staff.isSuperAdmin ? "Super admin · manages people" : staff.isAdmin ? "Admin · publishes" : "Editor · writes drafts"}</p>
             </div>
             <form action={signOut}>
               <button

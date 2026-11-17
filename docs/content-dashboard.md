@@ -47,8 +47,19 @@ Roles (enforced by the database, not just the screens):
   already live, the legal pages and the President's quote open read-only for them.
 - **Admins publish.** Everything editors can do, plus publishing and
   unpublishing, changing live entries, legal pages and the quote, making a wage
-  schedule current, deleting, managing people and the audit log. Drafts waiting
-  for them appear under **Ready to publish** on Home and in each list.
+  schedule current, deleting, the audit log, and looking after **editors'**
+  accounts (invite, revoke, reset two-step sign-in, send a password reset link,
+  sign out everywhere). Drafts waiting for them appear under **Ready to
+  publish** on Home and in each list.
+- **Super admins look after everyone.** Everything admins can do, plus inviting
+  admins, changing anyone's role, looking after admins' accounts, and setting a
+  **temporary password** for someone who can't get email (it signs them out
+  everywhere, and they must choose their own at their next sign-in). Nobody can
+  see a password or an authenticator code. The dashboard always keeps at least
+  one super admin with access; keep two, so one can help the other. Make a
+  person a super admin from the **Role** menu on People (super admins only).
+- Every people and account action asks for a fresh authenticator code, can't be
+  done to your own account, and is recorded in the audit log.
 - The full table is on the **People** page.
 
 First sign-in: choose a password, set up two-step sign-in (a "Getting started"

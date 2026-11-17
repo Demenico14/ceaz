@@ -49,15 +49,19 @@ export default async function PeoplePage() {
       <SettingsCrumb />
       <WorkspaceHeader
         title="People"
-        description="Who can open the dashboard. Editors write drafts and ask for them to be published; admins publish, change what's live, delete things and manage people."
+        description={
+          me.isSuperAdmin
+            ? "Who can open the dashboard. As a super admin you look after everyone's accounts: roles, access, passwords and two-step sign-in."
+            : "Who can open the dashboard. Admins look after editors' accounts; a super admin looks after admins."
+        }
       />
-      {people.filter((p) => p.role === "admin" && !p.revoked).length < 2 && (
+      {me.isSuperAdmin && people.filter((p) => p.role === "superadmin" && !p.revoked).length < 2 && (
         <Callout icon={Warning} tone="wait" className="mb-6">
-          <strong className="font-semibold">You&rsquo;re the only admin.</strong> Make a second person an admin, so someone can
-          revoke access, reset two-step sign-in and publish if you&rsquo;re away or leave CEAZ.
+          <strong className="font-semibold">There&rsquo;s only one super admin.</strong> Make a second trusted person a super
+          admin, so someone can look after admins&rsquo; accounts and passwords if they&rsquo;re away or leave CEAZ.
         </Callout>
       )}
-      <PeopleManager people={people} meId={me.id} serviceEnabled={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
+      <PeopleManager people={people} meId={me.id} meSuper={me.isSuperAdmin} serviceEnabled={Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)} />
       <RoleTable />
     </>
   )

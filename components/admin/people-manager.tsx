@@ -2,25 +2,47 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { inviteStaff, removeStaff, resetTwoFactor, setStaffAccess, setStaffRole, type ActionResult } from "@/app/admin/actions"
+import {
+  inviteStaff,
+  removeStaff,
+  resetTwoFactor,
+  sendPasswordReset,
+  setStaffAccess,
+  setStaffRole,
+  setTemporaryPassword,
+  signOutEverywhere,
+  type ActionResult,
+} from "@/app/admin/actions"
+import { passwordProblem } from "@/lib/admin/password"
 import { cn } from "@/lib/utils"
 import { propertyInput } from "./fields"
 import { Banner } from "./list-toolbar"
 import { RowMenu, type Confirm } from "./menu"
 import { buttonClass, shortDate } from "./ui"
-import { ArrowCounterClockwise, CaretDown, DeviceMobile, EnvelopeSimple, Info, Prohibit, Trash, UserPlus, X } from "./icons"
+import { ArrowCounterClockwise, CaretDown, DeviceMobile, EnvelopeSimple, Info, Key, Password, Prohibit, SignOut, Trash, UserPlus, X } from "./icons"
 import { confirmAction, withReauth } from "./safety"
 
 export type Person = {
   id: string
   name: string
-  role: "editor" | "admin"
+  role: Role
   email: string
   lastSignIn: string | null
   pending: boolean
   revoked: boolean
   /** Authenticator app set up; null when unknown (no service key). */
   twoFactor: boolean | null
+}
+
+type Role = "editor" | "admin" | "superadmin"
+const roleLabel: Record<Role, string> = { editor: "Editor", admin: "Admin", superadmin: "Super admin" }
+const roleWords: Record<Role, { title: string; body: string }> = {
+  editor: { title: "an editor", body: "They'll be able to write drafts but no longer publish, delete or manage people." },
+  admin: { title: "an admin", body: "Admins publish, delete, change legal pages and wages, and look after editors' accounts." },
+  superadmin: {
+    title: "a super admin",
+    body: "Super admins can do everything, including changing roles, setting passwords and signing anyone out. Give this to very few, trusted people.",
+  },
 }
 
 type Status = "active" | "invited" | "revoked"
@@ -37,12 +59,25 @@ const statusStyle: Record<Status, string> = {
  * by status, add people from the top, and each row's "⋯" menu holds the rarer
  * actions (reset two-step sign-in, revoke or restore access, remove).
  */
-export function PeopleManager({ people, meId, serviceEnabled }: { people: Person[]; meId: string; serviceEnabled: boolean }) {
+export function PeopleManager({
+  people,
+  meId,
+  meSuper,
+  serviceEnabled,
+}: {
+  people: Person[]
+  meId: string
+  /** Super admins look after everyone; admins look after editors only. */
+  meSuper: boolean
+  serviceEnabled: boolean
+}) {
   const router = useRouter()
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
   const [adding, setAdding] = useState(false)
   const [filter, setFilter] = useState<Status | "all">("all")
+  const [tempFor, setTempFor] = useState<Person | null>(null)
+  const canManage = (p: Person) => p.id !== meId && (meSuper || p.role === "editor")
 
   const act = (fn: () => Promise<ActionResult>, after?: () => void) =>
     start(async () => {
@@ -103,8 +138,19 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
         </button>
       </div>
 
+      {tempFor && (
+        <TemporaryPassword
+          person={tempFor}
+          busy={pending}
+          onClose={() => setTempFor(null)}
+          onSet={(password) => act(() => setTemporaryPassword(tempFor.id, password), () => setTempFor(null))}
+          error={result && !result.ok ? result.fields?.password : undefined}
+        />
+      )}
+
       {adding && (
         <AddPeople
+          canInviteAdmins={meSuper}
           enabled={serviceEnabled}
           busy={pending}
           onClose={() => setAdding(false)}
@@ -171,8 +217,8 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
                   )}
                 </td>
                 <td className="py-2.5 pr-3">
-                  {me || p.revoked ? (
-                    <span className="px-2 text-sm text-ws-muted">{p.role === "admin" ? "Admin" : "Editor"}</span>
+                  {me || p.revoked || !meSuper ? (
+                    <span className="px-2 text-sm text-ws-muted">{roleLabel[p.role]}</span>
                   ) : (
                     <span className="relative block">
                       <select
@@ -180,15 +226,12 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
                         value={p.role}
                         disabled={pending}
                         onChange={async (e) => {
-                          const role = e.target.value as "editor" | "admin"
+                          const role = e.target.value as Role
                           const ok = await confirmAction({
-                            title: role === "admin" ? `Make ${p.name} an admin?` : `Make ${p.name} an editor?`,
-                            body:
-                              role === "admin"
-                                ? "Admins can publish, delete, change legal pages and wages, and manage people."
-                                : "They'll be able to write drafts but no longer publish, delete or manage people.",
-                            action: role === "admin" ? "Make admin" : "Make editor",
-                            danger: false,
+                            title: `Make ${p.name} ${roleWords[role].title}?`,
+                            body: roleWords[role].body,
+                            action: `Make ${roleLabel[role].toLowerCase()}`,
+                            danger: role === "superadmin",
                           })
                           if (ok) act(() => setStaffRole(p.id, role))
                         }}
@@ -196,16 +239,50 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
                       >
                         <option value="editor">Editor</option>
                         <option value="admin">Admin</option>
+                        <option value="superadmin">Super admin</option>
                       </select>
                       <CaretDown aria-hidden className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ws-muted" />
                     </span>
                   )}
                 </td>
                 <td className="py-2.5 text-right">
-                  {!me && (
+                  {canManage(p) && (
                     <RowMenu
                       label={`More for ${p.name}`}
                       items={[
+                        ...(serviceEnabled && !p.revoked && !p.pending
+                          ? [
+                              {
+                                label: "Send password reset link",
+                                Icon: Key,
+                                onSelect: () =>
+                                  setConfirm({
+                                    title: `Email ${p.name} a password reset link?`,
+                                    body: `For a forgotten password. The link goes to ${p.email || "their email address"}, works once and expires in 1 hour. Only they see their new password.`,
+                                    action: "Send link",
+                                    run: () => sendPasswordReset(p.id),
+                                  }),
+                              },
+                            ]
+                          : []),
+                        ...(serviceEnabled && meSuper && !p.revoked
+                          ? [{ label: "Set a temporary password", Icon: Password, onSelect: () => setTempFor(p) }]
+                          : []),
+                        ...(serviceEnabled && !p.revoked && !p.pending
+                          ? [
+                              {
+                                label: "Sign out everywhere",
+                                Icon: SignOut,
+                                onSelect: () =>
+                                  setConfirm({
+                                    title: `Sign ${p.name} out on every device?`,
+                                    body: "For a lost laptop or phone, or a shared computer left signed in. They can sign in again with their password and code.",
+                                    action: "Sign out everywhere",
+                                    run: () => signOutEverywhere(p.id),
+                                  }),
+                              },
+                            ]
+                          : []),
                         ...(p.twoFactor && serviceEnabled && !p.revoked
                           ? [
                               {
@@ -274,12 +351,14 @@ export function PeopleManager({ people, meId, serviceEnabled }: { people: Person
 /* ------------------------------------------------------------ add people */
 
 function AddPeople({
+  canInviteAdmins,
   enabled,
   busy,
   errors,
   onClose,
   onSend,
 }: {
+  canInviteAdmins: boolean
   enabled: boolean
   busy: boolean
   errors: Record<string, string>
@@ -329,13 +408,94 @@ function AddPeople({
           Role
           <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as "editor" | "admin" })} className={cn(field, "cursor-pointer")}>
             <option value="editor">Editor</option>
-            <option value="admin">Admin</option>
+            {canInviteAdmins && <option value="admin">Admin</option>}
           </select>
         </label>
         <button type="submit" disabled={busy || !enabled} className={buttonClass("primary")}>
           <EnvelopeSimple className="h-4 w-4" aria-hidden /> Send invitation
         </button>
       </form>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------ temporary password (super admins) */
+
+/** A strong, easy-to-read-aloud password that meets the standard, made in the browser. */
+function suggestPassword(personal: string[]): string {
+  const words = ["Amber", "Basil", "Cedar", "Delta", "Ember", "Fable", "Grove", "Haven", "Ivory", "Jasper", "Kestrel", "Lumen", "Maple", "Nectar", "Orchid", "Pepper", "Quartz", "Raven", "Saffron", "Tamarind", "Umber", "Velvet", "Willow", "Yarrow"]
+  const symbols = "!?#&%+="
+  const pick = (n: number) => crypto.getRandomValues(new Uint32Array(1))[0] % n
+  for (;;) {
+    const [a, b, c] = [words[pick(words.length)], words[pick(words.length)], words[pick(words.length)]]
+    if (a === b || b === c || a === c) continue
+    const p = `${a}-${b.toLowerCase()}-${10 + pick(90)}${symbols[pick(symbols.length)]}${c}`
+    if (!passwordProblem(p, personal)) return p
+  }
+}
+
+function TemporaryPassword({
+  person,
+  busy,
+  error,
+  onClose,
+  onSet,
+}: {
+  person: Person
+  busy: boolean
+  error?: string
+  onClose: () => void
+  onSet: (password: string) => void
+}) {
+  const [password, setPassword] = useState(() => suggestPassword([person.name, person.email]))
+  const problem = password ? passwordProblem(password, [person.name, person.email]) : null
+  const field = cn(propertyInput, "mt-1 bg-ws-page font-mono shadow-[inset_0_0_0_1px_var(--color-ws-line)]")
+  return (
+    <section aria-labelledby="temp-title" className="ws-pop mb-6 rounded-lg border border-ws-line bg-ws-side p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="temp-title" className="text-[15px] font-semibold">Set a temporary password for {person.name}</h2>
+          <p className="mt-0.5 max-w-[68ch] text-sm text-ws-muted">
+            Only when they can&rsquo;t use a reset link (no access to their email). It signs them out everywhere, and they must
+            choose their own password at their next sign-in. Tell them the password in person or by phone, never by email or
+            chat. Their two-step sign-in stays on.
+          </p>
+        </div>
+        <button type="button" onClick={onClose} className={buttonClass("quiet", "w-9 px-0")}>
+          <X className="h-4 w-4" aria-hidden />
+          <span className="sr-only">Close</span>
+        </button>
+      </div>
+      <form
+        className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!problem) onSet(password)
+        }}
+        noValidate
+      >
+        <label className="block text-sm font-medium">
+          Temporary password
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={Boolean(problem || error) || undefined}
+            aria-describedby="temp-help"
+            className={field}
+          />
+        </label>
+        <button type="button" onClick={() => setPassword(suggestPassword([person.name, person.email]))} className={buttonClass("quiet")}>
+          <ArrowCounterClockwise className="h-4 w-4" aria-hidden /> Suggest another
+        </button>
+        <button type="submit" disabled={busy || Boolean(problem)} className={buttonClass("primary")}>
+          <Password className="h-4 w-4" aria-hidden /> Set password
+        </button>
+      </form>
+      <p id="temp-help" className={cn("mt-2 text-sm", problem || error ? "text-ws-danger" : "text-ws-muted")}>
+        {problem ?? error ?? "Write it down for them now: it won't be shown again."}
+      </p>
     </section>
   )
 }

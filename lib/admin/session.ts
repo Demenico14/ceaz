@@ -3,12 +3,18 @@ import { cache } from "react"
 import { redirect } from "next/navigation"
 import { staffClient } from "@/lib/supabase/server"
 
-export type Role = "editor" | "admin"
+export type Role = "editor" | "admin" | "superadmin"
 export type Staff = {
   id: string
   email: string
   name: string
   role: Role
+  /** Admin or super admin: publishes and runs the site. */
+  isAdmin: boolean
+  /** Super admin: also looks after admins' accounts, roles and passwords. */
+  isSuperAdmin: boolean
+  /** A super admin set a temporary password: they must choose their own before anything else. */
+  mustChangePassword: boolean
   /** Has an authenticator app set up (a verified second factor). */
   hasTwoFactor: boolean
   /** Signed in with password AND authenticator code this session (aal2). */
@@ -46,7 +52,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const amr = (claims?.claims?.amr ?? []) as { method: string; timestamp: number }[]
   const signedInAt = Math.max(0, ...amr.filter((m) => m.method !== "totp").map((m) => m.timestamp))
   if (signedInAt && Date.now() / 1000 - signedInAt > MAX_SESSION_HOURS * 3600) return null
-  const { data: profile } = await supabase.from("profiles").select("full_name, role, revoked, onboarded_at").eq("id", data.user.id).maybeSingle()
+  const { data: profile } = await supabase.from("profiles").select("full_name, role, revoked, onboarded_at, must_change_password").eq("id", data.user.id).maybeSingle()
   // No profile (never invited) or access revoked by an admin: no dashboard.
   if (!profile || profile.revoked) return null
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
@@ -56,6 +62,9 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
     email: data.user.email ?? "",
     name: profile.full_name || data.user.email || "Staff",
     role: profile.role as Role,
+    isAdmin: profile.role === "admin" || profile.role === "superadmin",
+    isSuperAdmin: profile.role === "superadmin",
+    mustChangePassword: Boolean(profile.must_change_password),
     hasTwoFactor,
     verified: hasTwoFactor && aal?.currentLevel === "aal2",
     onboarded: Boolean(profile.onboarded_at),
@@ -76,12 +85,16 @@ export async function requireStaff(): Promise<Staff> {
   if (!staff) redirect("/admin/login")
   const step = twoFactorStep(staff)
   if (step) redirect(step)
+  if (staff.mustChangePassword) redirect("/admin/set-password?required=1")
   return staff
 }
 
-/** For admin-only pages. Editors are sent to the dashboard home. */
+/** For admin-only pages (admins and super admins). Editors are sent to the dashboard home. */
 export async function requireAdmin(): Promise<Staff> {
   const staff = await requireStaff()
-  if (staff.role !== "admin") redirect("/admin?denied=1")
+  if (!staff.isAdmin) redirect("/admin?denied=1")
   return staff
 }
+
+/** How each role is named to staff. */
+export const roleLabel: Record<Role, string> = { editor: "Editor", admin: "Admin", superadmin: "Super admin" }

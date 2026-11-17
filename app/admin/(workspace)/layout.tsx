@@ -32,10 +32,10 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
       <main id="main" className="min-w-0 flex-1 px-5 pb-24 pt-8 sm:px-10 lg:px-16 lg:pt-14">
         <div className="mx-auto max-w-[920px]">{children}</div>
       </main>
-      <CommandPalette isAdmin={staff.role === "admin"} />
+      <CommandPalette isAdmin={staff.isAdmin} />
       <SafetyHost />
       <GuidedTourHost />
-      {!staff.onboarded && <WelcomeTour name={staff.name} isAdmin={staff.role === "admin"} />}
+      {!staff.onboarded && <WelcomeTour name={staff.name} isAdmin={staff.isAdmin} />}
     </div>
   )
 }
