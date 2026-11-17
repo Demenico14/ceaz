@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { docToMarkdown, markdownToDoc } from "../lib/admin/rich-text.ts"
+import { cleanPastedHtml, docToMarkdown, markdownToDoc } from "../lib/admin/rich-text.ts"
 
 /** Saving in the Word-like editor must not change what the website shows. */
 function roundTrip(md: string) {
@@ -84,4 +84,12 @@ test("nested lists", () => {
 
 test("empty text gives an empty document and saves as empty", () => {
   assert.equal(docToMarkdown(markdownToDoc("")), "")
+})
+
+test("pasting from Word: headings and tables", () => {
+  assert.equal(cleanPastedHtml('<h1 class="x">Big</h1><h4>Small</h4>'), "<h2>Big</h2><h3>Small</h3>")
+  assert.equal(
+    cleanPastedHtml("<table><tbody><tr><td>Grade 1</td> <td>US$120</td></tr><tr><th>Grade 2</th><th>US$130</th></tr></tbody></table>"),
+    "<p>Grade 1 · US$120</p><p>Grade 2 · US$130</p>",
+  )
 })

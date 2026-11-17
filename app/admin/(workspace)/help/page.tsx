@@ -2,12 +2,20 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
-import { WorkspaceHeader } from "@/components/admin/ui"
+import { WorkspaceHeader, buttonClass } from "@/components/admin/ui"
+import { Compass } from "@/components/admin/icons"
 import { TourAgainButton } from "@/components/admin/tour-again"
 
 export const metadata: Metadata = { title: "Help" }
 
-type Topic = { q: string; steps: React.ReactNode[]; adminOnly?: boolean; editorOnly?: boolean }
+type Topic = {
+  q: string
+  steps: React.ReactNode[]
+  adminOnly?: boolean
+  editorOnly?: boolean
+  /** "Show me": opens this page and starts its guided tour. */
+  show?: string
+}
 
 /** Button and menu names, set in bold as they appear on screen. */
 function B({ children }: { children: React.ReactNode }) {
@@ -17,6 +25,7 @@ function B({ children }: { children: React.ReactNode }) {
 const topics: Topic[] = [
   {
     q: "Write a news story",
+    show: "/admin/news/new?tour=story",
     steps: [
       <>In the sidebar, open <B>News</B> and press <B>New story</B>.</>,
       <>Type the headline where it says <B>Untitled</B>.</>,
@@ -29,6 +38,7 @@ const topics: Topic[] = [
   {
     q: "Put a story or event on the website",
     adminOnly: true,
+    show: "/admin/news/new?tour=story",
     steps: [
       <>Open the story or event and check it, using <B>Preview</B> for the text.</>,
       <>Press <B>Publish</B>. It shows on the website within a few seconds.</>,
@@ -38,6 +48,7 @@ const topics: Topic[] = [
   {
     q: "Ask an admin to publish my work",
     editorOnly: true,
+    show: "/admin/news/new?tour=story",
     steps: [
       <>Save your draft, then press <B>Ask to publish</B>.</>,
       <>An admin sees it on their Home page under <B>Ready to publish</B>. You can keep editing the draft meanwhile.</>,
@@ -45,6 +56,7 @@ const topics: Topic[] = [
   },
   {
     q: "Add photos or a video inside a story or event",
+    show: "/admin/news/new?tour=story",
     steps: [
       <>Click in the text where the photo or video should go.</>,
       <>Press <B>Photos</B> on the toolbar and choose one or more photos. Choosing several at once shows them as a gallery.</>,
@@ -56,6 +68,7 @@ const topics: Topic[] = [
   },
   {
     q: "Format the text: bold, headings, lists and links",
+    show: "/admin/news/new?tour=story",
     steps: [
       <>It works like a word processor. Select some words, then press <B>B</B> for bold or <B>I</B> for italics (or Ctrl+B / Ctrl+I).</>,
       <>Put the cursor in a line and press <B>H2</B> for a heading, <B>H3</B> for a smaller heading, or the list buttons for bullets or numbers. Press the same button again to undo it.</>,
@@ -66,6 +79,7 @@ const topics: Topic[] = [
   },
   {
     q: "Add an event when the date isn't fixed yet",
+    show: "/admin/events/new?tour=event",
     steps: [
       <>Open <B>Events</B> and press <B>New event</B>.</>,
       <>Leave <B>Date</B> empty and type what visitors should read in <B>Date not fixed yet</B>, for example &ldquo;To be confirmed&rdquo; or &ldquo;March 2027&rdquo;.</>,
@@ -74,6 +88,7 @@ const topics: Topic[] = [
   },
   {
     q: "Add an agreement or NEC circular",
+    show: "/admin/documents/new?tour=document",
     steps: [
       <>Open <B>CBA library</B> and press <B>New document</B>.</>,
       <>Fill in the details and upload the PDF under <B>PDF</B>.</>,
@@ -82,6 +97,7 @@ const topics: Topic[] = [
   },
   {
     q: "Reply to a message or application",
+    show: "/admin/messages?tour=messages-list",
     steps: [
       <>Open <B>Messages</B> or <B>Applications</B> and click the one you want.</>,
       <>Press <B>Reply by email</B> (or phone the person).</>,
@@ -105,9 +121,10 @@ export default async function HelpPage() {
   const staff = await requireStaff()
   const isAdmin = staff.role === "admin"
   const supabase = await staffClient()
-  const { data } = await supabase.from("profiles").select("full_name, role, revoked").eq("role", "admin")
+  const { data } = await supabase.from("profiles").select("id, full_name, role, revoked").eq("role", "admin")
+  // The admins to ask, leaving out whoever is reading.
   const admins = (data ?? [])
-    .filter((p) => !p.revoked && p.full_name.trim())
+    .filter((p) => !p.revoked && p.id !== staff.id && p.full_name.trim())
     .map((p) => p.full_name.trim())
 
   const shown = topics.filter((t) => (t.adminOnly ? isAdmin : t.editorOnly ? !isAdmin : true))
@@ -116,7 +133,12 @@ export default async function HelpPage() {
     <>
       <WorkspaceHeader
         title="Help"
-        description="Step-by-step answers for the everyday jobs. Click a question to open it."
+        description="Step-by-step answers for the everyday jobs. Click a question to open it, or press Show me to be walked through it on the real screen."
+        actions={
+          <Link href="/admin?tour=home" className={buttonClass("outline")}>
+            <Compass className="h-4 w-4" aria-hidden /> Tour of the dashboard
+          </Link>
+        }
       />
 
       <ul className="divide-y divide-ws-line border-y border-ws-line">
@@ -136,6 +158,15 @@ export default async function HelpPage() {
                   </li>
                 ))}
               </ol>
+              {t.show && (
+                <Link
+                  href={t.show}
+                  className="mb-5 ml-5 inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md border border-ws-line px-3 text-sm font-medium text-ws-ink hover:bg-ws-hover"
+                >
+                  <Compass className="h-4 w-4 text-primary" aria-hidden /> Show me on the screen
+                  <span className="sr-only">: {t.q}</span>
+                </Link>
+              )}
             </details>
           </li>
         ))}
@@ -147,8 +178,10 @@ export default async function HelpPage() {
         </h2>
         <p className="mt-1 max-w-[62ch] text-[15px] text-ws-muted">
           {admins.length
-            ? `Ask ${isAdmin ? "another" : "one of the"} dashboard admin${admins.length === 1 ? "" : "s"}: ${admins.join(", ")}.`
-            : "Ask one of the dashboard admins."}{" "}
+            ? `Ask ${isAdmin ? "another" : "a"} dashboard admin: ${admins.join(", ")}.`
+            : isAdmin
+              ? "You're the only admin at the moment. Add a second one in Settings → People, so someone can always help and take over."
+              : "Ask one of the dashboard admins."}{" "}
           Nothing you save as a draft can break the website, so it&rsquo;s safe to try things out.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">

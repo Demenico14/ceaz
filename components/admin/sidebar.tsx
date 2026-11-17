@@ -228,6 +228,11 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
         <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5 pb-3">
         <ul className="space-y-0.5">
           <li>
+            <NavLink href="/admin" exact onNavigate={close}>
+              <House className={icon} aria-hidden /> Home
+            </NavLink>
+          </li>
+          <li>
             <button
               type="button"
               onClick={() => {
@@ -241,11 +246,6 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
                 <Kbd>{searchKey}</Kbd>
               </span>
             </button>
-          </li>
-          <li>
-            <NavLink href="/admin" exact onNavigate={close}>
-              <House className={icon} aria-hidden /> Home
-            </NavLink>
           </li>
         </ul>
 

@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { EditorContent, Node, NodeViewWrapper, ReactNodeViewRenderer, mergeAttributes, useEditor, type NodeViewProps } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { Placeholder } from "@tiptap/extensions"
 import { Markdown } from "@/components/site/markdown"
 import { classifyMedia } from "@/lib/media-embed"
-import { docToMarkdown, markdownToDoc, type MediaItem } from "@/lib/admin/rich-text"
+import { cleanPastedHtml, docToMarkdown, markdownToDoc, type MediaItem } from "@/lib/admin/rich-text"
 import { cn } from "@/lib/utils"
 import { MediaPanel, uploadFile } from "./media-panel"
 import { confirmAction } from "./safety"
@@ -344,6 +344,8 @@ const contentClass = cn(
 
 type Panel = "photos" | "video" | "link" | null
 
+const noop = () => () => {}
+
 export function BodyEditor({
   value,
   onChange,
@@ -368,7 +370,7 @@ export function BodyEditor({
   const [preview, setPreview] = useState(false)
   const [panel, setPanel] = useState<Panel>(null)
 
-  const editor = useEditor({
+  const instance = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     extensions: [
@@ -388,10 +390,13 @@ export function BodyEditor({
     ],
     content: markdownToDoc(value),
     editorProps: {
+      transformPastedHTML: cleanPastedHtml,
       attributes: {
         id,
         class: contentClass,
         role: "textbox",
+        // The dashboard's red focus ring is for buttons and fields; around the whole text it looks like an error.
+        style: "outline: none",
         "aria-multiline": "true",
         "aria-label": label,
         ...(invalid ? { "aria-invalid": "true" } : {}),
@@ -405,6 +410,10 @@ export function BodyEditor({
       onChange(md)
     },
   })
+
+  // Only drawn once in the browser, so the server's HTML and the first browser render match.
+  const mounted = useSyncExternalStore(noop, () => true, () => false)
+  const editor = mounted ? instance : null
 
   // Text replaced from outside (e.g. after reloading the entry): show it.
   useEffect(() => {

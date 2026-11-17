@@ -24,16 +24,16 @@ Security details and the settings CEAZ must switch on: [security-audit.md](secur
 | **Applications** | Membership applications from the Join CEAZ page. Set a status (New, Contacted, Approved, Declined) and keep staff notes |
 | **Contacts** | Everyone who has filled in a form, one entry per email address, with their applications and messages and whether they opted in to news |
 | **Messages** | Messages from the Contact page. Read the message, press **Reply by email** (subject and reference filled in), then mark it Replied or Closed |
-| **News, Events, CBA library** | Each entry opens like a document: title, a block of properties, then the text. **Save draft** keeps it private. Admins **Publish** and **Unpublish**; editors press **Ask to publish** instead |
-| **Wages** | Type a schedule in as a draft, name the person who checked every figure against the signed source, then an admin presses **Make current**. The schedule it replaces moves to the archive |
+| **News, Events, CBA library** | Each entry opens like a document: title, a block of properties, then the text. **Save draft** keeps it private. Admins **Publish** and **Unpublish**; editors press **Ask to publish** instead. Stories and events can have a main **Photo** (with caption and credit), and photos, galleries and videos inside the text (see Writing below). The web address is made from the title and shown as one line under it; press **Change** only if needed. An event whose date isn't fixed yet leaves **Date** empty and fills in **Date not fixed yet** (e.g. "To be confirmed") |
+| **Wages** | Type a schedule in as a draft, name the person who checked every figure against the signed source, then an admin presses **Make current**. The schedule it replaces moves to the archive. Its reference is made from the title and only shown if it clashes with another schedule |
 | **Membership fees** (admins edit) | The membership categories on the Membership page: add, rename, reorder and remove them; each has a description, examples, a photo (one of the site's or your own upload) and its annual fee in USD and ZiG. Empty fees show as "to be confirmed" |
 | **FAQs** | Edit questions and answers in place, reorder them, save once |
 | **Leadership** | Sections (President, Executive committee, Secretariat, and any you add) with their people and photos, plus the President's quote. Click a heading to rename it; **Add a section** at the bottom adds one; each section's **⋯** menu moves it up or down or deletes it (admins; deleting also removes its people). The President section can be renamed but not deleted. A new section shows on the website once it has someone in it |
-| **Files** | No separate page: PDFs and photos are added on the page that uses them. Removing or replacing a file on a page (or deleting the entry, person or category it belongs to) also deletes it from storage when you save, unless another page still uses it. Archiving or unpublishing never deletes files |
+| **Files** | No separate page: PDFs, photos and video clips are added on the page that uses them. Removing or replacing a file on a page (or deleting the entry, person or category it belongs to) also deletes it from storage when you save, unless another page still uses it. Archiving or unpublishing never deletes files |
 | **Legal pages** | Privacy notice, terms of use and cookie notice, section by section |
 | **Conditions** (admins edit) | The Labour Desk conditions summary: groups such as Hours and overtime, Leave or NEC levies, each with rows of condition, value and note; plus the Statutory Instrument it is based on |
-| **Compliance** (admins edit) | The Compliance hub: obligations under Labour law, Tax and levies, and Licensing and data, each with an explanation, key points, an optional rate (marked verified only once checked with the official body) and a source link |
 | **Contact details** (admins edit) | Emails, phone numbers, address, map, office hours, the Data Protection Officer and the POTRAZ licence number. Used in the footer, Contact page, Membership page, search results and the legal pages ({{DPO name}}, {{DPO email}}, {{POTRAZ licence}}, {{address}}, {{email}}, {{phone}} fill in automatically). The dashboard sign-in screen keeps the built-in details |
+| **Help** (bottom of the sidebar) | Step-by-step answers for the everyday jobs, written for your role, each with **Show me on the screen**; a **Tour of the dashboard**; and the names of the admins to ask |
 | **Settings** | One place for Contact details, Legal pages, People and the Audit log (the last two for admins), plus your account and **Take the tour again** |
 | **People** (admins, in Settings) | **Add people** (email invitation), set their role, and from each row's **⋯** menu: reset two-step sign-in, **Revoke access** (keeps the account and history; restore any time) or remove the account. The dashboard always keeps at least one admin with access |
 | **Audit log** (admins) | Every change: who, what, when. Written by the database; it can't be edited or deleted |
@@ -52,8 +52,15 @@ Roles (enforced by the database, not just the screens):
 - The full table is on the **People** page.
 
 First sign-in: choose a password, set up two-step sign-in (a "Getting started"
-strip shows the steps), then a short tour of the dashboard written for your
-role. Skip it any time; take it again from **Settings**.
+strip shows the steps), then a welcome card offers **Show me around**: a guided
+tour that lights up each part of the real screen in turn and says what it's for.
+Skip it any time; take it again from **Settings** or **Help**.
+
+Guided tours: every main page (Home, the News, Events, CBA library, Wages,
+Messages and Applications lists, and the story, event, document and wage
+editors) has a **Show me around** button in its bottom-right corner that walks
+through that page. Each Help answer has **Show me on the screen**, which opens
+the right page and starts its tour. Tours are written in `lib/admin/tours.ts`.
 
 When someone leaves: another admin opens **Settings → People**, presses **⋯**
 beside their name and chooses **Revoke access** (it takes effect on their next
@@ -75,9 +82,18 @@ Getting around (works like Notion):
   switch between a list and a table. In the table, click a column heading to
   sort by it, and again to reverse.
 
-Writing tips: the toolbar adds headings, lists, bold, italics and links;
-**Preview** shows the text as the website will. Ctrl/⌘+S saves. Text such as
-`[CEAZ to supply: …]` shows on the site as a highlighted placeholder.
+Writing (stories, events and legal pages) works like a word processor:
+- Select words and press **B** or **I** (or Ctrl/⌘+B, Ctrl/⌘+I); **H2** and
+  **H3** make headings; the list buttons make bullets or numbers; the link
+  button links the selected words. **Undo** / **Redo** (or Ctrl/⌘+Z).
+- **Photos** (stories and events): choose one or several; several at once make
+  a gallery. **Video**: paste a YouTube or Facebook link, or upload an MP4 clip
+  up to 50 MB. Each shows as a box in the text with a caption underneath and a
+  **Remove** button; drag a box by its label to move it.
+- Pasting from Word or email keeps bold, italics, links, headings and lists,
+  and drops fonts, colours and pictures; table rows become lines.
+- **Preview** shows the text as the website will. Ctrl/⌘+S saves. Text such as
+  `[CEAZ to supply: …]` shows on the site as a highlighted placeholder.
 
 ## Setting it up (one time)
 
@@ -144,8 +160,15 @@ Everyone else is invited from **People** in the dashboard.
 - **Audit log:** database triggers write `audit_log` on every insert, update and
   delete, naming the person, the change and which fields changed (never the
   text of personal data or article bodies).
-- **Uploads:** PDFs (`documents` bucket, 25 MB) and photos (`images`, 8 MB) go
-  straight from the browser to Supabase Storage through one-time upload links.
+- **Uploads:** PDFs (`documents` bucket, 25 MB), photos (`images`, 8 MB) and
+  MP4 clips (`videos`, 50 MB) go straight from the browser to Supabase Storage
+  through one-time upload links. Files used inside story or event text count as
+  in use, so clean-up never deletes them.
+- **Text editor:** a Tiptap editor (`components/admin/rich-text-editor.tsx`) that
+  still saves Markdown; `lib/admin/rich-text.ts` converts both ways and
+  `tests/rich-text.test.mts` checks that saving never changes existing text.
+  Embeds are limited to the hosts in `lib/media-embed.ts` (YouTube via
+  youtube-nocookie; Facebook only after cookie consent).
 - **Publishing:** saving in the dashboard expires the site's cached pages (cache
   tag `content`), so the next visitor gets the new version. New stories and
   documents render on their first visit.

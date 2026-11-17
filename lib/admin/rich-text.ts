@@ -250,3 +250,25 @@ function serializeBlocks(nodes: JSONContent[] = [], indent = ""): string[] {
 export function docToMarkdown(doc: JSONContent): string {
   return serializeBlocks(doc.content).join("\n\n").trim()
 }
+
+/* ------------------------------------------------------------ pasting */
+
+/**
+ * Tidies HTML pasted from Word, Google Docs or an email before the editor
+ * reads it: a top-level heading (Heading 1) becomes a heading, smaller ones a
+ * subheading, and each table row becomes its own line with the cells
+ * separated by " · " (the website has no tables). Everything else the editor
+ * doesn't support (fonts, colours, pictures) it drops by itself.
+ */
+export function cleanPastedHtml(html: string): string {
+  return html
+    .replace(/<h1(\s[^>]*)?>/gi, "<h2>")
+    .replace(/<\/h1>/gi, "</h2>")
+    .replace(/<h[4-6](\s[^>]*)?>/gi, "<h3>")
+    .replace(/<\/h[4-6]>/gi, "</h3>")
+    .replace(/<\/t[dh]>\s*(?=<t[dh][\s>])/gi, " · ")
+    .replace(/<tr(\s[^>]*)?>/gi, "<p>")
+    .replace(/<\/tr>/gi, "</p>")
+    .replace(/<\/?(table|thead|tbody|tfoot|colgroup|col|caption)(\s[^>]*)?>/gi, "")
+    .replace(/<\/?t[dh](\s[^>]*)?>/gi, "")
+}

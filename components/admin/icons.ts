@@ -24,6 +24,7 @@ export {
   DotsThree,
   ClockCounterClockwise,
   Coins,
+  Compass,
   DeviceMobile,
   EnvelopeSimple,
   Eye,
