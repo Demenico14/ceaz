@@ -307,6 +307,7 @@ export function EntryEditor({
         <div className="mt-8">
           <BodyEditor
             label={c.key === "news" ? "Story" : "Details"}
+            media={c.key === "news" || c.key === "events"}
             value={String(values[c.bodyField.name])}
             onChange={(v) => set(c.bodyField!.name, v)}
             placeholder={c.bodyField.placeholder}

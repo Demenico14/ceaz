@@ -55,6 +55,9 @@ export const entrySchemas = {
     excerpt: z.string().trim().min(20, "Add a one- or two-sentence summary (at least 20 characters)"),
     body: z.string().trim().min(1, "Add the details"),
     registration_url: optionalUrl,
+    image_url: optionalPhoto,
+    image_caption: optional.refine((v) => v === null || v.length <= 300, "Keep the caption under 300 characters"),
+    image_credit: optional.refine((v) => v === null || v.length <= 120, "Keep the credit under 120 characters"),
     is_sample: bool.default(false),
   }),
   documents: z.object({

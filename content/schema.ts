@@ -65,6 +65,10 @@ export const eventSchema = z.object({
   body: z.string().trim().min(1, "Add the details"),
   /** External registration link, or null if registration is by email. */
   registrationUrl: optionalUrl,
+  /** Optional promo photo: an uploaded image address, or /images/… */
+  image: z.string().trim().min(1).nullish(),
+  imageCaption: z.string().trim().nullish(),
+  imageCredit: z.string().trim().nullish(),
   isSample: z.boolean().optional(),
 })
 export type EventItem = z.output<typeof eventSchema> & { slug: string }

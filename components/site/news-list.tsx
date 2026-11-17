@@ -102,7 +102,7 @@ export function NewsList({ items, aside }: { items: NewsItem[]; aside?: React.Re
           <h2 className="sr-only">Top stories</h2>
           <NewsLead item={lead} headingLevel="h3" />
           {secondary.length > 0 && (
-            <div className="mt-12 grid grid-cols-1 gap-10 border-t border-border pt-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-8 lg:pt-12">
+            <div className="mt-12 grid grid-cols-1 gap-10 border-t border-border pt-10 md:grid-cols-3 md:gap-6 lg:mt-16 lg:gap-8 lg:pt-12">
               {secondary.map((n) => (
                 <NewsTeaser key={n.slug} item={n} />
               ))}

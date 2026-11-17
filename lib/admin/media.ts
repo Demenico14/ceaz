@@ -1,15 +1,23 @@
 import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { photos } from "@/content/images"
+import { bodyFileUrls } from "@/lib/media-embed"
 
 /** Where each uploaded file is used on the website, keyed by its public address. */
 export async function mediaUsage(supabase: SupabaseClient) {
-  const [docs, leaders, categories, news] = await Promise.all([
+  const [docs, leaders, categories, news, events, newsBodies, eventBodies] = await Promise.all([
     supabase.from("documents").select("id, title, file_url").not("file_url", "is", null),
     supabase.from("leaders").select("id, name, photo_url").not("photo_url", "is", null),
     supabase.from("membership_categories").select("name, photo").not("photo", "is", null),
     supabase.from("news").select("id, title, image_url").not("image_url", "is", null),
+    supabase.from("events").select("id, title, image_url").not("image_url", "is", null),
+    // Photos and clips placed inside story and event text (drafts and archived too).
+    supabase.from("news").select("id, title, body").like("body", "%/storage/v1/object/public/%"),
+    supabase.from("events").select("id, title, body").like("body", "%/storage/v1/object/public/%"),
   ])
+  // A failed lookup must never make a file in use look unused: give up instead (clean-up then skips).
+  const failed = [docs, leaders, categories, news, events, newsBodies, eventBodies].find((r) => r.error)
+  if (failed?.error) throw new Error(`Could not check where files are used: ${failed.error.message}`)
   const map = new Map<string, { label: string; href: string }[]>()
   const add = (url: string | null, label: string, href: string) => {
     if (!url || url in photos) return
@@ -19,18 +27,21 @@ export async function mediaUsage(supabase: SupabaseClient) {
   for (const l of leaders.data ?? []) add(l.photo_url, `Leadership: ${l.name}`, `/admin/leadership/${l.id}`)
   for (const c of categories.data ?? []) add(c.photo, `Membership fees: ${c.name}`, "/admin/membership-fees")
   for (const n of news.data ?? []) add(n.image_url, `News: ${n.title}`, `/admin/news/${n.id}`)
+  for (const e of events.data ?? []) add(e.image_url, `Events: ${e.title}`, `/admin/events/${e.id}`)
+  for (const n of newsBodies.data ?? []) for (const u of bodyFileUrls(n.body)) add(u, `News text: ${n.title}`, `/admin/news/${n.id}`)
+  for (const e of eventBodies.data ?? []) for (const u of bodyFileUrls(e.body)) add(u, `Events text: ${e.title}`, `/admin/events/${e.id}`)
   return map
 }
 
 /** An uploaded file's bucket and path from its public address, or null for anything else. */
-export function storageRef(url: string | null | undefined): { bucket: "documents" | "images"; path: string } | null {
+export function storageRef(url: string | null | undefined): { bucket: "documents" | "images" | "videos"; path: string } | null {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")
   if (!url || !base) return null
-  const m = url.match(/^(.+)\/storage\/v1\/object\/public\/(documents|images)\/(.+)$/)
+  const m = url.match(/^(.+)\/storage\/v1\/object\/public\/(documents|images|videos)\/(.+)$/)
   if (!m || m[1] !== base) return null
   const path = decodeURIComponent(m[3])
   if (path.includes("..")) return null
-  return { bucket: m[2] as "documents" | "images", path }
+  return { bucket: m[2] as "documents" | "images" | "videos", path }
 }
 
 /**
@@ -49,7 +60,7 @@ export async function deleteUnusedFiles(urls: (string | null | undefined)[]): Pr
     const usage = await mediaUsage(service)
     const unused = candidates.filter((u) => !usage.has(u)).map((u) => storageRef(u)!)
     let removed = 0
-    for (const bucket of ["documents", "images"] as const) {
+    for (const bucket of ["documents", "images", "videos"] as const) {
       const paths = unused.filter((r) => r.bucket === bucket).map((r) => r.path)
       if (!paths.length) continue
       const { data, error } = await service.storage.from(bucket).remove(paths)

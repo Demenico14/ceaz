@@ -29,7 +29,7 @@ export default async function NewsPage() {
         <NewsList
           items={items}
           aside={
-            <aside aria-labelledby="fb-title" className="min-w-0">
+            <aside key="facebook" aria-labelledby="fb-title" className="min-w-0">
               <NewsRuleHeading id="fb-title" className="mb-6">
                 On Facebook
               </NewsRuleHeading>

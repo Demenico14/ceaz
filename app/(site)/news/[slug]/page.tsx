@@ -41,7 +41,8 @@ export async function generateMetadata({ params }: Props) {
 
 /** Rough reading time at 220 words a minute, never under a minute. */
 function readingMinutes(text: string) {
-  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220))
+  const words = text.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.round(words / 220))
 }
 
 /** Three other stories: same category first, then the newest. */

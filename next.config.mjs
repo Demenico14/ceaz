@@ -51,7 +51,10 @@ const csp = [
   `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
   "font-src 'self'",
   `connect-src 'self' ${analyticsOrigin} ${formsOrigin} ${supabaseOrigin}`.replace(/\s+/g, " ").trim(),
-  "frame-src https://www.facebook.com https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
+  // youtube-nocookie.com: YouTube videos inside news stories (lib/media-embed.ts); facebook.com also plays Facebook videos.
+  "frame-src https://www.facebook.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
+  // Video clips uploaded in the dashboard are served from Supabase Storage.
+  `media-src 'self' ${supabaseOrigin}`.trim(),
   `form-action 'self' ${formsOrigin}`.trim(),
   "frame-ancestors 'none'",
   "base-uri 'self'",

@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
+import { bodyFileUrls } from "@/lib/media-embed"
 import { getStaff, hasFreshCode, type Staff } from "@/lib/admin/session"
 import { collections, isCollectionKey } from "@/lib/admin/collections"
 import { entrySchemas, fieldErrors, slugify } from "@/lib/admin/validation"
@@ -97,8 +98,11 @@ export async function saveEntry(
     }
   }
   // Files on this entry before the save, so any removed or replaced can be deleted after it.
+  // Photos and clips inside the body count too.
+  const bodyName = collections[key].bodyField?.name
   const fileFields = collections[key].fields.filter((f) => f.kind === "file").map((f) => f.name)
-  const before = id && fileFields.length ? (((await supabase.from(table).select(fileFields.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>) : {}
+  const watched = [...fileFields, ...(bodyName ? [bodyName] : [])]
+  const before = id && watched.length ? (((await supabase.from(table).select(watched.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>) : {}
   const query = id
     ? supabase.from(table).update(row).eq("id", id).select("id, slug").single()
     : supabase.from(table).insert(row).select("id, slug").single()
@@ -106,7 +110,11 @@ export async function saveEntry(
   if (error) return { ok: false, error: explain(error), fields: error.message.includes("slug") ? { slug: explain(error) } : undefined }
 
   const { deleteUnusedFiles } = await import("@/lib/admin/media")
-  await deleteUnusedFiles(fileFields.filter((f) => before[f] && before[f] !== row[f]).map((f) => before[f]))
+  const stillInBody = new Set(bodyName ? bodyFileUrls(row[bodyName] as string) : [])
+  await deleteUnusedFiles([
+    ...fileFields.filter((f) => before[f] && before[f] !== row[f]).map((f) => before[f]),
+    ...(bodyName ? bodyFileUrls(before[bodyName]).filter((u) => !stillInBody.has(u)) : []),
+  ])
   await refreshSite()
   const message =
     intent === "publish" ? "Published. It's on the site now." : intent === "unpublish" ? "Moved back to draft. It's off the site." : "Saved."
@@ -138,10 +146,11 @@ export async function deleteEntry(key: string, id: string): Promise<ActionResult
   if (staff.role !== "admin") return ADMINS_ONLY
   if (!isCollectionKey(key)) return { ok: false, error: "Unknown content type." }
   const supabase = await staffClient()
+  const bodyName = collections[key].bodyField?.name
   const fileFields = collections[key].fields.filter((f) => f.kind === "file").map((f) => f.name)
-  const files = fileFields.length
-    ? Object.values(((await supabase.from(collections[key].table).select(fileFields.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>)
-    : []
+  const watched = [...fileFields, ...(bodyName ? [bodyName] : [])]
+  const old = (((await supabase.from(collections[key].table).select(watched.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>)
+  const files = [...fileFields.map((f) => old[f]), ...(bodyName ? bodyFileUrls(old[bodyName]) : [])]
   const { error, count } = await supabase.from(collections[key].table).delete({ count: "exact" }).eq("id", id)
   if (error) return { ok: false, error: explain(error) }
   if (!count) return { ok: false, error: "Nothing was deleted. It may already be gone." }
@@ -154,7 +163,7 @@ export async function deleteEntry(key: string, id: string): Promise<ActionResult
 /* ------------------------------------------------------------ uploads */
 
 const uploadSchema = z.object({
-  bucket: z.enum(["documents", "images"]),
+  bucket: z.enum(["documents", "images", "videos"]),
   name: z.string().min(1).max(200),
   type: z.string(),
   size: z.number().positive(),
@@ -172,13 +181,14 @@ export async function createUpload(
   const parsed = uploadSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: "That file can't be uploaded." }
   const { bucket, name, type, size } = parsed.data
-  const rules =
-    bucket === "documents"
-      ? { types: ["application/pdf"], max: 25 * 1024 * 1024, words: "a PDF under 25 MB" }
-      : { types: ["image/jpeg", "image/png", "image/webp"], max: 8 * 1024 * 1024, words: "a JPEG, PNG or WebP photo under 8 MB" }
+  const rules = {
+    documents: { types: ["application/pdf"], max: 25 * 1024 * 1024, words: "a PDF under 25 MB" },
+    images: { types: ["image/jpeg", "image/png", "image/webp"], max: 8 * 1024 * 1024, words: "a JPEG, PNG or WebP photo under 8 MB" },
+    videos: { types: ["video/mp4"], max: 50 * 1024 * 1024, words: "an MP4 video under 50 MB" },
+  }[bucket]
   if (!rules.types.includes(type) || size > rules.max) return { ok: false, error: `Choose ${rules.words}.` }
 
-  const ext = bucket === "documents" ? "pdf" : (type.split("/")[1] ?? "jpg").replace("jpeg", "jpg")
+  const ext = bucket === "documents" ? "pdf" : bucket === "videos" ? "mp4" : (type.split("/")[1] ?? "jpg").replace("jpeg", "jpg")
   // Keep the original capitals ("SI 25 of 2022"), but only safe characters in the address.
   const base =
     name

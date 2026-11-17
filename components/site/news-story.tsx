@@ -71,20 +71,27 @@ export function NewsImage({
 }) {
   if (!item.image) {
     const { panel, Icon } = categoryStyle[item.category]
+    if (variant === "thumb") {
+      return (
+        <div aria-hidden className={cn("relative overflow-hidden rounded-lg", panel, className)}>
+          <Icon weight="thin" className="absolute inset-0 m-auto h-3/5 w-3/5 opacity-40" />
+        </div>
+      )
+    }
+    // Same branded maroon panel as events (components/site/event-advert.tsx), with the category.
     return (
-      <div aria-hidden className={cn("news-panel relative overflow-hidden rounded-lg", panel, className)}>
-        <Icon
-          weight="thin"
-          className={cn(
-            "absolute opacity-25",
-            variant === "thumb" ? "inset-0 m-auto h-3/5 w-3/5" : "-right-[6%] -bottom-[14%] h-[78%] w-auto",
-          )}
-        />
-        {variant === "panel" && (
-          <span className="absolute bottom-4 left-4 text-[13px] font-bold tracking-[0.08em] uppercase sm:bottom-5 sm:left-5">
-            {item.category}
-          </span>
+      <div
+        aria-hidden
+        className={cn(
+          "relative overflow-hidden rounded-lg bg-[linear-gradient(135deg,var(--brand-600)_0%,var(--brand-800)_100%)] text-inverse-foreground",
+          className,
         )}
+      >
+        <span className="absolute inset-y-0 left-0 w-1.5 bg-brand-accent" />
+        <Icon weight="thin" className="absolute right-[6%] bottom-[8%] h-[46%] w-auto text-brand-accent opacity-60" />
+        <span className="absolute bottom-4 left-5 max-w-[70%] text-xl leading-tight font-bold tracking-[-0.01em] text-white sm:bottom-5 sm:left-6 sm:text-2xl">
+          {item.category}
+        </span>
       </div>
     )
   }
@@ -116,7 +123,7 @@ function Headline({ item, className, as: Tag = "h3" }: { item: NewsItem; classNa
     <Tag className={cn("text-balance", className)}>
       <Link
         href={`/news/${item.slug}`}
-        className="decoration-2 underline-offset-[0.18em] group-hover:underline after:absolute after:inset-0 after:rounded-lg"
+        className="decoration-2 underline-offset-[0.18em] group-hover:underline after:absolute after:inset-0 after:rounded-[inherit]"
       >
         {item.title}
       </Link>
@@ -127,9 +134,14 @@ function Headline({ item, className, as: Tag = "h3" }: { item: NewsItem; classNa
 /** The top story: big photo beside (or, on phones, above) the headline and standfirst. */
 export function NewsLead({ item, headingLevel = "h2" }: { item: NewsItem; headingLevel?: "h2" | "h3" }) {
   return (
-    <article className="group relative grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
-      <NewsImage item={item} priority className="aspect-[3/2] w-full" sizes="(max-width: 1024px) 100vw, 60vw" />
-      <div>
+    <article className="signature-edge group relative grid grid-cols-1 overflow-hidden rounded-xl bg-card shadow-card transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center">
+      <NewsImage
+        item={item}
+        priority
+        className="aspect-[3/2] w-full rounded-none"
+        sizes="(max-width: 1024px) 100vw, 60vw"
+      />
+      <div className="p-6 sm:p-8 lg:p-12">
         <NewsKicker item={item} className="mb-3" />
         <Headline
           item={item}
@@ -155,7 +167,7 @@ export function NewsTeaser({ item, large = false }: { item: NewsItem; large?: bo
       <NewsKicker item={item} className="mb-2" />
       <Headline
         item={item}
-        className={large ? "text-2xl leading-tight font-bold tracking-[-0.02em] lg:text-[2rem]" : "text-xl leading-snug font-bold"}
+        className={large ? "text-2xl leading-tight font-bold tracking-[-0.02em] lg:text-[2rem]" : "line-clamp-3 text-xl leading-snug font-bold md:text-lg lg:text-xl"}
       />
       <p className={cn("mt-2 leading-relaxed text-muted-foreground", large ? "text-lg" : "line-clamp-3")}>{item.excerpt}</p>
       <NewsDate item={item} className="mt-3" />
@@ -168,12 +180,12 @@ export function NewsRow({ item }: { item: NewsItem }) {
   return (
     <article className="group relative flex items-start gap-4 py-5 sm:gap-6">
       <div className="min-w-0 flex-1">
-        <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <NewsKicker item={item} />
           <NewsDate item={item} />
         </div>
         <Headline item={item} className="text-lg leading-snug font-semibold sm:text-xl" />
-        <p className="mt-1.5 line-clamp-2 leading-relaxed text-muted-foreground max-sm:hidden">{item.excerpt}</p>
+        <p className="mt-2 line-clamp-2 leading-relaxed text-muted-foreground max-sm:hidden">{item.excerpt}</p>
       </div>
       <NewsImage
         item={item}

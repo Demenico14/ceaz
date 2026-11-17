@@ -1,45 +1,71 @@
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import { ArrowLeft, CalendarCheck } from "@/components/site/icons"
-import { getEvent, getEvents } from "@/content/events"
-import { site } from "@/content/site"
-import { isPlaceholder } from "@/content/placeholder"
-import { formatDate } from "@/lib/format"
-import { pageMetadata } from "@/lib/seo"
-import { PageHero } from "@/components/site/page-hero"
-import { Section } from "@/components/site/section"
-import { Markdown } from "@/components/site/markdown"
-import { Notice } from "@/components/site/notice"
-import { Text } from "@/components/site/text"
-import { ButtonLink } from "@/components/site/button-link"
-import { JsonLd } from "@/components/site/json-ld"
-import { eventToIcs } from "@/lib/ics"
-import { getContact } from "@/content/site-settings"
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  CalendarCheck,
+  ChevronRight,
+} from "@/components/site/icons";
+import { getEvent, getEvents, todayInHarare } from "@/content/events";
+import { site } from "@/content/site";
+import { isPlaceholder } from "@/content/placeholder";
+import { formatDate } from "@/lib/format";
+import { pageMetadata } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/site/json-ld";
+import {
+  EventDateTile,
+  EventFacts,
+  EventKicker,
+  EventVisual,
+  registerLink,
+} from "@/components/site/event-advert";
+import { Section } from "@/components/site/section";
+import { Markdown } from "@/components/site/markdown";
+import { Notice } from "@/components/site/notice";
+import { Text } from "@/components/site/text";
+import { ButtonLink } from "@/components/site/button-link";
+import { JsonLd } from "@/components/site/json-ld";
+import { eventToIcs } from "@/lib/ics";
+import { getContact } from "@/content/site-settings";
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }> };
 
 // New entries published from the dashboard render on first visit, then stay cached.
-export const dynamicParams = true
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return (await getEvents()).map((e) => ({ slug: e.slug }))
+  return (await getEvents()).map((e) => ({ slug: e.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params
-  const item = await getEvent(slug)
-  if (!item) return {}
-  const meta = pageMetadata({ title: item.title, description: item.excerpt, path: `/events/${item.slug}` })
-  return item.isSample ? { ...meta, robots: { index: false, follow: true } } : meta
+  const { slug } = await params;
+  const item = await getEvent(slug);
+  if (!item) return {};
+  const meta = pageMetadata({
+    title: item.title,
+    description: item.excerpt,
+    path: `/events/${item.slug}`,
+    image: item.image
+      ? { url: item.image, alt: item.imageCaption ?? item.title }
+      : undefined,
+  });
+  return item.isSample
+    ? { ...meta, robots: { index: false, follow: true } }
+    : meta;
 }
 
 export default async function EventPage({ params }: Props) {
-  const { slug } = await params
-  const item = await getEvent(slug)
-  if (!item) notFound()
-  const contact = await getContact()
-  const dateText = item.date ? formatDate(item.date) : (item.dateLabel ?? "Date to be confirmed")
-  const showEventSchema = !item.isSample && item.date && !isPlaceholder(item.location)
+  const { slug } = await params;
+  const item = await getEvent(slug);
+  if (!item) notFound();
+  const contact = await getContact();
+  const dateText = item.date
+    ? formatDate(item.date)
+    : (item.dateLabel ?? "Date to be confirmed");
+  const showEventSchema =
+    !item.isSample && item.date && !isPlaceholder(item.location);
+  const isPast = Boolean(item.date && item.date < todayInHarare());
+  const cta = registerLink(item, contact.emails.general);
+  const crumbs = [{ label: "Events", href: "/events" }, { label: item.title }];
   return (
     <>
       {showEventSchema && (
@@ -51,33 +77,126 @@ export default async function EventPage({ params }: Props) {
             description: item.excerpt,
             startDate: item.date,
             eventStatus: "https://schema.org/EventScheduled",
-            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+            eventAttendanceMode:
+              "https://schema.org/OfflineEventAttendanceMode",
             location: {
               "@type": "Place",
               name: item.location,
               address: { "@type": "PostalAddress", addressCountry: "ZW" },
             },
-            organizer: { "@type": "Organization", name: site.name, url: site.url },
+            organizer: {
+              "@type": "Organization",
+              name: site.name,
+              url: site.url,
+            },
+            ...(item.image
+              ? { image: [new URL(item.image, site.url).toString()] }
+              : {}),
           }}
         />
       )}
-      <PageHero title={item.title} breadcrumbs={[{ label: "Events", href: "/events" }, { label: item.title }]} />
+      <BreadcrumbJsonLd items={crumbs} />
+      <section className="inverse bg-inverse px-6 pt-28 pb-14 text-inverse-foreground lg:px-8 lg:pt-36 lg:pb-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-16">
+          <div>
+            <nav aria-label="Breadcrumb" className="mb-5">
+              <ol className="flex flex-wrap items-center gap-1 text-sm text-inverse-muted">
+                <li>
+                  <Link
+                    href="/"
+                    className="inline-flex min-h-11 items-center hover:text-white hover:underline"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <ChevronRight aria-hidden className="h-3.5 w-3.5" />
+                  <Link
+                    href="/events"
+                    className="inline-flex min-h-11 items-center hover:text-white hover:underline"
+                  >
+                    Events and training
+                  </Link>
+                </li>
+              </ol>
+            </nav>
+            <EventKicker item={item} light className="mb-4" />
+            <h1 className="text-[2.25rem] leading-[1.06] tracking-[-0.03em] text-balance text-white md:text-5xl lg:text-[3.5rem]">
+              {item.title}
+            </h1>
+            <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-inverse-muted lg:text-xl">
+              {item.excerpt}
+            </p>
+            <EventFacts item={item} light className="mt-7" />
+            <div className="mt-8 flex flex-wrap gap-3">
+              {isPast ? (
+                <p className="inline-flex min-h-12 items-center rounded-md border border-white/30 px-5 text-[15px] font-semibold">
+                  This event has taken place
+                </p>
+              ) : (
+                <ButtonLink
+                  href={cta.href}
+                  variant="light"
+                  external={cta.external}
+                >
+                  {cta.label}
+                </ButtonLink>
+              )}
+            </div>
+          </div>
+          <figure>
+            <div className="relative overflow-hidden rounded-xl shadow-raised ring-1 ring-white/15">
+              <EventVisual
+                item={item}
+                priority
+                alt={item.imageCaption ?? ""}
+                className="aspect-[4/3] w-full"
+                sizes="(max-width: 1024px) 100vw, 600px"
+              />
+              <EventDateTile item={item} className="absolute top-5 right-5" />
+            </div>
+            {item.image && (item.imageCaption || item.imageCredit) && (
+              <figcaption className="mt-3 text-sm leading-relaxed text-inverse-muted">
+                {item.imageCaption}
+                {item.imageCaption &&
+                  item.imageCredit &&
+                  (/[.!?]$/.test(item.imageCaption) ? " " : ". ")}
+                {item.imageCredit && <span>Photo: {item.imageCredit}</span>}
+              </figcaption>
+            )}
+          </figure>
+        </div>
+      </section>
       <Section>
         <div className="grid gap-12 lg:grid-cols-[1fr_340px] lg:gap-20">
           <div>
             {item.isSample && (
               <Notice kind="draft" title="Sample entry" className="mb-10">
-                <p>This event shows the layout. Replace it with confirmed details before launch.</p>
+                <p>
+                  This event shows the layout. Replace it with confirmed details
+                  before launch.
+                </p>
               </Notice>
             )}
-            <p className="mb-8 text-xl leading-relaxed text-muted-foreground">{item.excerpt}</p>
+            <h2 className="mb-6 text-2xl">
+              About this {item.type === "Training" ? "course" : "event"}
+            </h2>
             <Markdown>{item.body}</Markdown>
           </div>
-          <aside aria-label="Event details" className="h-fit rounded-lg bg-card shadow-card p-6 lg:sticky lg:top-28">
+          <aside
+            aria-label="Event details"
+            className="h-fit rounded-lg border border-border bg-card p-6 lg:sticky lg:top-28"
+          >
             <dl className="divide-y divide-border">
               <div className="py-3">
                 <dt className="mb-1 text-sm text-muted-foreground">Date</dt>
-                <dd>{isPlaceholder(dateText) ? <Text value={dateText} /> : dateText}</dd>
+                <dd>
+                  {isPlaceholder(dateText) ? (
+                    <Text value={dateText} />
+                  ) : (
+                    dateText
+                  )}
+                </dd>
               </div>
               {item.time && (
                 <div className="py-3">
@@ -92,30 +211,27 @@ export default async function EventPage({ params }: Props) {
                 </dd>
               </div>
             </dl>
-            <div className="mt-6">
-              {item.registrationUrl ? (
-                <ButtonLink href={item.registrationUrl} className="w-full">
-                  Register
-                </ButtonLink>
-              ) : (
+            {!isPast && (
+              <div className="mt-6">
                 <ButtonLink
-                  href={`mailto:${contact.emails.general}?subject=${encodeURIComponent("Registration: " + item.title)}`}
+                  href={cta.href}
+                  external={cta.external}
                   className="w-full"
                 >
-                  Register by email
+                  {cta.label}
                 </ButtonLink>
-              )}
-              {item.date && (
-                <a
-                  href={`data:text/calendar;charset=utf-8,${encodeURIComponent(eventToIcs(item) ?? "")}`}
-                  download={`${item.slug}.ics`}
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-primary/40 px-5 text-[15px] font-semibold text-primary hover:border-primary hover:bg-tint"
-                >
-                  <CalendarCheck aria-hidden className="h-5 w-5" />
-                  Add to calendar
-                </a>
-              )}
-            </div>
+                {item.date && (
+                  <a
+                    href={`data:text/calendar;charset=utf-8,${encodeURIComponent(eventToIcs(item) ?? "")}`}
+                    download={`${item.slug}.ics`}
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-primary/40 px-5 text-[15px] font-semibold text-primary hover:border-primary hover:bg-tint"
+                  >
+                    <CalendarCheck aria-hidden className="h-5 w-5" />
+                    Add to calendar
+                  </a>
+                )}
+              </div>
+            )}
           </aside>
         </div>
         <Link
@@ -127,5 +243,5 @@ export default async function EventPage({ params }: Props) {
         </Link>
       </Section>
     </>
-  )
+  );
 }

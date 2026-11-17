@@ -65,6 +65,7 @@ export {
   User,
   UserPlus,
   UsersThree,
+  VideoCamera,
   Warning,
   X,
 } from "@phosphor-icons/react/dist/ssr"
