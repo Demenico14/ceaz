@@ -1,11 +1,11 @@
 import "server-only"
-import { contactSubjects, type ContactMessage } from "@/lib/schemas/contact"
+import type { ContactMessage } from "@/lib/schemas/contact"
 import { supabaseConfigured } from "@/lib/supabase/env"
 import type { AdapterResult } from "./membership"
 
 /**
  * Stores a validated contact message in Supabase (contact_messages), where
- * staff read and answer it in the dashboard under Messages.
+ * staff read and answer it in the dashboard under Messages. No email is sent.
  *
  * Written with the server-only service role key: the table has no public
  * insert rule, so nobody can skip the form's spam checks. Labour Desk messages
@@ -28,7 +28,7 @@ export async function submitContactMessage(message: ContactMessage): Promise<Ada
   }
 
   const { serviceClient } = await import("@/lib/supabase/service")
-  const { data, error } = await serviceClient()
+  const { error } = await serviceClient()
     .from("contact_messages")
     .insert({
       reference,
@@ -40,23 +40,8 @@ export async function submitContactMessage(message: ContactMessage): Promise<Ada
       message: message.message,
       consent_updates: Boolean(message.consentUpdates),
     })
-    .select("id")
-    .single()
   if (error) return { ok: false, error: error.message }
-
-  // Tell CEAZ's inbox. Only who and the subject: Labour Desk messages can be
-  // sensitive, so the message itself is read in the dashboard, behind sign-in.
-  const { sendEmailLater, notifyInbox, dashboardLink, alertsLeftToday } = await import("@/lib/email")
-  const { cleanVisitorText: clean } = await import("@/lib/email-render")
-  const topic = contactSubjects.find((s) => s.value === message.subject)?.label ?? "General enquiry"
-  if (await alertsLeftToday("contact_messages")) sendEmailLater({
-    to: notifyInbox(),
-    subject: `New message from the website: ${topic}`,
-    paragraphs: [
-      `${clean(message.name, 60)}${message.organisation ? ` (${clean(message.organisation)})` : ""} sent a message through the Contact page.`,
-      `Reference ${reference}. Open it in the dashboard to read it and reply.`,
-    ],
-    button: { label: "Open the message", href: dashboardLink(`/admin/messages/${data.id}`) },
-  })
+  // No email for enquiries (CEAZ's decision, 18 November 2026): they arrive in
+  // the dashboard only, under Messages, with the bell showing new ones.
   return { ok: true, reference }
 }

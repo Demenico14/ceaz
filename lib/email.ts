@@ -6,8 +6,8 @@ import { renderEmail, type EmailContent } from "@/lib/email-render"
 /**
  * Email from the website, sent through Resend (resend.com, free plan: 3,000 a
  * month). Used for:
- *   - telling CEAZ's inbox that a membership application or contact message
- *     has arrived (a summary and a dashboard link, never the message itself);
+ *   - telling CEAZ's inbox that a membership application has arrived
+ *     (contact-page enquiries send no email: they're read in the dashboard) (a summary and a dashboard link, never the message itself);
  *   - telling a staff member when someone else changes their account
  *     (role, password, sign-outs, two-step sign-in), so they can raise the
  *     alarm if they didn't expect it.
@@ -28,7 +28,7 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY)
 }
 
-/** The inbox that hears about new applications and messages. */
+/** The inbox that hears about new membership applications. */
 export function notifyInbox() {
   return process.env.NOTIFY_EMAIL || site.emails.general
 }

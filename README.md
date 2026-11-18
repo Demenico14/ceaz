@@ -221,9 +221,10 @@ Through one free [Resend](https://resend.com) account:
 
 - **Supabase** sends invitations and password reset links through Resend SMTP, using the
   branded templates in [`docs/email-templates/`](docs/email-templates/).
-- **The website** (`lib/email.ts`) emails CEAZ's inbox when a membership application or contact
-  message arrives (a summary and a dashboard link only), and emails staff when someone else
-  changes their account.
+- **The website** (`lib/email.ts`) emails CEAZ's inbox when a membership application arrives
+  (a summary and a dashboard link only), emails staff when someone else changes their account,
+  and sends news stories to subscribers. Contact-page enquiries send no email: they show in the
+  dashboard under Messages.
 
 Without `RESEND_API_KEY` nothing is sent and nothing breaks. Setup steps, including the
 Supabase SMTP settings: [docs/content-dashboard.md](docs/content-dashboard.md#email-resend).
@@ -239,8 +240,8 @@ The membership and contact forms:
 - post to server actions in `app/actions/`, which check a **honeypot** field, a minimum fill
   time, an invisible **Cloudflare Turnstile** check (when configured) and a **rate limit**
   (5 per 10 minutes per IP, in memory) before calling the adapter;
-- are stored in Supabase by `lib/adapters/membership.ts` and `lib/adapters/contact.ts`, then
-  announced to CEAZ's inbox by email;
+- are stored in Supabase by `lib/adapters/membership.ts` and `lib/adapters/contact.ts`.
+  Membership applications are also announced to CEAZ's inbox by email; enquiries are not;
 - store nothing in the browser.
 
 ## Cookies, analytics and Facebook
@@ -270,7 +271,7 @@ See `.env.example`. Never commit `.env.local`.
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile spam check on the forms; skipped when empty |
 | `RESEND_API_KEY` | Server-only. Sends the website's emails through Resend; nothing is sent when empty |
 | `EMAIL_FROM` | Sender, on a domain verified in Resend (now `CEAZ website <no-reply@moderndigitallabs.co.zw>`) |
-| `NOTIFY_EMAIL` | Inbox told about new applications and messages (default: the site's general email) |
+| `NOTIFY_EMAIL` | Inbox told about new membership applications (default: the site's general email). Leave it empty unless it's a real, working inbox: alerts to an address that doesn't exist bounce |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Search engine ownership codes (optional) |
 
 The dashboard needs a server (Vercel or Node). A static export (`NEXT_OUTPUT=export`) has no dashboard.

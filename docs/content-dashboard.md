@@ -161,7 +161,7 @@ the website and dashboard need:
 | Email | Sent by | To |
 |---|---|---|
 | Dashboard invitation, password reset link | Supabase, through Resend SMTP | The staff member |
-| New membership application, new contact message (summary and a dashboard link only) | The website (`lib/email.ts`) | CEAZ's inbox (`NOTIFY_EMAIL`, default the general email) |
+| New membership application (summary and a dashboard link only). Contact-page enquiries send no email: they show in the dashboard under Messages | The website (`lib/email.ts`) | CEAZ's inbox (`NOTIFY_EMAIL`, default the general email) |
 | "A change to your account" (role, access, temporary password, signed out, two-step reset) | The website (`lib/email.ts`) | The staff member affected |
 
 Set it up once:
