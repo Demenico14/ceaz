@@ -11,6 +11,7 @@ import { Callout, StatusPill, buttonClass, shortDate } from "./ui"
 import { EditorBar, ResultBanner } from "./result-banner"
 import { ArrowSquareOut, CaretRight, CircleNotch, Lock, PaperPlaneTilt, Trash } from "./icons"
 import { confirmAction } from "./safety"
+import { NewsEmailControl } from "./news-email-prompt"
 
 type Value = string | boolean | string[]
 type Values = Record<string, Value>
@@ -66,6 +67,19 @@ export function EntryEditor({
   const [editSlug, setEditSlug] = useState(false)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
+  // News: bumps after each publish, so the "Email this story to subscribers?" question opens.
+  // A brand-new story published in one go arrives here with ?email=ask.
+  const [askEmail, setAskEmail] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("email") === "ask" ? 1 : 0,
+  )
+  useEffect(() => {
+    if (!askEmail) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.has("email")) {
+      url.searchParams.delete("email")
+      window.history.replaceState(window.history.state, "", url)
+    }
+  }, [askEmail])
   const summaryRef = useRef<HTMLDivElement>(null)
 
   const id = (initial?.id as string | undefined) ?? null
@@ -102,7 +116,8 @@ export function EntryEditor({
         setValues(next)
         setSaved(next)
         if (intent !== "save") setStatus(intent === "publish" ? "published" : "draft")
-        if (!id && r.id) router.replace(`/admin/${c.key}/${r.id}`)
+        if (intent === "publish" && c.key === "news" && id) setAskEmail((n) => n + 1)
+        if (!id && r.id) router.replace(`/admin/${c.key}/${r.id}${intent === "publish" && c.key === "news" ? "?email=ask" : ""}`)
         else router.refresh()
       } else {
         // Take the reader to the problem.
@@ -184,6 +199,7 @@ export function EntryEditor({
             <ArrowSquareOut className="h-4 w-4" aria-hidden /> View<span className="sr-only"> on the website (opens in a new tab)</span>
           </a>
         )}
+        {isAdmin && c.key === "news" && id && <NewsEmailControl newsId={id} live={isLive} askSignal={askEmail} onResult={setResult} />}
         {isAdmin && isLive && (
           <button type="button" disabled={pending} onClick={() => run("unpublish")} className={buttonClass("quiet")}>
             Unpublish

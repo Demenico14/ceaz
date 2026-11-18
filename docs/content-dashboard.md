@@ -188,6 +188,26 @@ Set it up once:
 Without `RESEND_API_KEY` nothing is sent and nothing breaks: new applications
 and messages still show in the dashboard under the bell.
 
+### News emails to subscribers
+
+People join the news list by ticking **"Send me CEAZ news and wage alerts"**
+(optional, unticked) on the membership application or the contact form. The
+database adds them to `news_subscribers` automatically (migration 27).
+
+- **After an admin publishes a news story**, the dashboard asks *"Email this
+  story to subscribers?"* with **Send to N subscribers** or **Not now**. Not now
+  leaves an **Email subscribers** button in the story's top bar. Each story is
+  emailed once; the bar then shows "Emailed to N".
+- The email (`lib/news-email.ts`) has the story's photo, headline, summary and a
+  link, plus up to three recent stories. Use a **landscape** photo.
+- **Unsubscribe:** every email has a personal link to `/unsubscribe`, which asks
+  once and then stops the emails. Gmail and Outlook also show their own
+  Unsubscribe button (one-click, via `/api/unsubscribe`).
+- **Who's on the list:** Settings → **News subscribers** (admins only).
+- **Limits:** Resend's free plan sends 100 emails a day, shared with
+  invitations and password resets. Past that, move to Resend's paid plan.
+  Sample stories can't be emailed.
+
 ### 3. The first admin
 
 Only invited accounts get dashboard access. To create the very first admin,

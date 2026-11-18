@@ -9,6 +9,7 @@ import { TourAgainButton } from "@/components/admin/tour-again"
 import { SettingsGroup, type SettingsRow as Row } from "@/components/admin/settings-group"
 import {
   ClockCounterClockwise,
+  EnvelopeSimple,
   Phone,
   Scales,
   ShieldCheck,
@@ -29,13 +30,16 @@ export default async function SettingsPage() {
   const isAdmin = staff.isAdmin
   const supabase = await staffClient()
 
-  const [contact, { data: legal }, people, lastChange] = await Promise.all([
+  const [contact, { data: legal }, people, lastChange, subscribers] = await Promise.all([
     loadSetting("contact"),
     supabase.from("legal_pages").select("slug, is_draft"),
     isAdmin ? supabase.from("profiles").select("role, revoked") : Promise.resolve({ data: null }),
     isAdmin
       ? supabase.from("audit_log").select("at, actor_name").order("at", { ascending: false }).limit(1).maybeSingle()
       : Promise.resolve({ data: null }),
+    isAdmin
+      ? supabase.from("news_subscribers").select("id", { count: "exact", head: true }).is("unsubscribed_at", null)
+      : Promise.resolve({ count: null }),
   ])
 
   const missing = [!contact.dpo.name && "Data Protection Officer", !contact.potrazLicence && "POTRAZ licence"].filter(Boolean) as string[]
@@ -71,6 +75,12 @@ export default async function SettingsPage() {
           attention: admins < 2 ? "Add a second admin" : undefined,
         },
         {
+          href: "/admin/subscribers",
+          label: "News subscribers",
+          Icon: EnvelopeSimple,
+          summary: `${subscribers.count ?? 0} ${subscribers.count === 1 ? "person gets" : "people get"} news emails`,
+        },
+        {
           href: "/admin/activity",
           label: "Audit log",
           Icon: ClockCounterClockwise,
@@ -98,7 +108,7 @@ export default async function SettingsPage() {
             <p className="flex flex-wrap items-center gap-2">
               <span className="text-[17px] font-semibold">{staff.name}</span>
               <span className={cn("rounded px-1.5 text-xs font-medium leading-5", isAdmin ? "bg-ws-select text-primary" : "bg-ws-draft text-ws-draft-ink")}>
-                {isAdmin ? "Admin" : "Editor"}
+                {staff.isSuperAdmin ? "Super admin" : isAdmin ? "Admin" : "Editor"}
               </span>
             </p>
             <p className="truncate text-[15px] text-ws-muted">{staff.email}</p>

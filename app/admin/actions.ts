@@ -958,6 +958,64 @@ export async function signOutEverywhere(id: string): Promise<ActionResult> {
   return { ok: true, message: `${t.target.name} has been signed out on every device. They can sign in again with their password and code.` }
 }
 
+/* ------------------------------------------------------------ news emails to subscribers */
+
+export type NewsEmailInfo = { subscribers: number; emailedAt: string | null; emailedCount: number | null; canSend: boolean; reason?: string }
+
+/** For the "Email this story to subscribers?" question after publishing. */
+export async function newsEmailInfo(newsId: string): Promise<NewsEmailInfo | null> {
+  const staff = await getStaff()
+  if (!staff?.verified || !staff.isAdmin) return null
+  const supabase = await staffClient()
+  const { data: story } = await supabase.from("news").select("status, is_sample, emailed_at, emailed_count").eq("id", newsId).maybeSingle()
+  if (!story) return null
+  const { count } = await supabase.from("news_subscribers").select("id", { count: "exact", head: true }).is("unsubscribed_at", null)
+  const { emailConfigured } = await import("@/lib/email")
+  const reason = !emailConfigured()
+    ? "Email isn't set up on the server yet."
+    : story.is_sample
+      ? "Sample stories can't be emailed."
+      : story.status !== "published"
+        ? "Publish it first."
+        : story.emailed_at
+          ? "Already emailed."
+          : !count
+            ? "Nobody has signed up for news emails yet."
+            : undefined
+  return { subscribers: count ?? 0, emailedAt: story.emailed_at, emailedCount: story.emailed_count, canSend: !reason, reason }
+}
+
+/** Emails a published story to everyone on the news list, once. Admins only. */
+export async function emailNewsToSubscribers(newsId: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (!staff.isAdmin) return ADMINS_ONLY
+  const { rateLimit } = await import("@/lib/rate-limit")
+  if (!rateLimit(`news-email:${staff.id}`, 5, 10 * 60_000).ok) return { ok: false, error: "Too many sends just now. Wait a few minutes." }
+  const { sendNewsToSubscribers } = await import("@/lib/news-mailer")
+  const r = await sendNewsToSubscribers(newsId, staff.id)
+  if (!r.ok) return { ok: false, error: r.error }
+  const s = await service("Audit")
+  if (!("error" in s)) {
+    const { data } = await s.client.from("news").select("title").eq("id", newsId).maybeSingle()
+    await s.client.from("audit_log").insert({
+      actor: staff.id,
+      actor_name: staff.name,
+      action: `emailed ${r.sent} ${r.sent === 1 ? "subscriber" : "subscribers"} about`,
+      table_name: "news",
+      row_id: newsId,
+      label: data?.title ?? "",
+    })
+  }
+  revalidatePath(`/admin/news/${newsId}`)
+  return {
+    ok: true,
+    message: r.failed
+      ? `Emailed to ${r.sent} subscribers. ${r.failed} couldn't be sent (Resend's daily limit may have been reached).`
+      : `Emailed to ${r.sent} ${r.sent === 1 ? "subscriber" : "subscribers"}.`,
+  }
+}
+
 /* ------------------------------------------------------------ membership applications */
 
 const applicationUpdate = z.object({
