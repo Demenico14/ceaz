@@ -25,7 +25,7 @@ export function LinkCard({
   const inner = (
     <>
       {Icon && (
-        <span className="mb-5 grid h-11 w-11 place-items-center rounded-md bg-tint text-primary">
+        <span className="row-span-2 grid h-11 w-11 place-items-center rounded-md bg-tint text-primary sm:mb-5">
           <Icon aria-hidden className="h-6 w-6" />
         </span>
       )}
@@ -39,7 +39,12 @@ export function LinkCard({
       {description && <p className="mt-2 leading-relaxed text-muted-foreground">{description}</p>}
     </>
   )
-  const cls = cn("card-link group flex h-full flex-col p-6 lg:p-7", className)
+  // With an icon, phones get a short row (icon beside the text) so a stack of cards stays scannable.
+  const cls = cn(
+    "card-link group h-full p-6 lg:p-7",
+    Icon ? "grid grid-cols-[2.75rem_1fr] content-start gap-x-4 sm:flex sm:flex-col" : "flex flex-col",
+    className,
+  )
   if (external) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>

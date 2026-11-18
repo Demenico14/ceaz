@@ -22,7 +22,10 @@ export function FacebookLink({ className, withLabel = false }: { className?: str
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("inline-flex items-center gap-2 p-2 transition-opacity hover:opacity-70", className)}
+      className={cn(
+        "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 transition-opacity hover:opacity-70",
+        className,
+      )}
     >
       <Facebook aria-hidden className="h-5 w-5 stroke-[1.5]" />
       <span className={withLabel ? "text-sm" : "sr-only"}>CEAZ on Facebook (opens in a new tab)</span>

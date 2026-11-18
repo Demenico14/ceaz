@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 export async function WageScheduleBanner({ pinned = false }: { pinned?: boolean }) {
   const s = await getCurrentWageSchedule()
   return (
-    <section aria-labelledby="wage-banner-title" className={cn("px-6 lg:px-8", pinned && "relative z-10 -mt-8 lg:-mt-12")}>
+    <section aria-labelledby="wage-banner-title" className={cn("px-6 lg:px-8", pinned ? "relative z-10 -mt-8 lg:-mt-12" : "pt-10 lg:pt-14")}>
       <div
         className={cn(
           "signature-edge mx-auto flex max-w-7xl flex-col gap-4 rounded-lg bg-brand-accent-soft p-5 md:flex-row md:items-center md:justify-between lg:px-7",

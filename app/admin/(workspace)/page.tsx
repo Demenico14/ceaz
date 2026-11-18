@@ -182,7 +182,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <Link
             key={href}
             href={href}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ws-line bg-ws-page px-4 text-[15px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-ws-line-strong hover:bg-ws-side"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ws-line bg-ws-page px-4 text-[15px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-ws-line-strong hover:bg-ws-side active:translate-y-0 active:bg-ws-hover motion-reduce:hover:translate-y-0"
           >
             <Icon className="h-[18px] w-[18px] text-primary" aria-hidden />
             {label}

@@ -145,7 +145,7 @@ export function NotificationBell({ align = "left" }: { align?: "left" | "right" 
             <ul className="max-h-[60vh] divide-y divide-ws-line overflow-y-auto">
               {items.map((n) => (
                 <li key={n.id}>
-                  <Link href={n.href} className={cn("flex gap-3 px-4 py-3 hover:bg-ws-hover", n.unread && "bg-ws-select/50")}>
+                  <Link href={n.href} className={cn("ws-focus-inset flex gap-3 px-4 py-3 hover:bg-ws-hover active:bg-ws-press", n.unread && "bg-ws-select/50")}>
                     <span
                       aria-hidden
                       className={cn(
@@ -171,10 +171,10 @@ export function NotificationBell({ align = "left" }: { align?: "left" | "right" 
             </ul>
           )}
           <div className="flex border-t border-ws-line text-[13px]">
-            <Link href="/admin/applications" className="flex-1 px-4 py-2.5 text-center text-ws-muted hover:bg-ws-hover hover:text-ws-ink">
+            <Link href="/admin/applications" className="ws-focus-inset flex-1 px-4 py-2.5 text-center text-ws-muted hover:bg-ws-hover hover:text-ws-ink">
               Applications
             </Link>
-            <Link href="/admin/messages" className="flex-1 border-l border-ws-line px-4 py-2.5 text-center text-ws-muted hover:bg-ws-hover hover:text-ws-ink">
+            <Link href="/admin/messages" className="ws-focus-inset flex-1 border-l border-ws-line px-4 py-2.5 text-center text-ws-muted hover:bg-ws-hover hover:text-ws-ink">
               Messages
             </Link>
           </div>

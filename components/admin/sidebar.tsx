@@ -188,12 +188,12 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
         // Closed on a phone: off-screen AND out of the tab order and accessibility tree.
         inert={(!wide && !open) || collapsed}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-ws-side px-2.5 py-3 transition-transform duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:translate-x-0",
           collapsed && "lg:hidden",
           open ? "translate-x-0 shadow-[0_8px_32px_rgb(0_0_0/0.16)]" : "-translate-x-full",
         )}
       >
-        <div className="mb-3 flex items-center gap-2.5 px-2 py-1.5">
+        <div className="mb-2 flex items-center gap-2.5 px-2 py-1.5">
           <Image src="/brand/ceaz-mark.png" alt="" width={28} height={28} className="rounded" />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-[15px] font-semibold">CEAZ</p>
@@ -224,8 +224,9 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
           </button>
         </div>
 
-        {/* Only the menu scrolls, so the bell's panel can open over the page. */}
-        <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5 pb-3">
+        {/* Only the menu scrolls, so the bell's panel can open over the page.
+            The top padding leaves room for the first item's focus ring. */}
+        <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto px-2.5 pb-3 pt-1">
         <ul className="space-y-0.5">
           <li>
             <NavLink href="/admin" exact onNavigate={close}>
@@ -239,7 +240,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
                 close()
                 openSearch()
               }}
-              className="flex min-h-9 pointer-coarse:min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover"
+              className="flex min-h-9 pointer-coarse:min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover active:bg-ws-press"
             >
               <MagnifyingGlass className={icon} aria-hidden /> Search
               <span className="ml-auto hidden lg:inline" aria-hidden>
@@ -306,7 +307,7 @@ export function Sidebar({ staff, newApplications, newMessages }: { staff: Staff;
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-9 pointer-coarse:min-h-11 items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover"
+            className="flex min-h-9 pointer-coarse:min-h-11 items-center gap-2.5 rounded-md px-2.5 text-[15px] text-ws-ink/85 hover:bg-ws-hover active:bg-ws-press"
           >
             <ArrowSquareOut className={icon} aria-hidden /> View the website
             <span className="sr-only"> (opens in a new tab)</span>

@@ -119,7 +119,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending<ConfirmOptions, b
             <button
               type="button"
               onClick={() => onDone(true)}
-              className={buttonClass("primary", danger ? "bg-ws-danger hover:bg-ws-danger-hover" : undefined)}
+              className={buttonClass(danger ? "destructive" : "primary")}
             >
               {o.action}
             </button>

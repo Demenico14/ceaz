@@ -101,7 +101,8 @@ export function DataTable({
         </thead>
         <tbody className="divide-y divide-ws-line">
           {rows.map((r) => (
-            <tr key={r.id} className="group relative hover:bg-ws-hover">
+            // The row lights up for the keyboard too, not just the pointer, since its link covers it all.
+            <tr key={r.id} className="group relative hover:bg-ws-hover active:bg-ws-press has-[a:focus-visible]:bg-ws-hover">
               {columns.map((c, i) => (
                 <td key={c.key} className={cn("px-2.5 py-2.5 align-middle", c.align === "right" && "text-right", c.className)}>
                   {i === 0 ? (

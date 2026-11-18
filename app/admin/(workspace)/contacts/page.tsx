@@ -228,7 +228,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
                           <Link href={s.href} className="flex items-center gap-3 px-3 py-2.5 hover:bg-ws-hover">
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-[14px] font-medium">{s.title}</span>
-                              <span className="block text-[12px] text-ws-muted">
+                              <span className="block text-[13px] text-ws-muted">
                                 {shortDate(s.at)} · {s.detail}
                               </span>
                             </span>

@@ -49,7 +49,7 @@ export default async function WhoIsCoveredPage() {
                   {c.examples.length > 0 && (
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {c.examples.map((e) => (
-                        <li key={e} className="rounded-lg bg-card shadow-card px-3 py-1 text-sm">
+                        <li key={e} className="rounded-md border border-border bg-card px-3 py-1 text-sm">
                           {e}
                         </li>
                       ))}

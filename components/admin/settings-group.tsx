@@ -22,8 +22,11 @@ export function SettingsGroup({ title, rows }: { title: string; rows: SettingsRo
       </h2>
       <ul className="divide-y divide-ws-line overflow-hidden rounded-xl border border-ws-line">
         {rows.map(({ href, label, Icon, summary, attention, readOnly }) => (
-          <li key={href}>
-            <Link href={href} className="group flex min-h-[68px] items-center gap-4 px-4 py-3 transition-colors hover:bg-ws-hover sm:px-5">
+          <li key={href} className="first:*:rounded-t-[11px] last:*:rounded-b-[11px]">
+            <Link
+              href={href}
+              className="ws-focus-inset group flex min-h-[68px] items-center gap-4 px-4 py-3 transition-colors hover:bg-ws-hover active:bg-ws-press sm:px-5"
+            >
               <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ws-side text-ws-muted transition-colors group-hover:text-primary">
                 <Icon className="h-5 w-5" />
               </span>

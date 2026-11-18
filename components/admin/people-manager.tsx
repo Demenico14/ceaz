@@ -107,8 +107,9 @@ export function PeopleManager({
     <>
       {result && <Banner kind={result.ok ? "ok" : "error"}>{result.ok ? result.message : result.error}</Banner>}
 
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 border-b border-ws-line">
-        <div className="-mb-px flex gap-1 overflow-x-auto" role="group" aria-label="Show">
+      {/* Same filter look as every other list's toolbar. */}
+      <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-ws-line pb-3">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Show">
           {tabs.map((t) =>
             t.key !== "all" && t.key !== "active" && counts[t.key] === 0 ? null : (
               <button
@@ -116,10 +117,7 @@ export function PeopleManager({
                 type="button"
                 aria-pressed={filter === t.key}
                 onClick={() => setFilter(t.key)}
-                className={cn(
-                  "inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-sm transition-colors",
-                  filter === t.key ? "border-ws-ink font-medium text-ws-ink" : "border-transparent text-ws-muted hover:text-ws-ink",
-                )}
+                className={buttonClass("quiet", cn("whitespace-nowrap", filter === t.key ? "bg-ws-hover font-semibold" : "text-ws-muted"))}
               >
                 {t.label}
                 <span className="text-ws-muted tabular-nums">{counts[t.key]}</span>
@@ -132,7 +130,7 @@ export function PeopleManager({
           onClick={() => setAdding((a) => !a)}
           aria-expanded={adding}
           aria-controls="add-people"
-          className={buttonClass("primary", "mb-2")}
+          className={buttonClass("primary", "ml-auto")}
         >
           <UserPlus className="h-4 w-4" aria-hidden /> Add people
         </button>

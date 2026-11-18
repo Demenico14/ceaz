@@ -15,7 +15,7 @@ export function WageTable({ schedule }: { schedule: WageSchedule }) {
     : `from ${formatDate(schedule.effectiveFrom)}`
 
   return (
-    <div className={cn("border bg-card", superseded ? "border-dashed border-muted-foreground/50" : "border-border")}>
+    <div className={cn("overflow-hidden rounded-lg border bg-card", superseded ? "border-dashed border-muted-foreground/50" : "border-border")}>
       <div className="flex flex-col gap-3 border-b border-border p-6 lg:flex-row lg:items-start lg:justify-between lg:p-8">
         <div>
           <div className="mb-3 flex flex-wrap gap-2">

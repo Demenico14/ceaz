@@ -1,5 +1,6 @@
 import { photos } from "@/content/images"
 import Link from "next/link"
+import { isPlaceholder } from "@/content/placeholder"
 import { applicationSteps, benefits, feesNote, joiningRules, membershipIntro } from "@/content/membership"
 import { getMembershipCategories } from "@/content/membership-fees"
 import { pageMetadata } from "@/lib/seo"
@@ -97,17 +98,17 @@ export default async function MembershipPage() {
                     </li>
                   ))}
                 </ul>
-                <dl className="mt-auto space-y-2 border-t border-border pt-6 text-sm">
+                <dl className="mt-auto space-y-3 border-t border-border pt-6">
                   <div>
-                    <dt className="mb-1 text-sm text-muted-foreground">Annual fee (USD)</dt>
-                    <dd>
+                    <dt className="mb-0.5 text-sm text-muted-foreground">Annual fee (USD)</dt>
+                    <dd className={isPlaceholder(c.feeUsd) ? "text-sm" : "text-2xl font-semibold tabular-nums"}>
                       <Text value={c.feeUsd} />
                     </dd>
                   </div>
                   {c.feeZig && (
                     <div>
-                      <dt className="mb-1 text-sm text-muted-foreground">Annual fee (ZiG)</dt>
-                      <dd>
+                      <dt className="mb-0.5 text-sm text-muted-foreground">Annual fee (ZiG)</dt>
+                      <dd className={isPlaceholder(c.feeZig) ? "text-sm" : "text-lg font-semibold tabular-nums"}>
                         <Text value={c.feeZig} />
                       </dd>
                     </div>
@@ -144,7 +145,7 @@ export default async function MembershipPage() {
             <SectionHeading id="apply-title" title="Membership application" className="lg:mb-10" />
             <MembershipForm accountsEmail={contact.emails.accounts} />
           </div>
-          <aside className="h-fit space-y-6 border border-border bg-muted p-6 lg:sticky lg:top-28 lg:p-8">
+          <aside className="h-fit space-y-6 rounded-lg border border-border bg-muted p-6 lg:sticky lg:top-28 lg:p-8">
             <h3 className="font-semibold text-xl">Before you start</h3>
             <ul className="space-y-3 text-sm leading-relaxed">
               <li>You will need your company details, number of employees and a contact person.</li>

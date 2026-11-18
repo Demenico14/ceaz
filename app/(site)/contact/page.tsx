@@ -40,37 +40,46 @@ export default async function ContactPage() {
               <h2 className="mb-6 text-xl font-semibold">CEAZ contacts</h2>
               <ul className="space-y-5">
                 <li className="flex gap-4">
-                  <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <Mail aria-hidden className="mt-3 h-5 w-5 shrink-0 text-muted-foreground" />
                   <div>
-                    <a href={`mailto:${contact.emails.general}`} className="text-primary underline underline-offset-4">
+                    <a
+                      href={`mailto:${contact.emails.general}`}
+                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:no-underline"
+                    >
                       {contact.emails.general}
                     </a>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="-mt-1 text-sm text-muted-foreground">
                       {contact.emails.accounts === contact.emails.general ? "All enquiries, including membership and fees" : "General enquiries"}
                     </p>
                   </div>
                 </li>
                 {contact.emails.accounts !== contact.emails.general && (
                 <li className="flex gap-4">
-                  <Mail aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                  <Mail aria-hidden className="mt-3 h-5 w-5 shrink-0 text-muted-foreground" />
                   <div>
                     <a
                       href={`mailto:${contact.emails.accounts}`}
-                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:no-underline"
                     >
                       {contact.emails.accounts}
                     </a>
-                    <p className="text-sm text-muted-foreground">Membership and fees</p>
+                    <p className="-mt-1 text-sm text-muted-foreground">Membership and fees</p>
                   </div>
                 </li>
                 )}
                 {contact.phones.map((p) => (
                   <li key={p} className="flex gap-4">
-                    <Phone aria-hidden className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" />
+                    <Phone
+                      aria-hidden
+                      className={`${p.startsWith("[") ? "mt-1" : "mt-3"} h-5 w-5 shrink-0 text-muted-foreground`}
+                    />
                     {p.startsWith("[") ? (
                       <Text value={p} />
                     ) : (
-                      <a href={telHref(p)} className="text-primary underline underline-offset-4">
+                      <a
+                        href={telHref(p)}
+                        className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:no-underline"
+                      >
                         {p}
                       </a>
                     )}
@@ -103,15 +112,15 @@ export default async function ContactPage() {
               <MapEmbed
                 src={contact.mapEmbedUrl}
                 address={[...contact.address.lines, contact.address.city].join(", ")}
-                className="aspect-[4/3] w-full overflow-hidden border border-border bg-muted"
+                className="aspect-[4/3] w-full overflow-hidden rounded-lg border border-border bg-muted"
               />
             ) : (
-              <div className="grid aspect-[4/3] w-full place-items-center border border-border bg-muted p-6 text-center text-sm">
+              <div className="grid aspect-[4/3] w-full place-items-center rounded-lg border border-border bg-muted p-6 text-center text-sm">
                 <Text value="[CEAZ to supply: office location for the map]" />
               </div>
             )}
 
-            <div className="border-2 border-border p-6">
+            <div className="rounded-lg border border-border bg-card p-6">
               <h2 className="mb-1 font-semibold text-xl">{necCatering.shortName} contacts</h2>
               <p className="mb-5 text-sm text-muted-foreground">
                 The NEC is a separate body. Contact it directly for registration, cases, levies and official circulars.
@@ -122,11 +131,17 @@ export default async function ContactPage() {
                   {necCatering.address}
                 </li>
                 <li className="flex gap-3">
-                  <Phone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                  {necCatering.phones.join(" / ")}
+                  <Phone aria-hidden className="mt-3.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="flex flex-wrap gap-x-4">
+                    {necCatering.phones.map((n) => (
+                      <a key={n} href={telHref(n)} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                        {n}
+                      </a>
+                    ))}
+                  </span>
                 </li>
                 <li className="flex gap-3">
-                  <Mail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <Mail aria-hidden className="mt-3.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <a
                     href={`mailto:${necCatering.email}`}
                     className="inline-flex min-h-11 items-center underline underline-offset-4"

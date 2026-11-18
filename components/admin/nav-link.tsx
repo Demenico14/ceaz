@@ -29,7 +29,7 @@ export function NavLink({
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex min-h-9 pointer-coarse:min-h-11 items-center gap-2.5 rounded-md px-2.5 text-[15px] transition-colors",
-        current ? "bg-ws-select font-semibold text-ws-ink" : "text-ws-ink/85 hover:bg-ws-hover",
+        current ? "bg-ws-select font-semibold text-ws-ink" : "text-ws-ink/85 hover:bg-ws-hover active:bg-ws-press",
       )}
     >
       {children}

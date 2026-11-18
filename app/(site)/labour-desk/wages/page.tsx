@@ -55,12 +55,12 @@ export default async function WagesPage() {
             {circulars.length > 0 && (
               <div className="mb-8">
                 <h4 className="mb-3 text-base font-semibold">Latest NEC circulars</h4>
-                <ul className="space-y-2">
+                <ul>
                   {circulars.map((c) => (
                     <li key={c.slug}>
                       <Link
                         href={`/labour-desk/cba-library/${c.slug}`}
-                        className="text-primary underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 hover:no-underline"
                       >
                         {c.title}
                       </Link>

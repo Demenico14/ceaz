@@ -4,12 +4,18 @@ import { FavouriteButton } from "./favourite-button"
 
 /** Shared dashboard pieces: buttons, status pills, page headings, empty states. */
 
+/*
+ * Each kind has a hover, a pressed state (so a tap on a phone, where there is
+ * no hover, still shows it landed) and no hover change while disabled.
+ */
 export const button = {
   base: "inline-flex min-h-9 pointer-coarse:min-h-11 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-  primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-  quiet: "text-ws-ink hover:bg-ws-hover",
-  outline: "border border-ws-line bg-ws-page text-ws-ink hover:bg-ws-hover",
-  danger: "text-ws-danger hover:bg-ws-danger-soft",
+  primary: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-hover disabled:hover:bg-primary",
+  quiet: "text-ws-ink hover:bg-ws-hover active:bg-ws-press disabled:hover:bg-transparent",
+  outline: "border border-ws-line bg-ws-page text-ws-ink hover:bg-ws-hover active:bg-ws-press disabled:hover:bg-ws-page",
+  danger: "text-ws-danger hover:bg-ws-danger-soft active:bg-ws-danger-soft disabled:hover:bg-transparent",
+  /** Solid red, for the final button of an "Are you sure?" that can't be undone. */
+  destructive: "bg-ws-danger text-white hover:bg-ws-danger-hover active:bg-ws-danger-hover disabled:hover:bg-ws-danger",
 }
 
 export function buttonClass(kind: keyof Omit<typeof button, "base"> = "outline", className?: string) {
@@ -53,7 +59,7 @@ export function WorkspaceHeader({
       <div className="min-w-0">
         {icon && <div className="mb-3 text-ws-muted">{icon}</div>}
         <div className="flex items-center gap-1">
-          <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ws-ink">{title}</h1>
+          <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.015em] text-ws-ink">{title}</h1>
           <FavouriteButton className="mt-1" />
         </div>
         {description && <p className="mt-2 max-w-[62ch] text-[15px] text-ws-muted">{description}</p>}

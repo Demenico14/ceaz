@@ -83,7 +83,7 @@ export function PageHero({
           <Photo
             photo={photo}
             priority
-            className="aspect-[4/3] w-full shadow-raised lg:aspect-[5/4]"
+            className="aspect-[16/9] w-full shadow-raised sm:aspect-[4/3] lg:aspect-[5/4]"
             sizes="(max-width: 1024px) 100vw, 45vw"
           />
         )}

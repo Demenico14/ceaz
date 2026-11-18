@@ -118,6 +118,7 @@ export default function AboutPage() {
         <SectionHeading
           id="nec-role"
           title="Two parties, one industry agreement"
+          className="mb-0 lg:mb-0"
           intro={
             <p>
               The National Employment Council for the Catering Industry brings together CEAZ for employers and the{" "}

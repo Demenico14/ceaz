@@ -194,7 +194,7 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
           aria-autocomplete="list"
           aria-label="Search or jump to"
           placeholder="Search documents, stories, people… (a title, name, S.I. number or reference)"
-          className="h-14 w-full bg-transparent text-[17px] placeholder:text-ws-muted focus:outline-none"
+          className="ws-focus-none h-14 w-full bg-transparent text-[17px] placeholder:text-ws-muted focus:outline-none"
         />
       </div>
 
