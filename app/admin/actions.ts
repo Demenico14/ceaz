@@ -760,6 +760,16 @@ async function logAccount(client: SupabaseClient, staff: Staff, action: string, 
   })
 }
 
+/** Emails the person that someone else changed their account (when email is set up). */
+async function tellThem(staff: Staff, id: string, what: string) {
+  const { emailConfigured, notifyAccountChange } = await import("@/lib/email")
+  if (!emailConfigured()) return
+  const s = await service("Email")
+  if ("error" in s) return
+  const { data } = await s.client.auth.admin.getUserById(id)
+  notifyAccountChange(data.user?.email, staff.name, what)
+}
+
 /** The live website's address, for links in emails (never built from what the browser sends in production). */
 async function siteUrl() {
   const { headers } = await import("next/headers")
@@ -820,6 +830,7 @@ export async function setStaffRole(id: string, role: StaffRole): Promise<ActionR
   const { error } = await supabase.from("profiles").update({ role }).eq("id", id)
   if (error) return { ok: false, error: explain(error) }
   revalidatePath("/admin/people")
+  await tellThem(staff, id, `changed your dashboard role to ${roleNames[role]}`)
   return { ok: true, message: `Now ${roleNames[role]}.` }
 }
 
@@ -862,6 +873,7 @@ export async function setStaffAccess(id: string, revoked: boolean): Promise<Acti
     if (!("error" in s)) await s.client.rpc("end_all_sessions", { target: id })
   }
   revalidatePath("/admin/people")
+  await tellThem(staff, id, revoked ? "turned off your access to the CEAZ dashboard" : "restored your access to the CEAZ dashboard")
   const who = data.full_name || "They"
   return {
     ok: true,
@@ -922,6 +934,7 @@ export async function setTemporaryPassword(id: string, password: string): Promis
   await s.client.from("profiles").update({ must_change_password: true }).eq("id", id)
   await s.client.rpc("end_all_sessions", { target: id })
   await logAccount(s.client, staff, "set a temporary password for", t.target)
+  await tellThem(staff, id, "set a temporary password on your account and signed you out everywhere. You'll choose your own password when you next sign in")
   revalidatePath("/admin/people")
   return {
     ok: true,
@@ -941,6 +954,7 @@ export async function signOutEverywhere(id: string): Promise<ActionResult> {
   const { error } = await s.client.rpc("end_all_sessions", { target: id })
   if (error) return { ok: false, error: `Could not sign them out: ${error.message}` }
   await logAccount(s.client, staff, "signed out everywhere", t.target)
+  await tellThem(staff, id, "signed you out of the CEAZ dashboard on every device")
   return { ok: true, message: `${t.target.name} has been signed out on every device. They can sign in again with their password and code.` }
 }
 
@@ -994,6 +1008,7 @@ export async function resetTwoFactor(userId: string): Promise<ActionResult> {
   }
   // Deleting a verified factor also ends their sessions (Supabase), so they sign in again.
   await logAccount(s.client, staff, "reset two-step sign-in for", t.target)
+  await tellThem(staff, userId, "reset your two-step sign-in. You'll set up your authenticator app again when you next sign in")
   revalidatePath("/admin/people")
   return { ok: true, message: "Two-step sign-in reset. They'll set up their app again next time they sign in." }
 }

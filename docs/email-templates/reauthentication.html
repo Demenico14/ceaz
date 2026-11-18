@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Your CEAZ dashboard confirmation code</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f5f3ef;-webkit-text-size-adjust:100%;">
+    <!-- Preview text shown in the inbox list -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f5f3ef;">
+      Your code to confirm a change on the CEAZ dashboard. It expires in a few minutes.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f3ef;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+            <!-- Header -->
+            <tr>
+              <td style="background-color:#5f0403;border-radius:14px 14px 0 0;padding:26px 32px;">
+                <img src="{{ .SiteURL }}/brand/ceaz-logo-white.png" width="140" height="43" alt="CEAZ" style="display:block;border:0;outline:none;text-decoration:none;height:auto;max-width:140px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;" />
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="background-color:#ffffff;padding:36px 32px 8px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;color:#2c2b29;">
+                <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700;color:#2c2b29;">
+                  Confirm it&rsquo;s you
+                </h1>
+                <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">
+                  You&rsquo;re making a sensitive change on the CEAZ dashboard. Type this code on the dashboard to confirm it&rsquo;s you.
+                </p>
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f5f2;border-radius:10px;margin:0 0 24px;">
+                  <tr>
+                    <td align="center" style="padding:22px 22px 20px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;">
+                      <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#2c2b29;">Your confirmation code</p>
+                      <p style="margin:0;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:0.18em;color:#5f0403;">{{ .Token }}</p>
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#686660;">
+                  The code works once and expires in a few minutes. Never share it: nobody from CEAZ will ask you for it.
+                </p>
+                <p style="margin:0 0 28px;"></p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="background-color:#ffffff;border-top:1px solid #ebe9e5;border-radius:0 0 14px 14px;padding:20px 32px 28px;font-family:Figtree,'Segoe UI',Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#686660;">
+                Didn&rsquo;t do anything on the dashboard just now? Ignore this email, change your password, and tell a CEAZ super admin.<br />
+                Catering Employers&rsquo; Association of Zimbabwe &middot; Paternoster Court, Office 1, 157 Josiah Chinamano Avenue, Harare
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 import "server-only"
-import type { ContactMessage } from "@/lib/schemas/contact"
+import { contactSubjects, type ContactMessage } from "@/lib/schemas/contact"
 import { supabaseConfigured } from "@/lib/supabase/env"
 import type { AdapterResult } from "./membership"
 
@@ -28,7 +28,7 @@ export async function submitContactMessage(message: ContactMessage): Promise<Ada
   }
 
   const { serviceClient } = await import("@/lib/supabase/service")
-  const { error } = await serviceClient()
+  const { data, error } = await serviceClient()
     .from("contact_messages")
     .insert({
       reference,
@@ -39,6 +39,22 @@ export async function submitContactMessage(message: ContactMessage): Promise<Ada
       subject: message.subject,
       message: message.message,
     })
+    .select("id")
+    .single()
   if (error) return { ok: false, error: error.message }
+
+  // Tell CEAZ's inbox. Only who and the subject: Labour Desk messages can be
+  // sensitive, so the message itself is read in the dashboard, behind sign-in.
+  const { sendEmailLater, notifyInbox, dashboardLink } = await import("@/lib/email")
+  const topic = contactSubjects.find((s) => s.value === message.subject)?.label ?? "General enquiry"
+  sendEmailLater({
+    to: notifyInbox(),
+    subject: `New message from the website: ${topic}`,
+    paragraphs: [
+      `${message.name}${message.organisation ? ` (${message.organisation})` : ""} sent a message through the Contact page.`,
+      `Reference ${reference}. Open it in the dashboard to read it and reply.`,
+    ],
+    button: { label: "Open the message", href: dashboardLink(`/admin/messages/${data.id}`) },
+  })
   return { ok: true, reference }
 }

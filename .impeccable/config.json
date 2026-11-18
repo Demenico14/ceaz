@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-11-18T07:03:41.089Z",
+        "reason": "Claude: HTML email in lib/email.ts needs an email-safe system font stack; web fonts don't load reliably in Gmail or Outlook"
+      }
+    ]
+  }
+}

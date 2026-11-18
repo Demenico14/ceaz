@@ -33,7 +33,7 @@ export async function submitMembershipApplication(application: MembershipApplica
   }
 
   const { serviceClient } = await import("@/lib/supabase/service")
-  const { error } = await serviceClient()
+  const { data, error } = await serviceClient()
     .from("membership_applications")
     .insert({
       reference,
@@ -52,6 +52,20 @@ export async function submitMembershipApplication(application: MembershipApplica
       heard_about: application.heardAbout ?? null,
       consent_updates: Boolean(application.consentUpdates),
     })
+    .select("id")
+    .single()
   if (error) return { ok: false, error: error.message }
+
+  // Tell CEAZ's inbox (a summary only; the details stay in the dashboard).
+  const { sendEmailLater, notifyInbox, dashboardLink } = await import("@/lib/email")
+  sendEmailLater({
+    to: notifyInbox(),
+    subject: `New membership application: ${application.organisationName}`,
+    paragraphs: [
+      `${application.organisationName} (${application.city}) has applied to join CEAZ. Contact: ${application.contactName}, ${application.jobTitle}.`,
+      `Reference ${reference}. Open it in the dashboard to see the details, set its status and reply.`,
+    ],
+    button: { label: "Open the application", href: dashboardLink(`/admin/applications/${data.id}`) },
+  })
   return { ok: true, reference }
 }

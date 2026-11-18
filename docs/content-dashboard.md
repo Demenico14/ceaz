@@ -141,11 +141,52 @@ In Supabase → Authentication:
    into *Invite user* (subject: "You're invited to the CEAZ dashboard") and
    `docs/email-templates/reset-password.html` into *Reset password* (subject:
    "Reset your CEAZ dashboard password"). They already use the links above.
-4. **SMTP**: Supabase's built-in email sends only a few messages an hour. Before
-   launch, set up custom SMTP (e.g. the CEAZ mail provider) so invitations and
-   resets arrive reliably.
+   The other four, in the same design (the dashboard doesn't use them today,
+   but Supabase can send them):
+   - *Confirm sign up*: `confirm-signup.html`, subject "Confirm your email for the CEAZ dashboard"
+   - *Magic link or OTP*: `magic-link.html`, subject "Your CEAZ dashboard sign-in link"
+   - *Change email address*: `change-email.html`, subject "Confirm your new email for the CEAZ dashboard"
+   - *Reauthentication*: `reauthentication.html`, subject "Your CEAZ dashboard confirmation code"
+4. **SMTP**: Supabase's built-in email sends only a few messages an hour, and
+   only to the project's team. Before launch, send through Resend: see
+   **Email (Resend)** below.
 5. **Password security**: turn on leaked-password protection if the plan allows
    (flagged by Supabase's security advisor).
+
+### Email (Resend)
+
+One free Resend account (resend.com, 3,000 emails a month) sends every email
+the website and dashboard need:
+
+| Email | Sent by | To |
+|---|---|---|
+| Dashboard invitation, password reset link | Supabase, through Resend SMTP | The staff member |
+| New membership application, new contact message (summary and a dashboard link only) | The website (`lib/email.ts`) | CEAZ's inbox (`NOTIFY_EMAIL`, default the general email) |
+| "A change to your account" (role, access, temporary password, signed out, two-step reset) | The website (`lib/email.ts`) | The staff member affected |
+
+Set it up once:
+
+1. **Create the account** at resend.com (a CEAZ person signs up; use the
+   shared CEAZ email so it doesn't depend on one person).
+2. **Verify the domain**: Resend → Domains → Add `ceaz.co.zw`. Resend shows a
+   few DNS records (a DKIM TXT record, and an MX and SPF TXT record for its
+   sending subdomain). Add them exactly at Webdev, where the domain's DNS is
+   managed, then press Verify. Allow up to a few hours.
+3. **Make an API key**: Resend → API Keys → Create, with "Sending access"
+   only, for `ceaz.co.zw`.
+4. **The website**: in Vercel → Project → Settings → Environment Variables (and
+   `.env.local` for local work), set `RESEND_API_KEY`, `EMAIL_FROM`
+   (`CEAZ website <no-reply@ceaz.co.zw>`) and, if alerts should go somewhere
+   other than the general email, `NOTIFY_EMAIL`. Redeploy.
+5. **Supabase**: Authentication → Emails → SMTP Settings → enable custom SMTP:
+   host `smtp.resend.com`, port `465`, username `resend`, password = the API
+   key, sender email `no-reply@ceaz.co.zw`, sender name `CEAZ dashboard`.
+   Then Authentication → Rate Limits: raise "emails per hour" (e.g. 30).
+6. **Test**: invite yourself from People, send a contact message from the
+   website, and check both arrive (look in spam the first time).
+
+Without `RESEND_API_KEY` nothing is sent and nothing breaks: new applications
+and messages still show in the dashboard under the bell.
 
 ### 3. The first admin
 
