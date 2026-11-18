@@ -58,7 +58,13 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
   const parsed = email.safeParse(form.get("email"))
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   if (!rateLimit(`reset:${await clientIp()}`, 5, 60 * 60_000).ok) return { sent: true }
-  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? ""
+  // The link's address comes from the site's own setting, never from the request (a forged
+  // Origin header could otherwise point reset links elsewhere). Local copies use their own host.
+  const h = await headers()
+  const origin = (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NODE_ENV === "production" ? "" : `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3000"}`)
+  ).replace(/\/$/, "")
   const supabase = await staffClient()
   // Same answer whether or not the address has an account, so nobody can probe for staff emails.
   await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${origin}/admin/auth/confirm?next=/admin/set-password` })
@@ -89,8 +95,12 @@ export async function setPassword(_: AuthState, form: FormData): Promise<AuthSta
     }
     return { error: `Could not set the password: ${error.message}` }
   }
-  // Clears "choose a new password" after a temporary one from a super admin.
-  await supabase.rpc("password_changed")
+  // Clears "choose a new password" after a temporary one from a super admin. Done by the
+  // server only after the password really changed, so it can't be skipped by calling the API.
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { serviceClient } = await import("@/lib/supabase/service")
+    await serviceClient().from("profiles").update({ must_change_password: false }).eq("id", data.user.id).eq("must_change_password", true)
+  }
   const staff = await getStaff()
   redirect(staff && !staff.hasTwoFactor ? "/admin/two-factor/setup?welcome=1" : "/admin?welcome=1")
 }

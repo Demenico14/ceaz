@@ -57,12 +57,13 @@ export async function submitMembershipApplication(application: MembershipApplica
   if (error) return { ok: false, error: error.message }
 
   // Tell CEAZ's inbox (a summary only; the details stay in the dashboard).
-  const { sendEmailLater, notifyInbox, dashboardLink } = await import("@/lib/email")
-  sendEmailLater({
+  const { sendEmailLater, notifyInbox, dashboardLink, alertsLeftToday } = await import("@/lib/email")
+  const { cleanVisitorText: clean } = await import("@/lib/email-render")
+  if (await alertsLeftToday("membership_applications")) sendEmailLater({
     to: notifyInbox(),
-    subject: `New membership application: ${application.organisationName}`,
+    subject: `New membership application: ${clean(application.organisationName, 60)}`,
     paragraphs: [
-      `${application.organisationName} (${application.city}) has applied to join CEAZ. Contact: ${application.contactName}, ${application.jobTitle}.`,
+      `${clean(application.organisationName)} (${clean(application.city, 40)}) has applied to join CEAZ. Contact: ${clean(application.contactName, 60)}, ${clean(application.jobTitle, 60)}.`,
       `Reference ${reference}. Open it in the dashboard to see the details, set its status and reply.`,
     ],
     button: { label: "Open the application", href: dashboardLink(`/admin/applications/${data.id}`) },

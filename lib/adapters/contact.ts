@@ -45,13 +45,14 @@ export async function submitContactMessage(message: ContactMessage): Promise<Ada
 
   // Tell CEAZ's inbox. Only who and the subject: Labour Desk messages can be
   // sensitive, so the message itself is read in the dashboard, behind sign-in.
-  const { sendEmailLater, notifyInbox, dashboardLink } = await import("@/lib/email")
+  const { sendEmailLater, notifyInbox, dashboardLink, alertsLeftToday } = await import("@/lib/email")
+  const { cleanVisitorText: clean } = await import("@/lib/email-render")
   const topic = contactSubjects.find((s) => s.value === message.subject)?.label ?? "General enquiry"
-  sendEmailLater({
+  if (await alertsLeftToday("contact_messages")) sendEmailLater({
     to: notifyInbox(),
     subject: `New message from the website: ${topic}`,
     paragraphs: [
-      `${message.name}${message.organisation ? ` (${message.organisation})` : ""} sent a message through the Contact page.`,
+      `${clean(message.name, 60)}${message.organisation ? ` (${clean(message.organisation)})` : ""} sent a message through the Contact page.`,
       `Reference ${reference}. Open it in the dashboard to read it and reply.`,
     ],
     button: { label: "Open the message", href: dashboardLink(`/admin/messages/${data.id}`) },
