@@ -272,6 +272,7 @@ See `.env.example`. Never commit `.env.local`.
 | `RESEND_API_KEY` | Server-only. Sends the website's emails through Resend; nothing is sent when empty |
 | `EMAIL_FROM` | Sender, on a domain verified in Resend (now `CEAZ website <no-reply@moderndigitallabs.co.zw>`) |
 | `NOTIFY_EMAIL` | Inbox told about new membership applications (default: the site's general email). Leave it empty unless it's a real, working inbox: alerts to an address that doesn't exist bounce |
+| `ALERT_EMAIL` | Inbox emailed when something fails on the live site's server (comma-separate several); empty to only log errors |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Search engine ownership codes (optional) |
 
 The dashboard needs a server (Vercel or Node). A static export (`NEXT_OUTPUT=export`) has no dashboard.
@@ -315,6 +316,23 @@ The endpoint receives `{ form: "membership" | "contact", honeypot, data }`, alre
 the browser. It **must validate again**, check the honeypot, rate-limit, and return
 `{ "reference": "…" }` with status 200. Without the variable, forms show a "please email us"
 message.
+
+## Monitoring
+
+Two free layers tell someone when the live site has a problem:
+
+1. **Error alerts (built in).** Any failure on the server (a page, a dashboard
+   save, a form, the database) is emailed to `ALERT_EMAIL` through Resend, with
+   when, where, the error and a reference to find it in Vercel → Logs. The
+   same error is emailed at most once every 6 hours, and at most 10 alerts an
+   hour. Alerts never include what visitors typed, cookies or private links.
+   Code: `instrumentation.ts` and `lib/error-alerts.ts`.
+2. **Uptime checks (set up once, outside the code).** Create a free
+   [UptimeRobot](https://uptimerobot.com) account and add an HTTP(S) monitor for
+   `https://ceaz.vercel.app/api/health` (every 5 minutes, email alerts). That
+   address returns 200 only when the website is up **and** can reach the
+   database, so it also catches a paused or broken Supabase. Change it to
+   `https://ceaz.co.zw/api/health` when the domain moves.
 
 ## SEO
 
