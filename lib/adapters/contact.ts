@@ -38,6 +38,7 @@ export async function submitContactMessage(message: ContactMessage): Promise<Ada
       phone: message.phone ?? null,
       subject: message.subject,
       message: message.message,
+      consent_updates: Boolean(message.consentUpdates),
     })
     .select("id")
     .single()

@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { emailField, normalisePhone, optionalText, requiredCheckbox, requiredText, ZW_PHONE } from "./common"
+import { emailField, normalisePhone, optionalCheckbox, optionalText, requiredCheckbox, requiredText, ZW_PHONE } from "./common"
 
 export const contactSubjects = [
   { value: "general", label: "General enquiry" },
@@ -25,6 +25,8 @@ export const contactSchema = z.object({
   }),
   message: requiredText("your message", 10, 3000),
   consentPrivacy: requiredCheckbox("You must agree to the privacy notice so we can reply"),
+  /** Optional, unticked by default: news and wage alerts by email. */
+  consentUpdates: optionalCheckbox,
 })
 
 export type ContactMessage = z.infer<typeof contactSchema>

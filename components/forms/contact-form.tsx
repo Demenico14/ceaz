@@ -127,6 +127,9 @@ export function ContactForm() {
         </Link>
         .
       </CheckboxField>
+      <CheckboxField name="consentUpdates" defaultChecked={v.consentUpdates === "on"}>
+        Send me CEAZ news and wage alerts by email. I can unsubscribe at any time. (Optional)
+      </CheckboxField>
       {/* Spam check: invisible for almost everyone (components/forms/turnstile.tsx). */}
       <Turnstile action="contact" resetKey={state} />
       <SubmitButton pending={pending}>Send message</SubmitButton>

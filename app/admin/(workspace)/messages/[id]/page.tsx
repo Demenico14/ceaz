@@ -72,6 +72,8 @@ export default async function MessagePage({ params }: { params: Promise<{ id: st
                 </dd>
               </>
             )}
+            <dt className="text-ws-muted">News alerts</dt>
+            <dd>{m.consent_updates ? "Yes, opted in" : "No"}</dd>
             <dt className="text-ws-muted">Sent</dt>
             <dd>
               {new Date(m.created_at).toLocaleString("en-GB", {
