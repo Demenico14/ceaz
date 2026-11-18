@@ -1,50 +1,60 @@
 /**
- * Crawlers that collect pages for AI models or AI answer engines. robots.txt
- * asks them to stay away; proxy.ts also refuses them (403), because not all
- * of them obey robots.txt. Search engines (Googlebot, Bingbot) are NOT listed,
- * so the site stays in search results.
+ * AI crawlers, in two groups (CEAZ's decision, 18 November 2026):
  *
- * To let a service in again (for example if CEAZ wants to be cited in
- * ChatGPT search answers), delete its line. Update the list now and then:
- * new crawlers appear.
+ *   answerBots: ALLOWED. They fetch pages to answer someone's question in
+ *     ChatGPT search, Perplexity, Claude, DuckDuckGo and so on, and cite and
+ *     link back to the page. This is how CEAZ appears in AI answers (GEO/AEO).
+ *
+ *   trainingBots: BLOCKED. They collect pages to train AI models, with no
+ *     link back. robots.txt asks them to stay away, and proxy.ts also refuses
+ *     them (403), because not all of them obey robots.txt.
+ *
+ * Search engines (Googlebot, Bingbot, Applebot) are in neither list: they are
+ * always welcome, and Google's AI Overviews and Bing Copilot use them.
+ * New crawlers appear often: review both lists now and then.
  */
-export const aiBots = [
+export const answerBots = [
+  "OAI-SearchBot", // ChatGPT search
+  "ChatGPT-User", // ChatGPT fetching a page a person asked about
+  "Claude-SearchBot", // Claude search
+  "Claude-User", // Claude fetching a page a person asked about
+  "PerplexityBot", // Perplexity search index
+  "Perplexity-User", // Perplexity fetching a page for an answer
+  "DuckAssistBot", // DuckDuckGo AI answers
+  "MistralAI-User", // Le Chat fetching a page a person asked about
+] as const
+
+export const trainingBots = [
   "GPTBot", // OpenAI training
-  "ChatGPT-User", // OpenAI: fetches pages for ChatGPT answers
-  "OAI-SearchBot", // OpenAI search
   "ClaudeBot", // Anthropic training
-  "Claude-User",
-  "Claude-SearchBot",
   "anthropic-ai",
   "CCBot", // Common Crawl, widely used for AI training
   "Google-Extended", // Google AI training (robots.txt token only; Googlebot search is unaffected)
   "Applebot-Extended", // Apple AI training (robots.txt token only)
-  "PerplexityBot",
-  "Perplexity-User",
   "Bytespider", // ByteDance
-  "meta-externalagent", // Meta AI
-  "meta-externalfetcher",
+  "meta-externalagent", // Meta AI training
   "FacebookBot",
   "Amazonbot",
   "cohere-ai",
   "cohere-training-data-crawler",
   "Diffbot",
-  "DuckAssistBot",
-  "MistralAI-User",
-  "YouBot",
   "ImagesiftBot",
   "Omgilibot",
   "omgili",
   "Timpibot",
-  "PetalBot",
   "AI2Bot",
   "Ai2Bot-Dolma",
   "Kangaroo Bot",
   "img2dataset",
 ] as const
 
-const pattern = new RegExp(aiBots.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i")
+/** Kept for older imports: the crawlers that are refused. */
+export const aiBots = trainingBots
 
+const escape = (b: string) => b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const training = new RegExp(trainingBots.map(escape).join("|"), "i")
+
+/** True for an AI-training crawler, which is refused. Answer engines and search engines are not. */
 export function isAiBot(userAgent: string | null): boolean {
-  return Boolean(userAgent && pattern.test(userAgent))
+  return Boolean(userAgent && training.test(userAgent))
 }

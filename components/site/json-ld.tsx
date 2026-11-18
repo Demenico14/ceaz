@@ -29,7 +29,16 @@ export async function OrganizationJsonLd() {
     logo: { "@type": "ImageObject", url: `${base}/brand/icon-512.png`, width: 512, height: 512 },
     email: contact.emails.general,
     description: site.description,
+    slogan: site.slogan,
     areaServed: { "@type": "Country", name: "Zimbabwe" },
+    // What CEAZ is an authority on: helps search and AI answer engines match questions to it.
+    knowsAbout: [
+      "Catering industry collective bargaining agreement (Zimbabwe)",
+      "Catering industry minimum wages in Zimbabwe",
+      "National Employment Council for the Catering Industry (NEC Catering)",
+      "Conditions of employment in Zimbabwe's hospitality industry",
+      "Hotel, restaurant and catering employers in Zimbabwe",
+    ],
     ...(contact.phones[0] && !contact.phones[0].startsWith("[") ? { telephone: contact.phones[0] } : {}),
     address: {
       "@type": "PostalAddress",

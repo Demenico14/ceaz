@@ -19,7 +19,6 @@ mostly from phones, often with an SI number or a month in the query.
 | Working conditions | "catering overtime rate Zimbabwe", "annual leave catering industry", "wage exemption NEC" | `/labour-desk/conditions` |
 | Does it apply to me | "catering NEC registration", "class 1A establishment" | `/who-is-covered` |
 | Levies and the NEC | "NEC levy catering", "NEC catering contact" | `/faqs`, `/labour-desk#nec-portals` |
-| Compliance | "NSSA hospitality", "ZIMDEF levy", "VAT tourism services Zimbabwe" | `/labour-desk/compliance` |
 | The association | "CEAZ", "catering employers association Zimbabwe", "join CEAZ" | `/`, `/about`, `/membership` |
 
 ## What is on the site now
@@ -42,7 +41,7 @@ mostly from phones, often with an SI number or a month in the query.
 - News articles and dated events.
 
 **Internal links**
-- A "Related" list at the foot of the wages, conditions, compliance,
+- A "Related" list at the foot of the wages, conditions,
   who-is-covered and FAQ pages, and every news article.
 - Every CBA document links to related documents and the main Labour Desk pages.
 - Services link to the contact form with the subject already chosen.
@@ -53,6 +52,28 @@ mostly from phones, often with an SI number or a month in the query.
   every photo.
 - FAQ answers are in the HTML (hidden until opened), so search engines can read
   them and the browser's find-in-page reaches them.
+
+## AI search (GEO and AEO)
+
+Added 18 November 2026, so CEAZ can be cited in AI answers as well as search results.
+
+- **Answer engines are allowed, training crawlers are not.** ChatGPT search
+  (OAI-SearchBot, ChatGPT-User), Claude (Claude-SearchBot, Claude-User),
+  Perplexity, DuckDuckGo and Le Chat may read the public site and cite it.
+  Crawlers that only collect text to train AI models (GPTBot, ClaudeBot,
+  Common Crawl, Google-Extended, ByteDance and others) are refused by robots.txt
+  and by the server. Lists: `lib/ai-bots.ts`. Google's AI Overviews and Bing
+  Copilot use the normal Googlebot and Bingbot, which were never blocked.
+- **`/llms.txt`**: a plain-language guide to the site for AI engines, built from
+  the live content (key facts, main pages, the CBA library, FAQ answers, latest
+  news). It states plainly when wage figures aren't published yet, so engines
+  don't attribute other figures to CEAZ.
+- **Answer-ready content:** FAQ answers are in the page HTML with FAQPage
+  structured data; the organisation's structured data names its slogan and
+  the topics it is an authority on.
+- **What helps most from here:** publish the current wage schedule with its
+  source instrument (the question people ask most), keep FAQ answers short
+  and direct (first sentence answers the question), and date every change.
 
 ## What CEAZ needs to do
 
