@@ -1,13 +1,20 @@
 {
-  "title": "Collective Bargaining Agreement: Catering Industry (53 of 2026)",
-  "siNumber": "53 of 2026",
+  "title": "Collective Bargaining Agreement: Catering and Hotels Industry (General Conditions), 2026",
+  "siNumber": "S.I. 53 of 2026",
   "type": "amendment",
   "year": 2026,
-  "sortDate": "2026-01-01",
-  "effectiveDate": "[CEAZ to confirm: effective date]",
-  "summary": "[CEAZ to supply: summary of CBA 53 of 2026]",
-  "file": null,
-  "sourceUrl": "https://neccatering.co.zw/downloads/",
-  "sourceLabel": "NEC Catering downloads (file listed but empty)",
-  "statusNote": "Status unconfirmed. The NEC lists this document, but its file is empty and no gazetted copy has been found. CEAZ to confirm whether it is in force."
+  "sortDate": "2026-03-13",
+  "effectiveDate": "Gazetted 13 March 2026. Its wage tables cover 1 January to 31 March 2026.",
+  "summary": "Restates the industry's general conditions in full, now as the Catering and Hotels Industry, and sets minimum wages for January to March 2026. Read with S.I. 25 of 2022.",
+  "details": [
+    "Further amends the agreement in S.I. 51 of 2023 and reads as one with the principal agreement, S.I. 25 of 2022.",
+    "Signed by the Catering Employers' Association of Zimbabwe, the Zimbabwe Catering and Hotel Workers' Union and the Zimbabwe Catering and Hospitality Workers' Union.",
+    "Wages are in US dollars: at least 55% paid in US dollars and up to 45% in local currency at the official rate on the day of payment.",
+    "Grade 1 minimums from 1 January to 31 March 2026: US$251.88 (Class 1A), US$231.08 (Class 1) and US$212.00 (Class 2). All grades are in the wage archive.",
+    "Transport allowance raised to US$80 and accommodation allowance to US$50 a month.",
+    "Includes the grading of occupations (Annexure A), the classification of establishments and the minimum uniforms and protective clothing."
+  ],
+  "file": "/documents/si-53-2026.pdf",
+  "sourceUrl": null,
+  "sourceLabel": null
 }

@@ -2,6 +2,173 @@
   "current": null,
   "archived": [
     {
+      "id": "si-53-2026",
+      "title": "Minimum wages, 1 January to 31 March 2026",
+      "status": "superseded",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-03-31",
+      "sourceInstrument": "S.I. 53 of 2026 (Annexure B)",
+      "sourceDocumentSlug": "cba-53-2026",
+      "currency": "USD",
+      "paymentNote": "At least 55% in US dollars; up to 45% in local currency at the official exchange rate on the day of payment.",
+      "rows": [
+        {
+          "grade": "Grade 1",
+          "examples": "Boiler hand, general duties hand, grounds and garden hand",
+          "rates": {
+            "1A": 251.88,
+            "1": 231.08,
+            "2": 212.0
+          }
+        },
+        {
+          "grade": "Grade 2",
+          "examples": "Porter, bedroom hand, laundry hand, bar hand, kitchen porter",
+          "rates": {
+            "1A": 259.44,
+            "1": 238.01,
+            "2": 218.36
+          }
+        },
+        {
+          "grade": "Grade 3",
+          "examples": "Bedroom hand/waiter, commis waiter, head kitchen porter",
+          "rates": {
+            "1A": 267.22,
+            "1": 245.15,
+            "2": 224.91
+          }
+        },
+        {
+          "grade": "Grade 4",
+          "examples": "Commis cook, messenger, waiter, food vendor, seamstress",
+          "rates": {
+            "1A": 275.24,
+            "1": 252.51,
+            "2": 231.66
+          }
+        },
+        {
+          "grade": "Grade 4A",
+          "examples": "Waiter (3-star hotel or licensed restaurant)",
+          "rates": {
+            "1A": 283.49,
+            "1": 260.08,
+            "2": 238.61
+          }
+        },
+        {
+          "grade": "Grade 5",
+          "examples": "Doorman, junior section cook, night porter, senior waiter, valet",
+          "rates": {
+            "1A": 292.0,
+            "1": 267.89,
+            "2": 245.77
+          }
+        },
+        {
+          "grade": "Grade 6",
+          "examples": "Head porter, assistant head waiter, learner barman, senior section cook, telephone operator",
+          "rates": {
+            "1A": 300.76,
+            "1": 275.92,
+            "2": 253.14
+          }
+        },
+        {
+          "grade": "Grade 7",
+          "examples": "Driver (Class 4), floor supervisor, pastry cook, tractor driver",
+          "rates": {
+            "1A": 309.78,
+            "1": 284.2,
+            "2": 260.73
+          }
+        },
+        {
+          "grade": "Grade 8",
+          "examples": "Handyman, junior clerk, learner receptionist, typist",
+          "rates": {
+            "1A": 319.07,
+            "1": 292.73,
+            "2": 268.56
+          }
+        },
+        {
+          "grade": "Grade 9",
+          "examples": "Bar clerk, head cook, head waiter, barman, receptionist",
+          "rates": {
+            "1A": 328.65,
+            "1": 301.51,
+            "2": 276.61
+          }
+        },
+        {
+          "grade": "Grade 10",
+          "examples": "Cashier, clerk, housekeeper, kitchen supervisor, senior receptionist",
+          "rates": {
+            "1A": 338.51,
+            "1": 310.55,
+            "2": 284.91
+          }
+        },
+        {
+          "grade": "Grade 11",
+          "examples": "Florist, takeaway supervisor, head barman, senior clerk, bookkeeper, storeman",
+          "rates": {
+            "1A": 355.43,
+            "1": 326.08,
+            "2": 299.16
+          }
+        },
+        {
+          "grade": "Grade 12",
+          "examples": "Chef, club steward, head cashier, hotel school graduate chef",
+          "rates": {
+            "1A": 373.2,
+            "1": 342.38,
+            "2": 314.11
+          }
+        },
+        {
+          "grade": "Grade 13",
+          "examples": "Maître d'hôtel, head reservationist, functions co-ordinator, night auditor, chef (Class 1)",
+          "rates": {
+            "1A": 391.86,
+            "1": 359.5,
+            "2": 329.82
+          }
+        },
+        {
+          "grade": "Grade 14",
+          "examples": "Green keeper, captain, hunter",
+          "rates": {
+            "1A": 411.46,
+            "1": 377.48,
+            "2": 346.31
+          }
+        }
+      ],
+      "allowances": [
+        {
+          "name": "Transport allowance",
+          "amount": 80,
+          "unit": "per month",
+          "note": "Not payable where free transport or on-site accommodation is provided, or the employee lives within walking distance."
+        },
+        {
+          "name": "Accommodation allowance",
+          "amount": 50,
+          "unit": "per month",
+          "note": "Payable where the employer does not provide free accommodation."
+        }
+      ],
+      "notes": [
+        "Rates for the first 12 months of service. Longer service earns higher rates on the service scales in the gazetted instrument (Annexure B, scales A to I).",
+        "Typed from the scanned gazette copy. Not yet checked by CEAZ against the signed instrument.",
+        "These figures cover January to March 2026 only. Check later NEC circulars before using them to pay staff."
+      ]
+    },
+    {
       "id": "si-51-2023",
       "title": "Minimum wages, 1 April to 31 December 2022",
       "status": "superseded",
