@@ -106,9 +106,7 @@ export function WageTable({ schedule }: { schedule: WageSchedule }) {
               {n}
             </p>
           ))}
-          {schedule.verifiedBy && (
-            <p className="text-muted-foreground">Checked against the source by {schedule.verifiedBy}.</p>
-          )}
+          {/* verifiedBy is still required for a current schedule, but kept for the record only: not shown. */}
         </div>
       )}
     </div>
