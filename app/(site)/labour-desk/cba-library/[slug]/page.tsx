@@ -70,23 +70,26 @@ export default async function DocumentPage({ params }: Props) {
     { label: "Instrument", value: doc.siNumber ?? "NEC circular (no SI number)" },
     { label: "Year", value: doc.year },
     { label: "Effective", value: <Text value={doc.effectiveDate} /> },
-    {
-      label: "Source",
-      value: doc.sourceUrl ? (
-        <a
-          href={doc.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1 text-primary underline underline-offset-4"
-        >
-          {doc.sourceLabel ?? "External copy"}
-          <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      ) : (
-        <Text value="[CEAZ to supply: link to the gazetted copy]" />
-      ),
-    },
+    // Only when there is a link to an outside copy: no placeholder otherwise.
+    ...(doc.sourceUrl
+      ? [
+          {
+            label: "Source",
+            value: (
+              <a
+                href={doc.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 text-primary underline underline-offset-4"
+              >
+                {doc.sourceLabel ?? "External copy"}
+                <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ),
+          },
+        ]
+      : []),
   ]
 
   const url = `${site.url.replace(/\/$/, "")}/labour-desk/cba-library/${doc.slug}`

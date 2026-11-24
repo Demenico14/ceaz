@@ -1,5 +1,171 @@
 {
-  "current": null,
+  "current": {
+    "id": "nec-02-2026",
+    "title": "Minimum wages and allowances from 1 June 2026",
+    "status": "current",
+    "effectiveFrom": "2026-06-01",
+    "sourceInstrument": "S.I. 53 of 2026, continued by NEC Circular NEC 02/2026",
+    "sourceDocumentSlug": "cba-53-2026",
+    "currency": "USD",
+    "paymentNote": "At least 65% in US dollars; up to 35% in local currency at the official exchange rate on the day of payment.",
+    "rows": [
+      {
+        "grade": "Grade 1",
+        "examples": "Boiler hand, general duties hand, grounds and garden hand",
+        "rates": {
+          "1": 231.08,
+          "2": 212,
+          "1A": 251.88
+        }
+      },
+      {
+        "grade": "Grade 2",
+        "examples": "Porter, bedroom hand, laundry hand, bar hand, kitchen porter",
+        "rates": {
+          "1": 238.01,
+          "2": 218.36,
+          "1A": 259.44
+        }
+      },
+      {
+        "grade": "Grade 3",
+        "examples": "Bedroom hand/waiter, commis waiter, head kitchen porter",
+        "rates": {
+          "1": 245.15,
+          "2": 224.91,
+          "1A": 267.22
+        }
+      },
+      {
+        "grade": "Grade 4",
+        "examples": "Commis cook, messenger, waiter, food vendor, seamstress",
+        "rates": {
+          "1": 252.51,
+          "2": 231.66,
+          "1A": 275.24
+        }
+      },
+      {
+        "grade": "Grade 4A",
+        "examples": "Waiter (3-star hotel or licensed restaurant)",
+        "rates": {
+          "1": 260.08,
+          "2": 238.61,
+          "1A": 283.49
+        }
+      },
+      {
+        "grade": "Grade 5",
+        "examples": "Doorman, junior section cook, night porter, senior waiter, valet",
+        "rates": {
+          "1": 267.89,
+          "2": 245.77,
+          "1A": 292
+        }
+      },
+      {
+        "grade": "Grade 6",
+        "examples": "Head porter, assistant head waiter, learner barman, senior section cook, telephone operator",
+        "rates": {
+          "1": 275.92,
+          "2": 253.14,
+          "1A": 300.76
+        }
+      },
+      {
+        "grade": "Grade 7",
+        "examples": "Driver (Class 4), floor supervisor, pastry cook, tractor driver",
+        "rates": {
+          "1": 284.2,
+          "2": 260.73,
+          "1A": 309.78
+        }
+      },
+      {
+        "grade": "Grade 8",
+        "examples": "Handyman, junior clerk, learner receptionist, typist",
+        "rates": {
+          "1": 292.73,
+          "2": 268.56,
+          "1A": 319.07
+        }
+      },
+      {
+        "grade": "Grade 9",
+        "examples": "Bar clerk, head cook, head waiter, barman, receptionist",
+        "rates": {
+          "1": 301.51,
+          "2": 276.61,
+          "1A": 328.65
+        }
+      },
+      {
+        "grade": "Grade 10",
+        "examples": "Cashier, clerk, housekeeper, kitchen supervisor, senior receptionist",
+        "rates": {
+          "1": 310.55,
+          "2": 284.91,
+          "1A": 338.51
+        }
+      },
+      {
+        "grade": "Grade 11",
+        "examples": "Florist, takeaway supervisor, head barman, senior clerk, bookkeeper, storeman",
+        "rates": {
+          "1": 326.08,
+          "2": 299.16,
+          "1A": 355.43
+        }
+      },
+      {
+        "grade": "Grade 12",
+        "examples": "Chef, club steward, head cashier, hotel school graduate chef",
+        "rates": {
+          "1": 342.38,
+          "2": 314.11,
+          "1A": 373.2
+        }
+      },
+      {
+        "grade": "Grade 13",
+        "examples": "Maître d'hôtel, head reservationist, functions co-ordinator, night auditor, chef (Class 1)",
+        "rates": {
+          "1": 359.5,
+          "2": 329.82,
+          "1A": 391.86
+        }
+      },
+      {
+        "grade": "Grade 14",
+        "examples": "Green keeper, captain, hunter",
+        "rates": {
+          "1": 377.48,
+          "2": 346.31,
+          "1A": 411.46
+        }
+      }
+    ],
+    "allowances": [
+      {
+        "name": "Transport allowance",
+        "amount": 90,
+        "unit": "per month",
+        "note": "Not payable where free transport or on-site accommodation is provided, or the employee lives within walking distance."
+      },
+      {
+        "name": "Housing allowance",
+        "amount": 60,
+        "unit": "per month",
+        "note": "Payable where the employer does not provide free accommodation."
+      }
+    ],
+    "notes": [
+      "The minimum wages are those in S.I. 53 of 2026. NEC Circular NEC 02/2026 (signed 29 June 2026) keeps the basic minimum at US$212.00 and says these wages continue to apply.",
+      "Rates for the first 12 months of service. Longer service earns higher rates on the service scales in S.I. 53 of 2026 (Annexure B, scales A to I).",
+      "Council levies, union dues and association contributions are due by the 10th of each month, in the same currencies and proportions as wages, at least 65% in US dollars."
+    ],
+    "verifiedBy": "the CEAZ website team on 24 November 2026 (S.I. 53 of 2026 and NEC Circular NEC 02/2026)"
+  },
   "archived": [
     {
       "id": "si-53-2026",

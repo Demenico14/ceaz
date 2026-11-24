@@ -32,7 +32,7 @@ To find any that are left, search the `content/` folder for `tbc(` and `confirm(
 | | Effective date and source instrument or circular for the schedule. |
 | | Job examples for each grade (optional, `examples`). |
 | | The full grade table for the archived S.I. 51/2023 schedule (only Grade 1 is reproduced now; its PDF is now on the S.I. 51/2023 library entry). |
-| | Wages from 1 April 2026: has a later circular replaced the S.I. 53/2026 January–March rates? |
+| | Current schedule (from 1 June 2026) = S.I. 53/2026 wages with NEC Circular NEC 02/2026 allowances (US$90 transport, US$60 housing, at least 65% in US dollars). Checked by the website team, not yet signed off by a named person at CEAZ. |
 
 Until this is done, the site shows **"Current schedule: to be published"**. That is safe to launch with.
 
