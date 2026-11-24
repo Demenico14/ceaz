@@ -26,7 +26,7 @@ export default async function LabourDeskPage() {
         title="Labour Desk"
         photo={photos.hrDocuments}
         breadcrumbs={[{ label: "Labour Desk" }]}
-        intro={<p>The industry agreement, wages and conditions, in plain English.</p>}
+        intro={<p>The industry agreement, wages and conditions.</p>}
       />
       <WageScheduleBanner />
 
