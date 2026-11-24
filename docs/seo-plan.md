@@ -93,7 +93,7 @@ These are the biggest search opportunities, and each one depends on CEAZ:
 1. **Typed wage tables.** People search for current rates, and a typed table
    ranks, while a link to a PDF circular does not. Publish each new schedule
    in `content/wages.ts` as soon as it is gazetted.
-2. **PDFs of the agreements** in `public/documents/`, so document pages answer
+2. **PDFs of the agreements** uploaded to each CBA library entry, so document pages answer
    the search instead of only describing the document.
 3. **A news story for every circular and wage change.** Use a plain-language
    title ("New catering allowances from July 2026"), then link to the

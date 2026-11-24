@@ -31,7 +31,7 @@ To find any that are left, search the `content/` folder for `tbc(` and `confirm(
 | 🔴 | Current allowances (transport, accommodation, and any new allowances from the July 2026 circular). |
 | | Effective date and source instrument or circular for the schedule. |
 | | Job examples for each grade (optional, `examples`). |
-| | The full grade table for the archived S.I. 51/2023 schedule (only Grade 1 is reproduced now; the PDF is now in `public/documents/si-51-2023.pdf`). |
+| | The full grade table for the archived S.I. 51/2023 schedule (only Grade 1 is reproduced now; its PDF is now on the S.I. 51/2023 library entry). |
 | | Wages from 1 April 2026: has a later circular replaced the S.I. 53/2026 January–March rates? |
 
 Until this is done, the site shows **"Current schedule: to be published"**. That is safe to launch with.
@@ -41,7 +41,7 @@ Until this is done, the site shows **"Current schedule: to be published"**. That
 | | Item |
 |---|---|
 | 🔴 | **S.I. 53 of 2026** (gazetted 13 March 2026) is now in the library with its PDF, and its January–March 2026 wages (entry rates, every grade × class) are in the wage archive. Someone at CEAZ must check the typed figures against the gazette and fill in `verifiedBy`. On the live site, run `supabase/updates/20261123_si_53_2026.sql`; it adds the schedule as a draft for that check. |
-| | PDF copies of each instrument, saved in `public/documents/` (then set `file:` on each entry). |
+| | PDF copies of any further instruments, uploaded to their CBA library entries in the dashboard. |
 | | Effective dates for: S.I. 25/2022, S.I. 31/2021, S.I. 109/2022, S.I. 119/2022, S.I. 123/2026, Circular NEC02/2025, July 2026 allowances circular. |
 | | One-line descriptions of what S.I. 31/2021, S.I. 109/2022 (Norm), S.I. 119/2022 and Circular NEC02/2025 change. |
 | | Links to gazetted copies for S.I. 31/2021, 109/2022 and 119/2022 (`sourceUrl`). |

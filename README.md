@@ -70,7 +70,7 @@ lib/              SEO, zod schemas, adapters, email (Resend), rate limit, consen
 lib/admin/        dashboard session and roles, collections, validation, audit, tours
 supabase/         database migrations (tables, row-level security, roles, audit log, storage)
 docs/             dashboard guide, staff first-day guide, email templates, SEO, security and design audits
-public/           images, share image, /documents for CBA PDFs
+public/           images and the share image (CBA PDFs are in Supabase Storage)
 app/globals.css   THEME: all colours and fonts in one place
 ```
 
@@ -99,14 +99,16 @@ phones: ["(0242) 123456"],                   // after
 
 ### Add a CBA PDF
 
-1. Save the PDF as `public/documents/<slug>.pdf`, e.g. `public/documents/si-25-2022.pdf`.
-   Keep the file small: scan in greyscale at 150 dpi if possible.
-2. In `content/documents.ts`, find the entry (or copy one) and set
-   `file: "/documents/si-25-2022.pdf"`.
-3. For a new document, also set `slug`, `title`, `siNumber`, `type`
-   (`"main-agreement" | "amendment" | "policy" | "circular"`), `year`, `sortDate`
-   (used for newest-first order) and `effectiveDate`, `summary` and `sourceUrl`.
-4. Only one entry should have `isCurrentMainAgreement: true`.
+PDFs live in Supabase Storage (the `documents` bucket), not in this repository.
+
+1. In the dashboard, open **CBA library**, then the entry (or **New document**), and upload
+   the PDF. It goes into the `documents` bucket and the entry links to it.
+   Keep the file small: scan in greyscale at 150 dpi if possible (the bucket's limit is 25 MB).
+2. For a new document, also fill in the title, S.I. number, type, year, effective date
+   and summary.
+3. Only one entry should be marked as the current main agreement.
+
+The fallback files in `content/data/documents/` link to the same Storage addresses.
 
 ### Update wages
 
