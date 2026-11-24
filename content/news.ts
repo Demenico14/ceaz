@@ -7,18 +7,20 @@ import { newsSchema, type NewsItem } from "./schema"
 /**
  * NEWS — edited in the dashboard (/admin → News). Read from Supabase
  * (published stories only); without Supabase settings, from content/data/news/.
- * Stories marked "Sample" are layout examples: replace them before launch.
+ * Stories marked "Sample" are layout examples: they stay in the dashboard but
+ * are never shown on the public site. Untick "Sample" to publish one.
  * Each story may have a lead photo: `image_url`, `image_caption` and
  * `image_credit` in Supabase; `image`, `imageCaption`, `imageCredit` in JSON.
  */
 export { newsCategories, type NewsCategory, type NewsItem } from "./schema"
 
 async function load(): Promise<NewsItem[]> {
-  if (!supabaseConfigured()) return readCollection("news", newsSchema)
+  if (!supabaseConfigured()) return readCollection("news", newsSchema).filter((n) => !n.isSample)
   const { data, error } = await publicClient()
     .from("news")
     .select("slug, title, date, category, excerpt, body, is_sample, image_url, image_caption, image_credit")
     .eq("status", "published")
+    .eq("is_sample", false)
   if (error) throw new Error(`Could not load news from Supabase: ${error.message}`)
   return data.map((r) => ({
     ...newsSchema.parse({

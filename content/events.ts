@@ -8,17 +8,20 @@ import { eventSchema, type EventItem } from "./schema"
  * EVENTS AND TRAINING — edited in the dashboard (/admin → Events). Read from
  * Supabase (published only); without Supabase settings, from content/data/events/.
  * Leave the date empty and fill in "Date not fixed yet" until it is.
+ * Events marked "Sample" are layout examples: they stay in the dashboard but
+ * are never shown on the public site. Untick "Sample" to publish one.
  * Each event may have a promo photo: `image_url`, `image_caption` and
  * `image_credit` in Supabase; `image`, `imageCaption`, `imageCredit` in JSON.
  */
 export { eventTypes, type EventItem } from "./schema"
 
 async function load(): Promise<EventItem[]> {
-  if (!supabaseConfigured()) return readCollection("events", eventSchema)
+  if (!supabaseConfigured()) return readCollection("events", eventSchema).filter((e) => !e.isSample)
   const { data, error } = await publicClient()
     .from("events")
     .select("slug, title, type, date, date_label, time, location, excerpt, body, registration_url, is_sample, image_url, image_caption, image_credit")
     .eq("status", "published")
+    .eq("is_sample", false)
   if (error) throw new Error(`Could not load events from Supabase: ${error.message}`)
   return data.map((r) => ({
     ...eventSchema.parse({
