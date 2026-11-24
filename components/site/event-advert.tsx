@@ -315,6 +315,58 @@ export function EventAdCard({ item, email }: { item: EventItem; email: string })
   )
 }
 
+/**
+ * A small upcoming-event card for the homepage: date tile, type, title, time
+ * and venue, and the register link. Text only, so it stays light on slow
+ * connections. The title link covers the card; the register link sits above it.
+ */
+export function EventMiniCard({ item, email }: { item: EventItem; email: string }) {
+  const cta = registerLink(item, email)
+  return (
+    <article className="group relative flex h-full gap-5 rounded-xl bg-card p-5 shadow-card transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised sm:p-6">
+      <EventDateTile item={item} className="shrink-0 self-start" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <p className="mb-1.5 text-[13px] font-bold tracking-[0.08em] text-brand-accent-ink uppercase">
+          {eventTypeStyle[item.type].label}
+        </p>
+        <h3 className="line-clamp-3 text-lg leading-snug font-bold text-balance">
+          <Link
+            href={`/events/${item.slug}`}
+            className="decoration-2 underline-offset-[0.18em] group-hover:underline after:absolute after:inset-0 after:rounded-xl"
+          >
+            {item.title}
+          </Link>
+        </h3>
+        <p className="mt-2 text-[15px] leading-snug text-muted-foreground">
+          {!item.date && (
+            <>
+              <Text value={item.dateLabel ?? "Date to be confirmed"} />
+              <br />
+            </>
+          )}
+          {item.time && (
+            <>
+              {item.time}
+              <span aria-hidden> · </span>
+            </>
+          )}
+          <Text value={item.location} />
+        </p>
+        <a
+          href={cta.href}
+          {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="relative z-10 mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-primary hover:underline hover:underline-offset-4 sm:mt-auto sm:pt-4"
+        >
+          {cta.label}
+          <span className="sr-only">: {item.title}</span>
+          {cta.external && <span className="sr-only"> (opens in a new tab)</span>}
+          <ArrowRight aria-hidden className="h-4 w-4" />
+        </a>
+      </div>
+    </article>
+  )
+}
+
 /** A past event: one quiet line. */
 export function PastEventRow({ item }: { item: EventItem }) {
   return (

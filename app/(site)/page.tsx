@@ -2,6 +2,9 @@ import type { Metadata } from "next"
 import { home } from "@/content/home"
 import { services } from "@/content/services"
 import { getNews } from "@/content/news"
+import { getEventsByTime } from "@/content/events"
+import { getContact } from "@/content/site-settings"
+import { EventMiniCard } from "@/components/site/event-advert"
 import { site } from "@/content/site"
 import { Bank, ClipboardText, Mail, Signpost } from "@/components/site/icons"
 import { HomeHero } from "@/components/site/home-hero"
@@ -27,7 +30,10 @@ export const metadata: Metadata = {
 const quickIcons = { ClipboardText, Signpost, Bank, Mail }
 
 export default async function HomePage() {
-  const [first, ...others] = (await getNews()).slice(0, 4)
+  const [news, { upcoming }, contact] = await Promise.all([getNews(), getEventsByTime(), getContact()])
+  const [first, ...others] = news.slice(0, 4)
+  // Up to three upcoming events, soonest first. No section at all when none are published.
+  const events = upcoming.slice(0, 3)
   return (
     <>
       <HomeHero />
@@ -87,6 +93,24 @@ export default async function HomePage() {
           <ServicesList services={services} />
         </div>
       </Section>
+
+      {events.length > 0 && (
+        <Section tone="tint" aria-labelledby="upcoming-events">
+          <SectionHeading id="upcoming-events" title="Upcoming events" />
+          <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {events.map((e) => (
+              <li key={e.slug}>
+                <EventMiniCard item={e} email={contact.emails.general} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8">
+            <ButtonLink href="/events" variant="text">
+              All events
+            </ButtonLink>
+          </div>
+        </Section>
+      )}
 
       <Section tone="muted" aria-labelledby="partners" className="py-14 lg:py-16">
         <h2 id="partners" className="mb-8 text-xl">
