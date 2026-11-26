@@ -670,10 +670,10 @@ html[data-consent="unset"] .consent-banner {
 /*
  * Homepage intro (components/site/site-intro.tsx). Hidden unless the boot script
  * set <html data-intro> before the first paint. Timeline, in ms from start:
- *   0–950     cursor drags a frame; the plate mark lands in it
- *   1100–1750 the word frame opens; C, E, A, Z are set one by one
- *   1900–2400 the tagline sweeps in
- *   2750      the canvas wipes up (750ms) to reveal the page
+ *   0–1330    cursor drags a frame; the plate mark lands in it
+ *   1510–2910 the word frame opens; C, E, A, Z are set one by one
+ *   2630–3640 the tagline sweeps in
+ *   3850      the canvas wipes up (900ms) to reveal the page
  * Nothing moves until .is-playing (the logo has decoded).
  */
 .ceaz-intro {
@@ -744,13 +744,13 @@ html[data-intro] .ceaz-intro {
 }
 .ci-mark {
   transform-origin: 13% 50%;
-  animation: ci-land 420ms var(--ci-ease) 620ms both;
+  animation: ci-land 590ms var(--ci-ease) 870ms both;
 }
-.ci-c { animation: ci-drop 380ms var(--ci-ease) 1180ms both; }
-.ci-e { animation: ci-drop 380ms var(--ci-ease) 1330ms both; }
-.ci-a { animation: ci-drop 380ms var(--ci-ease) 1480ms both; }
-.ci-z { animation: ci-drop 380ms var(--ci-ease) 1630ms both; }
-.ci-tag { animation: ci-sweep 520ms cubic-bezier(0.65, 0, 0.35, 1) 1930ms both; }
+.ci-c { animation: ci-drop 530ms var(--ci-ease) 1650ms both; }
+.ci-e { animation: ci-drop 530ms var(--ci-ease) 1860ms both; }
+.ci-a { animation: ci-drop 530ms var(--ci-ease) 2070ms both; }
+.ci-z { animation: ci-drop 530ms var(--ci-ease) 2280ms both; }
+.ci-tag { animation: ci-sweep 730ms cubic-bezier(0.65, 0, 0.35, 1) 2700ms both; }
 
 /* Selection frames: open from the top-left as the cursor drags, then let go. */
 .ci-frame {
@@ -797,9 +797,9 @@ html[data-intro] .ceaz-intro {
     clip-path: inset(-40px -12px -40px -12px);
   }
 }
-.ci-frame-mark { animation: ci-frame 760ms linear 480ms both; }
-.ci-frame-word { animation: ci-frame 1000ms linear 1080ms both; }
-.ci-frame-tag { animation: ci-frame 720ms linear 1880ms both; }
+.ci-frame-mark { animation: ci-frame 1060ms linear 670ms both; }
+.ci-frame-word { animation: ci-frame 1400ms linear 1510ms both; }
+.ci-frame-tag { animation: ci-frame 1010ms linear 2630ms both; }
 
 /* The collaborator's cursor, positioned in stage percentages. */
 .ci-cursor {
@@ -810,7 +810,7 @@ html[data-intro] .ceaz-intro {
   align-items: flex-start;
   gap: 2px;
   pointer-events: none;
-  animation: ci-cursor 2700ms cubic-bezier(0.45, 0, 0.2, 1) 120ms both;
+  animation: ci-cursor 3780ms cubic-bezier(0.45, 0, 0.2, 1) 170ms both;
 }
 .ci-cursor svg {
   fill: var(--white, #fff);
@@ -897,13 +897,13 @@ html[data-intro] .ceaz-intro {
 
 /* The exit: the canvas wipes up; the logo lifts a little faster, for depth. */
 .ceaz-intro.is-leaving {
-  transition: clip-path var(--ci-wipe, 750ms) cubic-bezier(0.76, 0, 0.24, 1);
+  transition: clip-path var(--ci-wipe, 900ms) cubic-bezier(0.76, 0, 0.24, 1);
   clip-path: inset(0 0 100% 0);
 }
 .ceaz-intro.is-leaving .ci-stage {
   transition:
-    transform var(--ci-wipe, 750ms) cubic-bezier(0.76, 0, 0.24, 1),
-    opacity calc(var(--ci-wipe, 750ms) * 0.6) ease-out;
+    transform var(--ci-wipe, 900ms) cubic-bezier(0.76, 0, 0.24, 1),
+    opacity calc(var(--ci-wipe, 900ms) * 0.6) ease-out;
   transform: translateY(-14vh);
   opacity: 0;
 }

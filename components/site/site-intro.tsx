@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react"
  * The homepage intro: the CEAZ logo is "assembled" on an oxblood canvas, as if
  * in a design tool. A cursor drags a frame and the plate mark lands in it, the
  * letters C·E·A·Z are set one by one, the tagline sweeps in, then the canvas
- * wipes up to reveal the page. About 3.5 seconds.
+ * wipes up to reveal the page. About 4.75 seconds.
  *
  * Plays once per browsing session, on the homepage only, never with reduced
  * motion or for automated browsers. Whether it plays is decided by the boot
@@ -20,15 +20,15 @@ import { useEffect, useRef, useState } from "react"
 const LOGO = "/brand/ceaz-logo-white.png"
 const SEEN_KEY = "ceaz_intro"
 /** When the canvas starts to wipe away, and how long the wipe takes (ms). */
-const WIPE_AT = 2750
-const WIPE_FOR = 750
+const WIPE_AT = 3850
+const WIPE_FOR = 900
 
 /** Status chip text over time (ms), like a collaborator's live status. */
 const STATUS: [number, string][] = [
   [0, "CEAZ is placing the mark"],
-  [1050, "CEAZ is setting the type"],
-  [1900, "CEAZ is adding the name"],
-  [2550, "Ready"],
+  [1470, "CEAZ is setting the type"],
+  [2660, "CEAZ is adding the name"],
+  [3570, "Ready"],
 ]
 
 /**
