@@ -5,7 +5,7 @@ import { bodyFileUrls } from "@/lib/media-embed"
 
 /** Where each uploaded file is used on the website, keyed by its public address. */
 export async function mediaUsage(supabase: SupabaseClient) {
-  const [docs, leaders, categories, news, events, newsBodies, eventBodies] = await Promise.all([
+  const [docs, leaders, categories, news, events, newsBodies, eventBodies, partners] = await Promise.all([
     supabase.from("documents").select("id, title, file_url").not("file_url", "is", null),
     supabase.from("leaders").select("id, name, photo_url").not("photo_url", "is", null),
     supabase.from("membership_categories").select("name, photo").not("photo", "is", null),
@@ -14,9 +14,10 @@ export async function mediaUsage(supabase: SupabaseClient) {
     // Photos and clips placed inside story and event text (drafts and archived too).
     supabase.from("news").select("id, title, body").like("body", "%/storage/v1/object/public/%"),
     supabase.from("events").select("id, title, body").like("body", "%/storage/v1/object/public/%"),
+    supabase.from("partners").select("short_name, logo").not("logo", "is", null),
   ])
   // A failed lookup must never make a file in use look unused: give up instead (clean-up then skips).
-  const failed = [docs, leaders, categories, news, events, newsBodies, eventBodies].find((r) => r.error)
+  const failed = [docs, leaders, categories, news, events, newsBodies, eventBodies, partners].find((r) => r.error)
   if (failed?.error) throw new Error(`Could not check where files are used: ${failed.error.message}`)
   const map = new Map<string, { label: string; href: string }[]>()
   const add = (url: string | null, label: string, href: string) => {
@@ -26,6 +27,7 @@ export async function mediaUsage(supabase: SupabaseClient) {
   for (const d of docs.data ?? []) add(d.file_url, `CBA library: ${d.title}`, `/admin/documents/${d.id}`)
   for (const l of leaders.data ?? []) add(l.photo_url, `Leadership: ${l.name}`, `/admin/leadership/${l.id}`)
   for (const c of categories.data ?? []) add(c.photo, `Membership fees: ${c.name}`, "/admin/membership-fees")
+  for (const p of partners.data ?? []) add(p.logo, `Partners: ${p.short_name}`, "/admin/partners")
   for (const n of news.data ?? []) add(n.image_url, `News: ${n.title}`, `/admin/news/${n.id}`)
   for (const e of events.data ?? []) add(e.image_url, `Events: ${e.title}`, `/admin/events/${e.id}`)
   for (const n of newsBodies.data ?? []) for (const u of bodyFileUrls(n.body)) add(u, `News text: ${n.title}`, `/admin/news/${n.id}`)

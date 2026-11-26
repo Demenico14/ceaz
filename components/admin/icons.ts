@@ -32,6 +32,7 @@ export {
   FilePdf,
   FileText,
   Gear,
+  Handshake,
   HandWaving,
   House,
   IdentificationCard,

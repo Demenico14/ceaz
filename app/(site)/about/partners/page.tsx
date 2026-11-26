@@ -1,5 +1,5 @@
 import { ExternalLink } from "@/components/site/icons"
-import { partners } from "@/content/partners"
+import { getPartners } from "@/content/partners-data"
 import { pageMetadata } from "@/lib/seo"
 import { PageHero } from "@/components/site/page-hero"
 import { Section } from "@/components/site/section"
@@ -8,13 +8,23 @@ import { Text } from "@/components/site/text"
 import { PartnerLogo } from "@/components/site/partners-strip"
 
 export const metadata = pageMetadata({
-  title: "Partners: NEC Catering, HAZ, TBCZ, ROAZ and EMCOZ",
+  title: "Partners: NEC Catering, CIPF, HAZ, TBCZ, ROAZ and EMCOZ",
   description:
-    "CEAZ works with NEC Catering, the Hospitality Association of Zimbabwe, the Tourism Business Council of Zimbabwe, ROAZ and EMCOZ on bargaining and advocacy.",
+    "CEAZ works with NEC Catering, the Catering Industry Pension Fund, the Hospitality Association of Zimbabwe, the Tourism Business Council of Zimbabwe, ROAZ and EMCOZ on bargaining and advocacy.",
   path: "/about/partners",
 })
 
-export default function PartnersPage() {
+/** "TBCZ profile" for TBCZ's directory, otherwise "Profile". */
+function profileLabel(url: string | undefined) {
+  try {
+    return url && new URL(url).hostname.endsWith("tbcz.co.zw") ? "TBCZ profile" : "Profile"
+  } catch {
+    return "Profile"
+  }
+}
+
+export default async function PartnersPage() {
+  const partners = await getPartners()
   return (
     <>
       <PageHero
@@ -46,10 +56,9 @@ export default function PartnersPage() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold whitespace-nowrap text-primary underline underline-offset-4 hover:no-underline"
                 >
-                  {p.url ? "Visit website" : "TBCZ profile"} <ExternalLink aria-hidden className="h-4 w-4" />
+                  {p.url ? "Visit website" : profileLabel(p.profile)} <ExternalLink aria-hidden className="h-4 w-4" />
                   <span className="sr-only">
-                    {p.url ? "" : ` for ${p.shortName} on the Tourism Business Council of Zimbabwe site`} (opens in a
-                    new tab)
+                    {p.url ? "" : ` for ${p.shortName}`} (opens in a new tab)
                   </span>
                 </a>
               ) : (

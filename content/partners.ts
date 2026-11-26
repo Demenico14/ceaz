@@ -6,7 +6,7 @@ export type Partner = {
   url: string | null
   /** The partner's page in TBCZ's directory of member associations (tbcz.co.zw/associations). */
   profile?: string
-  /** The partner's official logo file in /public/partners/, or null. */
+  /** The partner's logo: an uploaded logo's address, or a file in /public/partners/ (offline copy), or null. */
   logo: string | null
   /**
    * Set to true only once the partner has agreed to CEAZ showing its logo
@@ -21,8 +21,10 @@ export function shownLogo(p: Partner): string | null {
 }
 
 /**
- * Bodies CEAZ works with. Relationships confirmed by the CEAZ Administrator, 16 November 2026.
- * Ask each partner for permission before adding their logo.
+ * OFFLINE COPY ONLY. The partners shown on the website live in Supabase
+ * (table "partners") and are edited in the dashboard (Content → Partners);
+ * see content/partners-data.ts. This list is used only when the site runs
+ * without Supabase settings.
  */
 export const partners: Partner[] = [
   {
@@ -33,6 +35,16 @@ export const partners: Partner[] = [
     // N.E.C.C.I emblem supplied 15 November 2026, cropped to the circle and banner.
     logo: "/partners/nec-catering.webp",
     logoPermission: true, // Partner permission reported to the web team on 15 November 2026 (written copy to be filed: CONTENT_TODO.md).
+  },
+  {
+    name: "Catering Industry Pension Fund",
+    shortName: "CIPF",
+    relationship: "The industry's pension fund, which CEAZ helped establish. CEAZ represents employers on its Board of Trustees.",
+    // Added at the Administrator's request, 25 November 2026.
+    url: "https://cipf.co.zw",
+    // Logo from cipf.co.zw, cropped to the emblem, added at CEAZ's request on 25 November 2026.
+    logo: "/partners/cipf-emblem.png",
+    logoPermission: true,
   },
   {
     name: "Hospitality Association of Zimbabwe",

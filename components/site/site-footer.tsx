@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { footerNav, legalNav } from "@/content/navigation"
-import { necCatering, site, telHref } from "@/content/site"
+import { cipf, necCatering, site, telHref } from "@/content/site"
 import { Logo } from "./logo"
 import { FacebookLink } from "./facebook-link"
 import { Text } from "./text"
@@ -88,6 +88,17 @@ export async function SiteFooter() {
               className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
             >
               Visit neccatering.co.zw<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+          <p>
+            Pension questions? The {cipf.name} is a separate body.{" "}
+            <a
+              href={cipf.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
+            >
+              Visit cipf.co.zw<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
         </div>

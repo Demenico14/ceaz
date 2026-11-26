@@ -562,6 +562,73 @@ export async function saveMembershipCategories(input: z.input<typeof categoriesI
   return { ok: true, message: "Saved. The Membership page shows the changes." }
 }
 
+/* ------------------------------------------------------------ partners (admins) */
+
+const optionalHttps = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || /^https:\/\/[^\s]+$/.test(v), "Use a full web address starting https://")
+
+const partnerInput = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(2, "Every partner needs its full name").max(120, "Keep the name under 120 characters"),
+  short_name: z.string().trim().min(1, "Add a short name, e.g. HAZ").max(30, "Keep the short name under 30 characters"),
+  relationship: z.string().trim().max(400, "Keep the description under 400 characters"),
+  url: optionalHttps,
+  profile_url: optionalHttps,
+  logo: z
+    .string()
+    .nullish()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || isSafePhoto(v) || /^\/partners\/[\w.-]+$/.test(v), "Upload the logo here; links to logos on other websites can't be used."),
+  logo_permission: z.boolean(),
+})
+const partnersInput = z.object({ partners: z.array(partnerInput).max(30, "Keep it to 30 partners or fewer") })
+
+/**
+ * Saves the whole list of partners in its order: new ones are added, changed
+ * ones updated, removed ones deleted, and logos no longer used are cleaned up.
+ * Admins only.
+ */
+export async function savePartners(input: z.input<typeof partnersInput>): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (!staff.isAdmin) return { ok: false, error: "Partners are changed by admins only. Ask an admin." }
+  const parsed = partnersInput.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const supabase = await staffClient()
+  const { data: existing, error: readError } = await supabase.from("partners").select("id, logo")
+  if (readError) return { ok: false, error: explain(readError) }
+  const keep = new Set(parsed.data.partners.flatMap((p) => (p.id ? [p.id] : [])))
+  const gone = (existing ?? []).map((r) => r.id).filter((id) => !keep.has(id))
+  if (gone.length) {
+    const { error } = await supabase.from("partners").delete().in("id", gone)
+    if (error) return { ok: false, error: explain(error) }
+  }
+  for (const [i, p] of parsed.data.partners.entries()) {
+    const row = {
+      name: p.name,
+      short_name: p.short_name,
+      relationship: p.relationship,
+      url: p.url,
+      profile_url: p.profile_url,
+      logo: p.logo,
+      logo_permission: p.logo_permission,
+      position: i + 1,
+    }
+    const { error } = p.id ? await supabase.from("partners").update(row).eq("id", p.id) : await supabase.from("partners").insert(row)
+    if (error) return { ok: false, error: explain(error) }
+  }
+  const stillUsed = new Set(parsed.data.partners.map((p) => p.logo))
+  const { deleteUnusedFiles } = await import("@/lib/admin/media")
+  await deleteUnusedFiles((existing ?? []).map((r) => r.logo).filter((l) => l && !stillUsed.has(l)))
+  await refreshSite()
+  revalidatePath("/admin/partners")
+  return { ok: true, message: "Saved. The home page and the Partners page show the changes." }
+}
+
 /* ------------------------------------------------------------ contact details, conditions (admins) */
 
 const settingLabels = {

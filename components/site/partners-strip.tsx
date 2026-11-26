@@ -1,5 +1,6 @@
 import Image from "next/image"
-import { partners, shownLogo, type Partner } from "@/content/partners"
+import { shownLogo, type Partner } from "@/content/partners"
+import { getPartners } from "@/content/partners-data"
 import { cn } from "@/lib/utils"
 
 /**
@@ -27,12 +28,13 @@ export function PartnerLogo({ partner, className }: { partner: Partner; classNam
 
 /**
  * Partners as one quiet row of logos on a single white panel (logos are
- * supplied on white), name underneath. Two across on phones, five on desktop.
+ * supplied on white), name underneath. Two across on phones, three on tablets, six on desktop.
  * Each links to the partner's website, or their TBCZ directory profile.
  */
-export function PartnersStrip() {
+export async function PartnersStrip() {
+  const partners = await getPartners()
   return (
-    <ul className="grid grid-cols-2 overflow-hidden rounded-lg bg-white shadow-card lg:grid-cols-5">
+    <ul className="grid grid-cols-2 overflow-hidden rounded-lg bg-white shadow-card sm:grid-cols-3 lg:grid-cols-6">
       {partners.map((p, i) => {
         const href = p.url ?? p.profile
         const cell = cn(
@@ -62,10 +64,12 @@ export function PartnersStrip() {
               i % 2 === 0 && i < partners.length - 1 && "border-r",
               i < partners.length - (partners.length % 2 || 2) && "border-b",
               // An odd one out on phones takes the whole last row.
-              partners.length % 2 === 1 && i === partners.length - 1 && "col-span-2 lg:col-span-1",
-              // Five columns on desktop: the same rules for rows of five.
-              i < partners.length - (partners.length % 5 || 5) ? "lg:border-b" : "lg:border-b-0",
-              (i + 1) % 5 === 0 || i === partners.length - 1 ? "lg:border-r-0" : "lg:border-r",
+              partners.length % 2 === 1 && i === partners.length - 1 && "col-span-2 sm:col-span-1",
+              // Three columns on tablets and six on desktop: the same rules for rows of three and six.
+              i < partners.length - (partners.length % 3 || 3) ? "sm:border-b" : "sm:border-b-0",
+              (i + 1) % 3 === 0 || i === partners.length - 1 ? "sm:border-r-0" : "sm:border-r",
+              i < partners.length - (partners.length % 6 || 6) ? "lg:border-b" : "lg:border-b-0",
+              (i + 1) % 6 === 0 || i === partners.length - 1 ? "lg:border-r-0" : "lg:border-r",
             )}
           >
             {href ? (

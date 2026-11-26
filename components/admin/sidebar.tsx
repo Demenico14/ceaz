@@ -33,6 +33,7 @@ import {
   Question,
   SignOut,
   User,
+  Handshake,
   X,
 } from "./icons"
 
@@ -60,6 +61,7 @@ const sections: { title: string; items: Item[] }[] = [
       { href: "/admin/events", label: "Events", Icon: CalendarBlank },
       { href: "/admin/faqs", label: "FAQs", Icon: Question },
       { href: "/admin/leadership", label: "Leadership", Icon: User },
+      { href: "/admin/partners", label: "Partners", Icon: Handshake, adminOnly: true },
     ],
   },
   {

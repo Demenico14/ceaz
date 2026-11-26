@@ -67,6 +67,13 @@ export function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`
 }
 
+/** The Catering Industry Pension Fund: a separate body CEAZ helped establish (linked at the Administrator's request, 25 November 2026). */
+export const cipf = {
+  name: "Catering Industry Pension Fund",
+  shortName: "CIPF",
+  website: "https://cipf.co.zw",
+}
+
 /** NEC Catering is a separate body. We link to it; we do not provide its services. */
 export const necCatering = {
   name: "National Employment Council for the Catering Industry",

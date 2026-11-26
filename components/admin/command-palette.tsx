@@ -35,6 +35,7 @@ const pages = (isAdmin: boolean) =>
     ["Membership fees", "/admin/membership-fees", "annual fees subscriptions prices usd zig"],
     ["FAQs", "/admin/faqs"],
     ["Leadership", "/admin/leadership", "president executive secretariat"],
+    ["Partners", "/admin/partners", "working with logos nec cipf haz tbcz roaz emcoz"],
     ["Legal pages", "/admin/legal", "privacy terms cookies"],
     ["Conditions summary", "/admin/conditions", "hours overtime leave levies nec deductions exemptions"],
     ["Contact details", "/admin/contact-details", "phone email address office hours dpo potraz licence map"],
