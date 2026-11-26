@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { LeaderEditor } from "@/components/admin/leader-editor"
+import { similarNames } from "@/lib/admin/names"
 
 export const metadata: Metadata = { title: "Leadership" }
 
@@ -35,9 +36,21 @@ export default async function LeaderPage({
   if (!UUID.test(id)) notFound()
   const { data } = await supabase.from("leaders").select("*").eq("id", id).maybeSingle()
   if (!data) notFound()
+  // Other entries, for linking the same person across sections. person_id is absent until migration 029 runs.
+  const { data: everyone } = await supabase.from("leaders").select("*").neq("id", id).order("name")
+  const title = (key: string) => sections.find((s) => s.key === key)?.title ?? key
+  const others = (everyone ?? []).map((r) => ({
+    id: r.id as string,
+    name: r.name as string,
+    role: r.role as string,
+    section: title(r.section),
+    linked: Boolean(data.person_id) && r.person_id === data.person_id,
+    similar: similarNames(data.name, r.name),
+  }))
   return (
     <LeaderEditor
       id={id}
+      links={{ supported: "person_id" in data, others }}
       sections={sections}
       canDelete={staff.isAdmin}
       initial={{

@@ -6,6 +6,7 @@ import { staffClient } from "@/lib/supabase/server"
 import { WorkspaceHeader } from "@/components/admin/ui"
 import { QuoteEditor } from "@/components/admin/leader-editor"
 import { AddSection, PersonMenu, SectionHeader } from "@/components/admin/leadership-sections"
+import { LinkSimple } from "@/components/admin/icons"
 
 export const metadata: Metadata = { title: "Leadership" }
 
@@ -13,13 +14,17 @@ export default async function LeadershipAdminPage() {
   const staff = await requireStaff()
   const supabase = await staffClient()
   const [{ data: people }, { data: quote }, { data: sectionRows }] = await Promise.all([
-    supabase.from("leaders").select("id, section, name, role, organisation, photo_url, position").order("position").order("name"),
+    // "*" so person_id (linked entries) comes back once migration 029 has run, and nothing breaks before.
+    supabase.from("leaders").select("*").order("position").order("name"),
     supabase.from("settings").select("value").eq("key", "president_quote").maybeSingle(),
     supabase.from("leadership_sections").select("key, title, position").order("position").order("key"),
   ])
   // President first, always; the rest in the order staff set.
   const sections = [...(sectionRows ?? [])].sort((a, b) => Number(b.key === "president") - Number(a.key === "president"))
   const movable = sections.filter((s) => s.key !== "president")
+  // How many entries each linked person has, for the "linked" marker on each row.
+  const linkedCount = new Map<string, number>()
+  for (const p of people ?? []) if (p.person_id) linkedCount.set(p.person_id, (linkedCount.get(p.person_id) ?? 0) + 1)
   const q = (quote?.value ?? { text: "", attribution: "" }) as { text: string; attribution: string }
 
   return (
@@ -59,7 +64,16 @@ export default async function LeadershipAdminPage() {
                         </span>
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium group-hover:underline group-hover:underline-offset-4">{p.name}</span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="truncate text-[15px] font-medium group-hover:underline group-hover:underline-offset-4">{p.name}</span>
+                          {p.person_id && (linkedCount.get(p.person_id) ?? 0) > 1 && (
+                            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-ws-muted" title="Linked: name, organisation and photo are shared with this person's other entries">
+                              <LinkSimple className="h-3.5 w-3.5" aria-hidden />
+                              {(linkedCount.get(p.person_id) ?? 0) - 1} more
+                              <span className="sr-only"> linked {(linkedCount.get(p.person_id) ?? 0) - 1 === 1 ? "entry" : "entries"}</span>
+                            </span>
+                          )}
+                        </span>
                         <span className="block truncate text-[13px] text-ws-muted">
                           {p.role}
                           {p.organisation ? ` · ${p.organisation}` : ""}

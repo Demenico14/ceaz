@@ -354,12 +354,99 @@ export async function saveLeader(id: string | null, input: z.input<typeof leader
     if (res.error.code === "23505") return { ok: false, error: "There is already a President. Edit that entry instead." }
     return { ok: false, error: explain(res.error) }
   }
-  if (oldPhoto && oldPhoto !== parsed.data.photo_url) {
+  // Linked entries (the same person in other sections) take the same name, organisation and photo.
+  const synced = await syncLinkedLeaders(supabase, res.data.id)
+  if (!synced.ok) return synced
+  const oldPhotos = [oldPhoto, ...synced.replacedPhotos].filter((u) => u && u !== parsed.data.photo_url)
+  if (oldPhotos.length) {
     const { deleteUnusedFiles } = await import("@/lib/admin/media")
-    await deleteUnusedFiles([oldPhoto])
+    await deleteUnusedFiles(oldPhotos)
   }
   await refreshSite()
-  return { ok: true, id: res.data.id, message: "Saved. The Leadership page is updated." }
+  const also = synced.count ? ` Name, organisation and photo also updated in ${synced.count === 1 ? "1 linked entry" : `${synced.count} linked entries`}.` : ""
+  return { ok: true, id: res.data.id, message: `Saved. The Leadership page is updated.${also}` }
+}
+
+type LeaderRow = { id: string; name: string; organisation: string; photo_url: string | null; person_id?: string | null }
+
+/**
+ * Copies one entry's name, organisation and photo to every entry linked to it.
+ * A no-op until the person_id column exists (migration 20261126000029).
+ */
+async function syncLinkedLeaders(
+  supabase: SupabaseClient,
+  id: string,
+): Promise<{ ok: true; count: number; replacedPhotos: string[] } | { ok: false; error: string }> {
+  const { data: me } = await supabase.from("leaders").select("*").eq("id", id).maybeSingle<LeaderRow>()
+  if (!me?.person_id) return { ok: true, count: 0, replacedPhotos: [] }
+  const { data: others, error } = await supabase.from("leaders").select("*").eq("person_id", me.person_id).neq("id", id).returns<LeaderRow[]>()
+  if (error) return { ok: false, error: explain(error) }
+  if (!others?.length) return { ok: true, count: 0, replacedPhotos: [] }
+  const { error: e } = await supabase
+    .from("leaders")
+    .update({ name: me.name, organisation: me.organisation, photo_url: me.photo_url })
+    .eq("person_id", me.person_id)
+    .neq("id", id)
+  if (e) return { ok: false, error: explain(e) }
+  const replacedPhotos = others.map((o) => o.photo_url).filter((u): u is string => Boolean(u) && u !== me.photo_url)
+  return { ok: true, count: others.length, replacedPhotos }
+}
+
+/**
+ * Links two entries as the same person. The entry being edited wins on name and
+ * organisation; its photo is used, or the other entry's if it has none. Bios stay separate.
+ */
+export async function linkLeader(id: string, otherId: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  if (id === otherId) return { ok: false, error: "Choose a different entry." }
+  const supabase = await staffClient()
+  const { data: rows, error } = await supabase.from("leaders").select("*").in("id", [id, otherId]).returns<LeaderRow[]>()
+  if (error) return { ok: false, error: explain(error) }
+  const me = rows?.find((r) => r.id === id)
+  const other = rows?.find((r) => r.id === otherId)
+  if (!me || !other) return { ok: false, error: "One of those entries no longer exists. Reload the page." }
+  if (!("person_id" in me)) return { ok: false, error: "Linking needs a database update first (migration 20261126000029_leader_links). Ask the developer to run it." }
+  const group = me.person_id ?? other.person_id ?? crypto.randomUUID()
+  // Merging two existing groups: move the other group's entries into this one.
+  if (other.person_id && other.person_id !== group) {
+    const { error: e } = await supabase.from("leaders").update({ person_id: group }).eq("person_id", other.person_id)
+    if (e) return { ok: false, error: explain(e) }
+  }
+  const { error: e2 } = await supabase.from("leaders").update({ person_id: group }).in("id", [id, otherId])
+  if (e2) return { ok: false, error: explain(e2) }
+  // Keep a photo if only the other entry has one.
+  if (!me.photo_url && other.photo_url) {
+    const { error: e3 } = await supabase.from("leaders").update({ photo_url: other.photo_url }).eq("id", id)
+    if (e3) return { ok: false, error: explain(e3) }
+  }
+  const synced = await syncLinkedLeaders(supabase, id)
+  if (!synced.ok) return synced
+  if (synced.replacedPhotos.length) {
+    const { deleteUnusedFiles } = await import("@/lib/admin/media")
+    await deleteUnusedFiles(synced.replacedPhotos)
+  }
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, message: `Linked. ${me.name}'s name, organisation and photo now stay the same in ${synced.count + 1} entries.` }
+}
+
+/** Unlinks an entry from the others; it keeps its current name, organisation and photo. */
+export async function unlinkLeader(id: string): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const supabase = await staffClient()
+  const { data: me, error } = await supabase.from("leaders").select("*").eq("id", id).maybeSingle<LeaderRow>()
+  if (error) return { ok: false, error: explain(error) }
+  if (!me?.person_id) return { ok: true, message: "Not linked." }
+  const { error: e } = await supabase.from("leaders").update({ person_id: null }).eq("id", id)
+  if (e) return { ok: false, error: explain(e) }
+  // A group of one is no group.
+  const { data: rest } = await supabase.from("leaders").select("id").eq("person_id", me.person_id)
+  if (rest && rest.length === 1) await supabase.from("leaders").update({ person_id: null }).eq("id", rest[0].id)
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, message: "Unlinked. Changes to this entry no longer carry over." }
 }
 
 export async function deleteLeader(id: string): Promise<ActionResult> {

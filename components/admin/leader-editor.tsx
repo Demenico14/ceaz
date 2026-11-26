@@ -4,12 +4,12 @@ import { useRef, useState, useTransition } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { deleteLeader, saveLeader, saveQuote, type ActionResult } from "@/app/admin/actions"
+import { deleteLeader, linkLeader, saveLeader, saveQuote, unlinkLeader, type ActionResult } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
 import { AutoGrow, PropertyControl, propertyInput } from "./fields"
 import { EditorBar, ResultBanner, useSaveShortcut, useUnsavedWarning } from "./result-banner"
 import { buttonClass } from "./ui"
-import { CaretRight, Trash } from "./icons"
+import { CaretRight, LinkSimple, Trash } from "./icons"
 import { confirmAction } from "./safety"
 
 type Leader = {
@@ -23,16 +23,22 @@ type Leader = {
   position: number
 }
 
+/** Another leadership entry, for linking the same person across sections. */
+export type OtherEntry = { id: string; name: string; role: string; section: string; linked: boolean; similar: boolean }
+
 /** One person on the Leadership page, as a short profile document. */
 export function LeaderEditor({
   id,
   initial,
   canDelete,
   sections,
+  links,
 }: {
   id: string | null
   initial: Leader
   canDelete: boolean
+  /** Other entries; absent for a new person. `supported` is false until the database has person_id. */
+  links?: { supported: boolean; others: OtherEntry[] }
   /** Leadership page sections, in page order. */
   sections: { key: string; title: string }[]
 }) {
@@ -196,6 +202,8 @@ export function LeaderEditor({
         </div>
       </dl>
 
+      {id && links && <LinkedEntries id={id} dirty={dirty} {...links} />}
+
       <label htmlFor="leader-bio" className="mt-8 block text-sm font-medium text-ws-muted">
         Bio
       </label>
@@ -232,6 +240,120 @@ export function LeaderEditor({
         </footer>
       )}
     </form>
+  )
+}
+
+/**
+ * "Same person elsewhere": entries linked to this one share its name, organisation
+ * and photo (role and bio stay separate). Suggests entries with similar names.
+ */
+function LinkedEntries({ id, dirty, supported, others }: { id: string; dirty: boolean; supported: boolean; others: OtherEntry[] }) {
+  const router = useRouter()
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pick, setPick] = useState("")
+  const [pending, start] = useTransition()
+  const linked = others.filter((o) => o.linked)
+  const suggested = others.filter((o) => o.similar && !o.linked)
+  const rest = others.filter((o) => !o.linked)
+  const locked = pending || dirty || !supported
+
+  const run = (fn: () => Promise<ActionResult>) =>
+    start(async () => {
+      const r = await fn()
+      setResult(r)
+      if (r.ok) {
+        setPick("")
+        router.refresh()
+      }
+    })
+
+  const entry = (o: OtherEntry) => (
+    <span className="min-w-0 flex-1">
+      <Link href={`/admin/leadership/${o.id}`} className="block truncate text-[15px] font-medium hover:underline hover:underline-offset-4">
+        {o.section}
+      </Link>
+      <span className="block truncate text-[13px] text-ws-muted">
+        {o.name}
+        {o.role ? ` · ${o.role}` : ""}
+      </span>
+    </span>
+  )
+
+  return (
+    <section aria-labelledby="links-title" className="mt-8 border-b border-ws-line pb-6">
+      <h2 id="links-title" className="flex items-center gap-2 text-sm font-medium text-ws-muted">
+        <LinkSimple className="h-4 w-4" aria-hidden /> Same person in other sections
+      </h2>
+      <p className="mt-1 text-[13px] text-ws-muted">
+        Linked entries share name, organisation and photo, so you only update them once. Role and bio stay separate.
+      </p>
+      {!supported && (
+        <p className="mt-3 rounded-md bg-ws-side px-3 py-2 text-sm">
+          Linking needs a one-off database update (migration 20261126000029_leader_links). Ask the developer to run it.
+        </p>
+      )}
+      {supported && dirty && <p className="mt-3 text-sm text-ws-muted">Save your changes first, then link or unlink.</p>}
+
+      {linked.length > 0 && (
+        <ul className="mt-3 divide-y divide-ws-line" aria-label="Linked entries">
+          {linked.map((o) => (
+            <li key={o.id} className="flex min-h-12 items-center gap-3 py-1.5">
+              {entry(o)}
+              <button type="button" disabled={locked} onClick={() => run(() => unlinkLeader(o.id))} className={buttonClass("quiet", "text-ws-muted")}>
+                Unlink<span className="sr-only"> {o.section}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {suggested.length > 0 && (
+        <div className="mt-4">
+          <p className="text-[13px] font-medium text-ws-ink">Looks like the same person</p>
+          <ul className="mt-1 divide-y divide-ws-line">
+            {suggested.map((o) => (
+              <li key={o.id} className="flex min-h-12 items-center gap-3 py-1.5">
+                {entry(o)}
+                <button type="button" disabled={locked} onClick={() => run(() => linkLeader(id, o.id))} className={buttonClass("outline")}>
+                  <LinkSimple className="h-4 w-4" aria-hidden /> Link<span className="sr-only"> {o.section}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {rest.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <label htmlFor="link-other" className="sr-only">
+            Link another entry
+          </label>
+          <select
+            id="link-other"
+            value={pick}
+            disabled={locked}
+            onChange={(e) => setPick(e.target.value)}
+            className={cn(propertyInput, "w-auto max-w-full flex-1 cursor-pointer sm:max-w-md")}
+          >
+            <option value="">Link another entry…</option>
+            {rest.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name} · {o.role} · {o.section}
+              </option>
+            ))}
+          </select>
+          <button type="button" disabled={locked || !pick} onClick={() => run(() => linkLeader(id, pick))} className={buttonClass("outline")}>
+            Link
+          </button>
+        </div>
+      )}
+
+      {result && (
+        <p role={result.ok ? "status" : "alert"} className={cn("mt-3 text-sm", result.ok ? "text-ws-live-ink" : "text-ws-danger")}>
+          {result.ok ? result.message : result.error}
+        </p>
+      )}
+    </section>
   )
 }
 
