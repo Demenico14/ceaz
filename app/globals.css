@@ -666,3 +666,244 @@ html[data-consent="unset"] .consent-banner {
 .ws fieldset:disabled button {
   cursor: default;
 }
+
+/*
+ * Homepage intro (components/site/site-intro.tsx). Hidden unless the boot script
+ * set <html data-intro> before the first paint. Timeline, in ms from start:
+ *   0–950     cursor drags a frame; the plate mark lands in it
+ *   1100–1750 the word frame opens; C, E, A, Z are set one by one
+ *   1900–2400 the tagline sweeps in
+ *   2750      the canvas wipes up (750ms) to reveal the page
+ * Nothing moves until .is-playing (the logo has decoded).
+ */
+.ceaz-intro {
+  display: none;
+}
+html[data-intro] {
+  overflow: hidden;
+}
+html[data-intro] .ceaz-intro {
+  --ci-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ci-line: var(--clay);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--inverse-foreground);
+  background-color: var(--brand-800);
+  /* A design canvas: faint dot grid, slightly brighter at the centre. */
+  background-image:
+    radial-gradient(ellipse at center, rgb(255 255 255 / 0.05), transparent 65%),
+    radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.2px);
+  background-size: 100% 100%, 22px 22px;
+  clip-path: inset(0 0 0 0);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ceaz-intro *,
+.ceaz-intro *::before {
+  animation-play-state: paused;
+}
+.ceaz-intro.is-playing *,
+.ceaz-intro.is-playing *::before {
+  animation-play-state: running;
+}
+
+.ci-stage {
+  position: relative;
+  width: min(84vw, 620px);
+  aspect-ratio: 485 / 148;
+}
+.ci-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@keyframes ci-land {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(8px);
+  }
+}
+@keyframes ci-drop {
+  from {
+    opacity: 0;
+    transform: translateY(16%);
+    filter: blur(6px);
+  }
+}
+@keyframes ci-sweep {
+  from {
+    clip-path: inset(83.8% 100% 4% 27.8%);
+  }
+}
+.ci-mark {
+  transform-origin: 13% 50%;
+  animation: ci-land 420ms var(--ci-ease) 620ms both;
+}
+.ci-c { animation: ci-drop 380ms var(--ci-ease) 1180ms both; }
+.ci-e { animation: ci-drop 380ms var(--ci-ease) 1330ms both; }
+.ci-a { animation: ci-drop 380ms var(--ci-ease) 1480ms both; }
+.ci-z { animation: ci-drop 380ms var(--ci-ease) 1630ms both; }
+.ci-tag { animation: ci-sweep 520ms cubic-bezier(0.65, 0, 0.35, 1) 1930ms both; }
+
+/* Selection frames: open from the top-left as the cursor drags, then let go. */
+.ci-frame {
+  position: absolute;
+  border: 1px solid var(--ci-line);
+  opacity: 0;
+}
+.ci-handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -4px;
+  background: var(--white, #fff);
+  border: 1px solid var(--ci-line);
+}
+.ci-size {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  translate: -50% 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--ci-line);
+  color: var(--brand-900);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes ci-frame {
+  0% {
+    opacity: 1;
+    clip-path: inset(-40px 100% 100% -12px);
+  }
+  55% {
+    clip-path: inset(-40px -12px -40px -12px);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(-40px -12px -40px -12px);
+  }
+}
+.ci-frame-mark { animation: ci-frame 760ms linear 480ms both; }
+.ci-frame-word { animation: ci-frame 1000ms linear 1080ms both; }
+.ci-frame-tag { animation: ci-frame 720ms linear 1880ms both; }
+
+/* The collaborator's cursor, positioned in stage percentages. */
+.ci-cursor {
+  position: absolute;
+  left: 112%;
+  top: 170%;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  animation: ci-cursor 2700ms cubic-bezier(0.45, 0, 0.2, 1) 120ms both;
+}
+.ci-cursor svg {
+  fill: var(--white, #fff);
+  stroke: var(--brand-900);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.ci-cursor-name {
+  margin-top: 14px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ci-line);
+  color: var(--brand-900);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+@keyframes ci-cursor {
+  0% { left: 112%; top: 170%; opacity: 0; }
+  10% { opacity: 1; }
+  13% { left: 0.4%; top: 3%; }
+  29% { left: 25.4%; top: 84%; }
+  36% { left: 28.2%; top: 11%; }
+  60% { left: 98.5%; top: 77%; }
+  66% { left: 28.2%; top: 85%; }
+  84% { left: 98.5%; top: 94%; }
+  94% { opacity: 1; }
+  100% { left: 114%; top: 150%; opacity: 0; }
+}
+
+/* Corner furniture: live status (bottom left), count (bottom right), skip (top right). */
+.ci-status,
+.ci-count,
+.ci-skip {
+  position: absolute;
+  font-size: 13px;
+  line-height: 1;
+}
+.ci-status {
+  left: max(16px, 3vw);
+  bottom: max(16px, 3vw);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgb(251 243 241 / 0.2);
+  border-radius: 999px;
+  color: rgb(251 243 241 / 0.88);
+}
+.ci-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ci-line);
+  animation: ceaz-breathe 1.4s ease-in-out infinite;
+}
+.ci-count {
+  right: max(16px, 3vw);
+  bottom: max(20px, calc(3vw + 4px));
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgb(251 243 241 / 0.88);
+}
+.ci-skip {
+  top: max(12px, 2vw);
+  right: max(12px, 2vw);
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: rgb(251 243 241 / 0.88);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(251 243 241 / 0.4);
+}
+.ci-skip:hover {
+  color: #fff;
+}
+.ci-skip:focus-visible {
+  outline: 2px solid var(--ci-line);
+  outline-offset: 2px;
+}
+
+/* The exit: the canvas wipes up; the logo lifts a little faster, for depth. */
+.ceaz-intro.is-leaving {
+  transition: clip-path var(--ci-wipe, 750ms) cubic-bezier(0.76, 0, 0.24, 1);
+  clip-path: inset(0 0 100% 0);
+}
+.ceaz-intro.is-leaving .ci-stage {
+  transition:
+    transform var(--ci-wipe, 750ms) cubic-bezier(0.76, 0, 0.24, 1),
+    opacity calc(var(--ci-wipe, 750ms) * 0.6) ease-out;
+  transform: translateY(-14vh);
+  opacity: 0;
+}

@@ -19,6 +19,7 @@ import { FacebookFeed } from "@/components/site/facebook-feed"
 import { ButtonLink } from "@/components/site/button-link"
 import { CtaBand } from "@/components/site/cta-band"
 import { Photo } from "@/components/site/photo"
+import { SiteIntro } from "@/components/site/site-intro"
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} (${site.shortName})` },
@@ -36,6 +37,7 @@ export default async function HomePage() {
   const events = upcoming.slice(0, 3)
   return (
     <>
+      <SiteIntro />
       <HomeHero />
       {/* Pinned to the hero's bottom edge: the current wage schedule is part of the first screen. */}
       <WageScheduleBanner pinned />
