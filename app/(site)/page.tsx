@@ -20,6 +20,7 @@ import { ButtonLink } from "@/components/site/button-link"
 import { CtaBand } from "@/components/site/cta-band"
 import { Photo } from "@/components/site/photo"
 import { SiteIntro } from "@/components/site/site-intro"
+import { FloatingEvent } from "@/components/site/floating-event"
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} (${site.shortName})` },
@@ -38,7 +39,8 @@ export default async function HomePage() {
   return (
     <>
       <SiteIntro />
-      <HomeHero nextEvent={upcoming[0]} moreEvents={Math.max(0, upcoming.length - 1)} />
+      {upcoming[0] && <FloatingEvent item={upcoming[0]} more={upcoming.length - 1} />}
+      <HomeHero />
       {/* Pinned to the hero's bottom edge: the current wage schedule is part of the first screen. */}
       <WageScheduleBanner pinned />
 

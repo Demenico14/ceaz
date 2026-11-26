@@ -908,9 +908,144 @@ html[data-intro] .ceaz-intro {
   opacity: 0;
 }
 
-/* The next-event card on the home hero settles in just after the hero text. */
+/*
+ * The next-event card floating bottom-right on the homepage (components/site/floating-event.tsx).
+ * Kept out of the way while the intro plays and while the cookie banner (same corner) is up;
+ * it rises in once the page is clear.
+ */
+html[data-intro] .floating-event,
+html[data-consent="unset"] .floating-event {
+  display: none;
+}
+/* Two states: the open card, or folded into a pill (data-state set by the component). */
+.floating-event[data-state="open"] .fe-pill,
+.floating-event[data-state="pill"] .fe-card {
+  display: none;
+}
+.floating-event[data-state="pill"] {
+  left: auto;
+}
+.fe-card {
+  width: 100%;
+  padding: 10px;
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(43 2 1 / 0.06),
+    0 18px 40px -12px rgb(43 2 1 / 0.28);
+  outline: 1px solid rgb(43 2 1 / 0.06);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease-out;
+}
+@media (min-width: 640px) {
+  .fe-card {
+    width: 21rem;
+    padding: 12px 12px 14px;
+    border-radius: 1.75rem;
+  }
+  .fe-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 2px rgb(43 2 1 / 0.06),
+      0 24px 48px -14px rgb(43 2 1 / 0.34);
+  }
+}
+/* The "available" style badge and the folded pill share one look: white, round, a live dot. */
+.fe-badge,
+.fe-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--foreground);
+}
+.fe-badge {
+  padding: 8px 12px 8px 10px;
+  background: var(--muted);
+}
+.fe-pill {
+  display: flex;
+  min-height: 48px;
+  padding: 0 20px 0 16px;
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(43 2 1 / 0.06),
+    0 12px 28px -10px rgb(43 2 1 / 0.3);
+  outline: 1px solid rgb(43 2 1 / 0.06);
+  transition: transform 0.2s ease-out;
+}
+.fe-pill:hover {
+  transform: translateY(-1px);
+}
+.fe-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--clay);
+}
+.fe-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.fe-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+/* The card's main button: a maroon pill. The whole card is the link; this is its visible face. */
+.fe-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 0 20px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.15s ease-out;
+}
+.group:hover .fe-cta {
+  background: var(--primary-hover);
+}
+.fe-pill:focus-visible,
+.fe-close:focus-visible,
+.fe-card a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .hero-event {
-    animation: ceaz-banner-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards;
+  .floating-event:not([hidden]) {
+    animation: ceaz-banner-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s backwards;
+  }
+  /* The live dot breathes a soft ring, like an "available" light. */
+  .fe-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: var(--clay);
+    opacity: 0;
+    animation: fe-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+}
+@keyframes fe-ping {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.45;
+  }
+  80%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
