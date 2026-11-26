@@ -907,3 +907,10 @@ html[data-intro] .ceaz-intro {
   transform: translateY(-14vh);
   opacity: 0;
 }
+
+/* The next-event card on the home hero settles in just after the hero text. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-event {
+    animation: ceaz-banner-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards;
+  }
+}

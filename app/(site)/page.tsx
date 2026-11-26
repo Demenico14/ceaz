@@ -38,7 +38,7 @@ export default async function HomePage() {
   return (
     <>
       <SiteIntro />
-      <HomeHero />
+      <HomeHero nextEvent={upcoming[0]} moreEvents={Math.max(0, upcoming.length - 1)} />
       {/* Pinned to the hero's bottom edge: the current wage schedule is part of the first screen. */}
       <WageScheduleBanner pinned />
 

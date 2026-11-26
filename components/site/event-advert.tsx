@@ -387,3 +387,60 @@ export function PastEventRow({ item }: { item: EventItem }) {
     </article>
   )
 }
+
+/**
+ * The next event as a small card on the home hero: date tile, what it is,
+ * when and where, and a link to its page. Only shown when an event is coming up.
+ */
+export function HeroEventCard({ item, more = 0, className }: { item: EventItem; more?: number; className?: string }) {
+  const { Icon, label } = eventTypeStyle[item.type]
+  return (
+    <article
+      className={cn(
+        "group relative flex gap-4 rounded-xl bg-card p-4 shadow-raised ring-1 ring-black/5 transition-transform duration-200 ease-out hover:-translate-y-0.5 sm:p-5",
+        className,
+      )}
+    >
+      <EventDateTile item={item} className="shrink-0 self-start" />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-accent-ink">
+          <Icon aria-hidden className="h-4 w-4" />
+          {label}
+        </p>
+        <h2 className="mt-1 line-clamp-2 text-[17px] leading-snug font-bold text-balance">
+          <Link
+            href={`/events/${item.slug}`}
+            className="decoration-2 underline-offset-[0.18em] group-hover:underline after:absolute after:inset-0 after:rounded-xl"
+          >
+            {item.title}
+          </Link>
+        </h2>
+        <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-muted-foreground">
+          {!item.date && (
+            <>
+              <Text value={item.dateLabel ?? "Date to be confirmed"} />
+              <span aria-hidden> · </span>
+            </>
+          )}
+          {item.time && (
+            <>
+              {item.time}
+              <span aria-hidden> · </span>
+            </>
+          )}
+          <Text value={item.location} />
+        </p>
+        <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] font-semibold text-primary">
+          <span className="inline-flex items-center gap-1">
+            Event details <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+          {more > 0 && (
+            <Link href="/events" className="relative z-10 font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground">
+              {more === 1 ? "1 more event" : `${more} more events`}
+            </Link>
+          )}
+        </p>
+      </div>
+    </article>
+  )
+}
