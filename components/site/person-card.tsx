@@ -3,6 +3,7 @@ import type { Leader } from "@/content/schema"
 import { isPlaceholder } from "@/content/placeholder"
 import { photoPlaceholders } from "@/content/photo-placeholders"
 import { Text } from "./text"
+import { ExpandableBio } from "./expandable-bio"
 
 function initials(name: string) {
   return name
@@ -104,8 +105,50 @@ export function PersonCard({
     </div>
   )
 
+  if (showBio) {
+    // Profile layout (the presidium): a small portrait beside the name, the bio trimmed beside it
+    // so cards with long, short or no bios still line up. On phones the bio drops below.
+    return (
+      <article className="grid grid-cols-[5rem_1fr] items-center gap-x-5 gap-y-4 sm:grid-cols-[9rem_1fr] sm:items-start sm:gap-x-7 lg:grid-cols-[10rem_1fr]">
+        <div
+          className="photo relative aspect-square w-full overflow-hidden rounded-full sm:row-span-2 sm:aspect-[4/5] sm:rounded-xl"
+          style={preview ? { backgroundColor: preview.color } : undefined}
+          suppressHydrationWarning
+        >
+          {person.photo ? (
+            portrait
+          ) : (
+            <div className="grid h-full place-items-center bg-tint text-primary">
+              <span className="text-2xl font-semibold sm:text-4xl" aria-hidden>
+                {initials(person.name)}
+              </span>
+            </div>
+          )}
+        </div>
+        <div>
+          {showName && (
+            <Heading className="mb-1 text-xl font-semibold lg:text-2xl">
+              <Text value={person.name} />
+            </Heading>
+          )}
+          <p className="mb-1 font-medium text-primary">
+            <Text value={person.role} />
+          </p>
+          <p className="text-sm text-muted-foreground">
+            <Text value={person.organisation} />
+          </p>
+        </div>
+        {person.bio.length > 0 && (
+          <div className="col-span-2 sm:col-span-1 sm:col-start-2">
+            <ExpandableBio paragraphs={person.bio} name={person.name} />
+          </div>
+        )}
+      </article>
+    )
+  }
+
   return (
-    <article className="flex flex-wrap items-center gap-5 sm:block">
+    <article className="flex items-center gap-5 sm:block">
       <div
         className="photo relative aspect-square w-24 shrink-0 rounded-full sm:mb-5 sm:aspect-[4/5] sm:w-full sm:rounded-xl"
         style={preview ? { backgroundColor: preview.color } : undefined}
@@ -127,14 +170,6 @@ export function PersonCard({
           <Text value={person.organisation} />
         </p>
       </div>
-      {showBio && person.bio.length > 0 && (
-        // Full width under the photo row on phones; under the name from sm up.
-        <div className="basis-full space-y-3 text-[15px] leading-relaxed text-muted-foreground sm:mt-4">
-          {person.bio.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </div>
-      )}
     </article>
   )
 }

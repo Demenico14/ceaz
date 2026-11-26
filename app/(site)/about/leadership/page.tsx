@@ -73,7 +73,16 @@ export default async function LeadershipPage() {
         return (
           <Section key={g.key} tone={gi % 2 === 1 ? "muted" : undefined} aria-labelledby={`group-${g.key}`}>
             <SectionHeading id={`group-${g.key}`} title={g.title} />
-            <ul className={compact ? "grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3" : "grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3"}>
+            <ul
+              className={
+                gi === 0
+                  ? // Profile cards with bios: one per row on phones and tablets, two side by side from lg.
+                    "grid grid-cols-1 gap-y-12 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-14"
+                  : compact
+                    ? "grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3"
+                    : "grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3"
+              }
+            >
               {g.people.map((p, i) =>
                 gi === 0 ? (
                   <Reveal as="li" key={i} delay={(i % 3) * 0.08}>
