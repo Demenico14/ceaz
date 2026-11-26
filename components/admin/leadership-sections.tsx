@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { createLeadershipSection, deleteLeadershipSection, moveLeadershipSection, type ActionResult } from "@/app/admin/actions"
+import { createLeadershipSection, deleteLeadershipSection, moveLeader, moveLeadershipSection, type ActionResult } from "@/app/admin/actions"
 import { cn } from "@/lib/utils"
 import { InlineHeading } from "./inline-heading"
 import { RowMenu, type Confirm, type MenuItem } from "./menu"
@@ -95,6 +95,37 @@ export function SectionHeader({
       </div>
       {result && !result.ok && <Banner kind="error">{result.error}</Banner>}
     </>
+  )
+}
+
+/** The "⋯" beside a person: move them up or down within their section. */
+export function PersonMenu({ id, name, first, last }: { id: string; name: string; first: boolean; last: boolean }) {
+  const router = useRouter()
+  const [error, setError] = useState<string | null>(null)
+  const [pending, start] = useTransition()
+  const move = (direction: "up" | "down") =>
+    start(async () => {
+      const r = await moveLeader(id, direction)
+      if (!r.ok) setError(r.error)
+      else {
+        setError(null)
+        router.refresh()
+      }
+    })
+  const items: MenuItem[] = [
+    ...(!first ? [{ label: "Move up", Icon: ArrowUp, onSelect: () => move("up") }] : []),
+    ...(!last ? [{ label: "Move down", Icon: ArrowDown, onSelect: () => move("down") }] : []),
+  ]
+  if (items.length === 0) return null
+  return (
+    <div className={cn("flex shrink-0 items-center gap-2", pending && "opacity-50")}>
+      {error && (
+        <span role="alert" className="text-xs text-ws-danger">
+          {error}
+        </span>
+      )}
+      <RowMenu label={`Move ${name}`} items={items} />
+    </div>
   )
 }
 

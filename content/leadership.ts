@@ -39,7 +39,7 @@ export async function getLeadership(): Promise<Leadership> {
   }
   const client = publicClient()
   const [leaders, quote, sections] = await Promise.all([
-    client.from("leaders").select("section, name, role, organisation, bio, photo_url, approval_note, position").order("position"),
+    client.from("leaders").select("section, name, role, organisation, bio, photo_url, approval_note, position").order("position").order("name"),
     client.from("settings").select("value").eq("key", "president_quote").maybeSingle(),
     client.from("leadership_sections").select("key, title, position").order("position").order("key"),
   ])

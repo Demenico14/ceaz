@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/admin/session"
 import { staffClient } from "@/lib/supabase/server"
 import { WorkspaceHeader } from "@/components/admin/ui"
 import { QuoteEditor } from "@/components/admin/leader-editor"
-import { AddSection, SectionHeader } from "@/components/admin/leadership-sections"
+import { AddSection, PersonMenu, SectionHeader } from "@/components/admin/leadership-sections"
 
 export const metadata: Metadata = { title: "Leadership" }
 
@@ -13,7 +13,7 @@ export default async function LeadershipAdminPage() {
   const staff = await requireStaff()
   const supabase = await staffClient()
   const [{ data: people }, { data: quote }, { data: sectionRows }] = await Promise.all([
-    supabase.from("leaders").select("id, section, name, role, organisation, photo_url, position").order("position"),
+    supabase.from("leaders").select("id, section, name, role, organisation, photo_url, position").order("position").order("name"),
     supabase.from("settings").select("value").eq("key", "president_quote").maybeSingle(),
     supabase.from("leadership_sections").select("key, title, position").order("position").order("key"),
   ])
@@ -48,9 +48,9 @@ export default async function LeadershipAdminPage() {
               </p>
             ) : (
               <ul className="divide-y divide-ws-line">
-                {rows.map((p) => (
-                  <li key={p.id}>
-                    <Link href={`/admin/leadership/${p.id}`} className="group -mx-2.5 flex min-h-14 items-center gap-3 rounded-md px-2.5 py-2 hover:bg-ws-hover">
+                {rows.map((p, pi) => (
+                  <li key={p.id} className="flex items-center gap-1">
+                    <Link href={`/admin/leadership/${p.id}`} className="group -mx-2.5 flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-md px-2.5 py-2 hover:bg-ws-hover">
                       {p.photo_url ? (
                         <Image src={p.photo_url} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
                       ) : (
@@ -66,6 +66,7 @@ export default async function LeadershipAdminPage() {
                         </span>
                       </span>
                     </Link>
+                    <PersonMenu id={p.id} name={p.name} first={pi === 0} last={pi === rows.length - 1} />
                   </li>
                 ))}
               </ul>

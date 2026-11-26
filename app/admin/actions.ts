@@ -376,6 +376,32 @@ export async function deleteLeader(id: string): Promise<ActionResult> {
   return { ok: true, message: "Removed." }
 }
 
+/** Moves a person one place up or down within their section; the website shows them in this order. */
+export async function moveLeader(id: string, direction: "up" | "down"): Promise<ActionResult> {
+  const staff = await getStaff()
+  if (!staff?.verified) return NOT_SIGNED_IN
+  const supabase = await staffClient()
+  const { data: me, error: e1 } = await supabase.from("leaders").select("section").eq("id", id).maybeSingle()
+  if (e1) return { ok: false, error: explain(e1) }
+  if (!me) return { ok: false, error: "That person no longer exists." }
+  const { data: rows, error } = await supabase.from("leaders").select("id, position").eq("section", me.section).order("position").order("name")
+  if (error) return { ok: false, error: explain(error) }
+  const list = rows ?? []
+  const i = list.findIndex((r) => r.id === id)
+  const j = direction === "up" ? i - 1 : i + 1
+  if (i < 0 || j < 0 || j >= list.length) return { ok: true, message: "Already there." }
+  ;[list[i], list[j]] = [list[j], list[i]]
+  // Renumber the whole section 1, 2, 3… so ties (e.g. several people added at 99) can't scramble the order.
+  for (const [n, r] of list.entries()) {
+    if (r.position === n + 1) continue
+    const { error: e } = await supabase.from("leaders").update({ position: n + 1 }).eq("id", r.id)
+    if (e) return { ok: false, error: explain(e) }
+  }
+  await refreshSite()
+  revalidatePath("/admin/leadership")
+  return { ok: true, message: "Moved." }
+}
+
 export async function saveQuote(input: { text: string; attribution: string }): Promise<ActionResult> {
   const staff = await getStaff()
   if (!staff?.verified) return NOT_SIGNED_IN
