@@ -14,7 +14,7 @@ import { CircleNotch, FilePdf, Trash, UploadSimple } from "./icons"
  */
 
 export const propertyInput =
-  "block min-h-9 w-full rounded-md bg-transparent px-2 py-1.5 text-[15px] text-ws-ink transition-colors placeholder:text-ws-muted hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line),0_0_0_3px_rgb(95_4_3/0.12)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--color-ws-danger)]"
+  "block min-h-9 pointer-coarse:min-h-11 w-full rounded-md bg-transparent px-2 py-1.5 text-[15px] text-ws-ink transition-colors placeholder:text-ws-muted hover:bg-ws-hover focus:bg-ws-page focus:shadow-[inset_0_0_0_1px_var(--color-ws-line),0_0_0_3px_rgb(95_4_3/0.12)] aria-[invalid=true]:shadow-[inset_0_0_0_1px_var(--color-ws-danger)]"
 
 /** Grows with its content, like a paragraph. */
 export function AutoGrow({

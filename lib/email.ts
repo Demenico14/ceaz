@@ -6,6 +6,8 @@ import { renderEmail, type EmailContent } from "@/lib/email-render"
 /**
  * Email from the website, sent through Resend (resend.com, free plan: 3,000 a
  * month). Used for:
+ *   - confirming an event registration to the person who registered, and
+ *     telling CEAZ's inbox about it (a summary and a dashboard link);
  *   - telling CEAZ's inbox that a membership application has arrived
  *     (contact-page enquiries send no email: they're read in the dashboard) (a summary and a dashboard link, never the message itself);
  *   - telling a staff member when someone else changes their account
@@ -92,7 +94,7 @@ export function sendEmailLater(email: Email) {
  */
 export const ALERTS_PER_DAY = 25
 
-export async function alertsLeftToday(table: "membership_applications" | "contact_messages"): Promise<boolean> {
+export async function alertsLeftToday(table: "membership_applications" | "contact_messages" | "event_registrations"): Promise<boolean> {
   try {
     const { serviceClient } = await import("@/lib/supabase/service")
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()

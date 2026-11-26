@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { photos } from "@/content/images"
 import { photoPlaceholders } from "@/content/photo-placeholders"
-import type { EventItem } from "@/content/schema"
+import { registrationModeOf, type EventItem } from "@/content/schema"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { Badge } from "./badge"
@@ -36,15 +36,21 @@ export const eventTypeStyle: Record<EventType, { label: string; Icon: typeof Use
   Briefing: { label: "HR briefing", Icon: ClipboardText },
 }
 
-/** Where the main button goes: the registration page, or an email to the office. */
-export function registerLink(item: EventItem, email: string) {
-  return item.registrationUrl
-    ? { href: item.registrationUrl, label: "Register", external: true }
-    : {
-        href: `mailto:${email}?subject=${encodeURIComponent(`Registration: ${item.title}`)}`,
-        label: "Register by email",
-        external: false,
-      }
+/**
+ * Where an event's main button goes, by how it takes registrations (set per
+ * event in the dashboard): the form on its own page, an outside page, an email
+ * to the office, or (no registration needed) simply the event's details.
+ */
+export function registerLink(item: EventItem, email: string): { href: string; label: string; external: boolean } {
+  const mode = registrationModeOf(item)
+  if (mode === "form") return { href: `/events/${item.slug}#register`, label: "Register", external: false }
+  if (mode === "link" && item.registrationUrl) return { href: item.registrationUrl, label: "Register", external: true }
+  if (mode === "none") return { href: `/events/${item.slug}`, label: "Event details", external: false }
+  return {
+    href: `mailto:${email}?subject=${encodeURIComponent(`Registration: ${item.title}`)}`,
+    label: "Register by email",
+    external: false,
+  }
 }
 
 /** "What you'll cover": the first bullet list in the event's details, if it has one. */

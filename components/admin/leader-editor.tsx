@@ -289,7 +289,8 @@ function LinkedEntries({ id, dirty, supported, others }: { id: string; dirty: bo
       </p>
       {!supported && (
         <p className="mt-3 rounded-md bg-ws-side px-3 py-2 text-sm">
-          Linking needs a one-off database update (migration 20261126000029_leader_links). Ask the developer to run it.
+          Linking isn&rsquo;t switched on yet. Your web developer needs to finish setting it up.
+          {suggested.length > 0 && ` Possible matches: ${suggested.map((o) => o.section).join(", ")}.`}
         </p>
       )}
       {supported && dirty && <p className="mt-3 text-sm text-ws-muted">Save your changes first, then link or unlink.</p>}
@@ -307,7 +308,7 @@ function LinkedEntries({ id, dirty, supported, others }: { id: string; dirty: bo
         </ul>
       )}
 
-      {suggested.length > 0 && (
+      {supported && suggested.length > 0 && (
         <div className="mt-4">
           <p className="text-[13px] font-medium text-ws-ink">Looks like the same person</p>
           <ul className="mt-1 divide-y divide-ws-line">
@@ -323,7 +324,7 @@ function LinkedEntries({ id, dirty, supported, others }: { id: string; dirty: bo
         </div>
       )}
 
-      {rest.length > 0 && (
+      {supported && rest.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <label htmlFor="link-other" className="sr-only">
             Link another entry

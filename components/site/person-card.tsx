@@ -109,14 +109,20 @@ export function PersonCard({
     // Profile layout (the presidium): a small portrait beside the name, the bio trimmed beside it
     // so cards with long, short or no bios still line up. On phones the bio drops below.
     return (
-      <article className="grid grid-cols-[5rem_1fr] items-center gap-x-5 gap-y-4 sm:grid-cols-[9rem_1fr] sm:items-start sm:gap-x-7 lg:grid-cols-[10rem_1fr]">
+      <article className="scroll-mt-24 grid grid-cols-[5rem_1fr] items-center gap-x-5 gap-y-4 sm:grid-cols-[9rem_1fr] sm:items-start sm:gap-x-7 lg:grid-cols-[10rem_1fr]">
         <div
           className="photo relative aspect-square w-full overflow-hidden rounded-full sm:row-span-2 sm:aspect-[4/5] sm:rounded-xl"
           style={preview ? { backgroundColor: preview.color } : undefined}
           suppressHydrationWarning
         >
           {person.photo ? (
-            portrait
+            <>
+              {/* Initials underneath: seen while the photo loads, or if it fails. */}
+              <span aria-hidden className="absolute inset-0 grid place-items-center bg-tint text-2xl font-semibold text-primary sm:text-4xl">
+                {initials(person.name)}
+              </span>
+              {portrait}
+            </>
           ) : (
             <div className="grid h-full place-items-center bg-tint text-primary">
               <span className="text-2xl font-semibold sm:text-4xl" aria-hidden>

@@ -5,7 +5,9 @@ import {
   CalendarCheck,
   ChevronRight,
 } from "@/components/site/icons";
-import { getEvent, getEvents, todayInHarare } from "@/content/events";
+import { getEvent, getEvents, registrationModeOf, todayInHarare } from "@/content/events";
+import { registrationState } from "@/lib/adapters/registration";
+import { RegistrationForm } from "@/components/forms/registration-form";
 import { site } from "@/content/site";
 import { isPlaceholder } from "@/content/placeholder";
 import { formatDate } from "@/lib/format";
@@ -24,7 +26,6 @@ import { Notice } from "@/components/site/notice";
 import { Text } from "@/components/site/text";
 import { ButtonLink } from "@/components/site/button-link";
 import { JsonLd } from "@/components/site/json-ld";
-import { eventToIcs } from "@/lib/ics";
 import { getContact } from "@/content/site-settings";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -63,8 +64,15 @@ export default async function EventPage({ params }: Props) {
     : (item.dateLabel ?? "Date to be confirmed");
   const showEventSchema =
     !item.isSample && item.date && !isPlaceholder(item.location);
-  const isPast = Boolean(item.date && item.date < todayInHarare());
+  const today = todayInHarare();
+  const isPast = Boolean(item.date && item.date < today);
   const cta = registerLink(item, contact.emails.general);
+  const mode = registrationModeOf(item);
+  // The website form: is it open, closed or full (and how many places are left)?
+  const reg = mode === "form" && !isPast ? await registrationState(item, today) : null;
+  const waitlist = `mailto:${contact.emails.general}?subject=${encodeURIComponent(`Waiting list: ${item.title}`)}`;
+  // What the main buttons say and do. "No registration needed" events have none.
+  const showCta = !isPast && mode !== "none" && !(reg && (reg.state === "full" || reg.state === "closed"));
   const crumbs = [{ label: "Events", href: "/events" }, { label: item.title }];
   return (
     <>
@@ -133,7 +141,7 @@ export default async function EventPage({ params }: Props) {
                 <p className="inline-flex min-h-12 items-center rounded-md border border-white/30 px-5 text-[15px] font-semibold">
                   This event has taken place
                 </p>
-              ) : (
+              ) : showCta ? (
                 <ButtonLink
                   href={cta.href}
                   variant="light"
@@ -141,6 +149,14 @@ export default async function EventPage({ params }: Props) {
                 >
                   {cta.label}
                 </ButtonLink>
+              ) : (
+                <p className="inline-flex min-h-12 items-center rounded-md border border-white/30 px-5 text-[15px] font-semibold">
+                  {mode === "none"
+                    ? "No registration needed"
+                    : reg?.state === "full"
+                      ? "This event is full"
+                      : "Registration has closed"}
+                </p>
               )}
             </div>
           </div>
@@ -213,17 +229,18 @@ export default async function EventPage({ params }: Props) {
             </dl>
             {!isPast && (
               <div className="mt-6">
-                <ButtonLink
-                  href={cta.href}
-                  external={cta.external}
-                  className="w-full"
-                >
-                  {cta.label}
-                </ButtonLink>
+                {showCta && (
+                  <ButtonLink
+                    href={cta.href}
+                    external={cta.external}
+                    className="w-full"
+                  >
+                    {cta.label}
+                  </ButtonLink>
+                )}
                 {item.date && (
                   <a
-                    href={`data:text/calendar;charset=utf-8,${encodeURIComponent(eventToIcs(item) ?? "")}`}
-                    download={`${item.slug}.ics`}
+                    href={`/events/${item.slug}/calendar.ics`}
                     className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-primary/40 px-5 text-[15px] font-semibold text-primary hover:border-primary hover:bg-tint"
                   >
                     <CalendarCheck aria-hidden className="h-5 w-5" />
@@ -234,6 +251,57 @@ export default async function EventPage({ params }: Props) {
             )}
           </aside>
         </div>
+        {reg && (
+          <section
+            id="register"
+            aria-labelledby="register-title"
+            className="-mx-2 mt-16 scroll-mt-28 rounded-3xl border border-border bg-card p-4 sm:mx-0 sm:p-10 lg:mt-20"
+          >
+            <div className="max-w-3xl">
+              <h2 id="register-title" className="text-3xl tracking-[-0.02em]">
+                {reg.state === "full" ? "This event is full" : reg.state === "closed" ? "Registration has closed" : "Register"}
+              </h2>
+              {reg.state === "open" && (
+                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
+                  Book your place{reg.placesLeft !== null ? ` (${reg.placesLeft} ${reg.placesLeft === 1 ? "place" : "places"} left)` : ""}. You can register up to 10 people from your organisation on one form.
+                  {item.registrationCloses && ` Registration closes on ${formatDate(item.registrationCloses)}.`}
+                </p>
+              )}
+              {reg.state === "full" && (
+                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
+                  All places are taken.{" "}
+                  <a href={waitlist} className="font-medium text-primary underline underline-offset-4">
+                    Email us to join the waiting list
+                  </a>
+                  .
+                </p>
+              )}
+              {reg.state === "closed" && (
+                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
+                  Online registration for this event has closed.{" "}
+                  <a href={waitlist} className="font-medium text-primary underline underline-offset-4">
+                    Email us
+                  </a>{" "}
+                  if you&rsquo;d still like to attend.
+                </p>
+              )}
+              {reg.state === "unavailable" && (
+                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
+                  Online registration isn&rsquo;t available just now.{" "}
+                  <a href={cta.href.startsWith("mailto:") ? cta.href : `mailto:${contact.emails.general}?subject=${encodeURIComponent(`Registration: ${item.title}`)}`} className="font-medium text-primary underline underline-offset-4">
+                    Email us to register
+                  </a>
+                  .
+                </p>
+              )}
+            </div>
+            {reg.state === "open" && (
+              <div className="mt-8 max-w-3xl">
+                <RegistrationForm slug={item.slug} title={item.title} hasDate={Boolean(item.date)} />
+              </div>
+            )}
+          </section>
+        )}
         <Link
           href="/events"
           className="mt-16 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold hover:underline hover:underline-offset-4"

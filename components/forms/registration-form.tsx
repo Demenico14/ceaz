@@ -1,0 +1,148 @@
+"use client"
+
+import Link from "next/link"
+import { CalendarCheck, CheckCircle2 } from "@/components/site/icons"
+import { submitRegistration } from "@/app/actions/registration"
+import { HONEYPOT_FIELD } from "@/lib/schemas/common"
+import { memberOptions, registrationSchema } from "@/lib/schemas/registration"
+import { useValidatedForm } from "@/lib/use-validated-form"
+import { Turnstile } from "./turnstile"
+import { CheckboxField, ErrorSummary, Honeypot, SelectField, SubmitButton, TextAreaField, TextField } from "./fields"
+
+/**
+ * Registration form on an event page (events set to "Website form" in the dashboard).
+ * Validates in the browser with the server's rules; the server action does the real check.
+ */
+export function RegistrationForm({
+  slug,
+  title,
+  hasDate,
+}: {
+  slug: string
+  title: string
+  /** An "Add to calendar" link only makes sense once the date is fixed. */
+  hasDate: boolean
+}) {
+  const { state, errors, pending, formAction, onSubmit, onBlur, onInput, formRef, statusRef, values: v } = useValidatedForm(
+    "registration",
+    registrationSchema,
+    submitRegistration,
+  )
+
+  if (state.status === "success") {
+    return (
+      <div ref={statusRef} tabIndex={-1} role="status" className="rounded-2xl bg-success-soft p-6 outline-none sm:p-8">
+        <CheckCircle2 aria-hidden className="mb-4 h-8 w-8 stroke-[1.25] text-success" />
+        <h3 className="mb-2 text-2xl font-semibold">You&rsquo;re registered</h3>
+        <p className="text-[15px] leading-relaxed">
+          We&rsquo;ve saved your place for {title}.
+          {state.email ? (
+            <>
+              {" "}
+              A confirmation is on its way to <strong>{state.email}</strong>.
+            </>
+          ) : null}
+        </p>
+        {state.reference && (
+          <p className="mt-3 text-[15px]">
+            Your reference: <strong className="tabular-nums">{state.reference}</strong>
+          </p>
+        )}
+        {hasDate && (
+          <a
+            href={`/events/${slug}/calendar.ics`}
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/40 bg-card px-5 text-[15px] font-semibold text-primary hover:border-primary"
+          >
+            <CalendarCheck aria-hidden className="h-5 w-5" />
+            Add to calendar
+          </a>
+        )}
+      </div>
+    )
+  }
+
+  const errorCount = Object.keys(errors).length
+
+  return (
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={onSubmit}
+      onBlur={onBlur}
+      onInput={onInput}
+      onChange={onInput}
+      noValidate
+      className="relative space-y-6"
+    >
+      <div ref={statusRef} tabIndex={-1} aria-live="polite" className="outline-none">
+        <ErrorSummary count={errorCount} message={state.status === "error" ? state.message : undefined} />
+      </div>
+      <Honeypot name={HONEYPOT_FIELD} />
+      <input type="hidden" name="event" value={slug} />
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <TextField name="name" label="Your name" required autoComplete="name" defaultValue={v.name} error={errors.name} />
+        <TextField name="jobTitle" label="Job title" autoComplete="organization-title" defaultValue={v.jobTitle} error={errors.jobTitle} />
+        <TextField
+          name="organisation"
+          label="Organisation"
+          required
+          autoComplete="organization"
+          defaultValue={v.organisation}
+          error={errors.organisation}
+          className="sm:col-span-2"
+        />
+        <TextField name="email" label="Email" type="email" required autoComplete="email" defaultValue={v.email} error={errors.email} hint="Your confirmation goes here." />
+        <TextField
+          name="phone"
+          label="Phone or WhatsApp"
+          type="tel"
+          inputMode="tel"
+          required
+          autoComplete="tel"
+          defaultValue={v.phone}
+          error={errors.phone}
+          hint="Start with +263 or 0, for example 077 123 4567"
+        />
+        <TextField
+          name="attendees"
+          label="How many people, including you"
+          type="number"
+          inputMode="numeric"
+          required
+          defaultValue={v.attendees ?? "1"}
+          error={errors.attendees}
+          hint="Up to 10 per form."
+        />
+        <SelectField
+          name="member"
+          label="Is your organisation a CEAZ member?"
+          required
+          options={memberOptions}
+          defaultValue={v.member}
+          error={errors.member}
+        />
+        <TextAreaField
+          name="needs"
+          label="Dietary or access needs"
+          rows={3}
+          defaultValue={v.needs}
+          error={errors.needs}
+          hint="For example vegetarian meals, or step-free access."
+          className="sm:col-span-2"
+        />
+      </div>
+      <CheckboxField name="consentPrivacy" required defaultChecked={v.consentPrivacy === "on"} error={errors.consentPrivacy}>
+        I agree that CEAZ may use these details to manage my registration and contact me about this event, as explained in the{" "}
+        <Link href="/privacy" className="text-primary underline underline-offset-4" target="_blank">
+          privacy notice<span className="sr-only"> (opens in a new tab)</span>
+        </Link>
+        .
+      </CheckboxField>
+      <CheckboxField name="consentUpdates" defaultChecked={v.consentUpdates === "on"}>
+        Send me CEAZ news and future event invitations by email. I can unsubscribe at any time. (Optional)
+      </CheckboxField>
+      <Turnstile action="registration" resetKey={state} />
+      <SubmitButton pending={pending}>Register</SubmitButton>
+    </form>
+  )
+}

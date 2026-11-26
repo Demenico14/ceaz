@@ -39,7 +39,6 @@ export default async function HomePage() {
   return (
     <>
       <SiteIntro />
-      {upcoming[0] && <FloatingEvent item={upcoming[0]} more={upcoming.length - 1} />}
       <HomeHero />
       {/* Pinned to the hero's bottom edge: the current wage schedule is part of the first screen. */}
       <WageScheduleBanner pinned />
@@ -149,6 +148,8 @@ export default async function HomePage() {
       </Section>
 
       <CtaBand />
+      {/* Last in the page, so screen readers and keyboards reach the content first; it floats bottom-right. */}
+      {upcoming[0] && <FloatingEvent item={upcoming[0]} more={upcoming.length - 1} />}
     </>
   )
 }

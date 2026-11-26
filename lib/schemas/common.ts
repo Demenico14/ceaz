@@ -89,6 +89,8 @@ export type FormState = {
   /** Echoed back on error so the visitor does not lose what they typed. */
   values?: Record<string, string>
   reference?: string
+  /** On success: the email address a confirmation was sent to. */
+  email?: string
 }
 
 export const initialFormState: FormState = { status: "idle" }

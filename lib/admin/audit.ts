@@ -23,6 +23,7 @@ export const auditAreas: Record<string, { label: string; href?: (rowId: string) 
   legal_pages: { label: "Legal pages", href: (slug) => `/admin/legal/${slug}` },
   membership_applications: { label: "Applications", href: (id) => `/admin/applications/${id}` },
   contact_messages: { label: "Messages", href: (id) => `/admin/messages/${id}` },
+  event_registrations: { label: "Registrations", href: () => "/admin/registrations" },
   profiles: { label: "People", href: () => "/admin/people" },
   accounts: { label: "Accounts", href: () => "/admin/people" },
 }
@@ -48,6 +49,9 @@ const fieldNames: Record<string, string> = {
   answer: "answer",
   position: "order",
   full_name: "name",
+  registration_mode: "registration",
+  registration_closes: "registration closing date",
+  capacity: "places",
 }
 
 /** "title, text and PDF" from the changed-field list. */

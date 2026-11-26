@@ -58,7 +58,7 @@ export function ContactForm() {
       noValidate
       className="relative space-y-6"
     >
-      <div ref={statusRef} tabIndex={-1} aria-live="assertive" className="outline-none">
+      <div ref={statusRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <ErrorSummary count={errorCount} message={state.status === "error" ? state.message : undefined} />
       </div>
       <Honeypot name={HONEYPOT_FIELD} />

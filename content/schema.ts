@@ -52,6 +52,8 @@ export type NewsItem = z.output<typeof newsSchema> & { slug: string }
 /* ---------- Events ---------- */
 
 export const eventTypes = ["AGM", "Training", "Forum", "Briefing"] as const
+export const registrationModes = ["form", "link", "email", "none"] as const
+export type RegistrationMode = (typeof registrationModes)[number]
 
 export const eventSchema = z.object({
   title: z.string().trim().min(5, "Add a title"),
@@ -65,6 +67,16 @@ export const eventSchema = z.object({
   body: z.string().trim().min(1, "Add the details"),
   /** External registration link, or null if registration is by email. */
   registrationUrl: optionalUrl,
+  /**
+   * How people register: CEAZ's own form on the event page, an outside link,
+   * an email to the office, or not needed. Missing (older data): a link if
+   * there is one, otherwise email.
+   */
+  registrationMode: z.enum(registrationModes).nullish(),
+  /** Most people who can attend; empty for no limit. */
+  capacity: z.number().int().positive().nullish(),
+  /** Last day to register (inclusive); empty for "until the event". */
+  registrationCloses: isoDate.nullish(),
   /** Optional promo photo: an uploaded image address, or /images/… */
   image: z.string().trim().min(1).nullish(),
   imageCaption: z.string().trim().nullish(),
@@ -72,6 +84,11 @@ export const eventSchema = z.object({
   isSample: z.boolean().optional(),
 })
 export type EventItem = z.output<typeof eventSchema> & { slug: string }
+
+/** How an event takes registrations, filling in older entries that predate the setting. */
+export function registrationModeOf(e: Pick<EventItem, "registrationMode" | "registrationUrl">): RegistrationMode {
+  return e.registrationMode ?? (e.registrationUrl ? "link" : "email")
+}
 
 /* ---------- CBA library ---------- */
 

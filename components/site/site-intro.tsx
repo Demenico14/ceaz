@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from "react"
  * The homepage intro: the CEAZ logo is "assembled" on an oxblood canvas, as if
  * in a design tool. A cursor drags a frame and the plate mark lands in it, the
  * letters C·E·A·Z are set one by one, the tagline sweeps in, then the canvas
- * wipes up to reveal the page. About 4.75 seconds.
+ * wipes up to reveal the page. Under 5 seconds in all.
  *
  * Plays once per browsing session, on the homepage only, never with reduced
- * motion or for automated browsers. Whether it plays is decided by the boot
+ * motion, data saver or for automated browsers. While it plays the rest of the
+ * page is inert and focus sits on "Skip intro"; Escape, Tab or a click skips it. Whether it plays is decided by the boot
  * script in <head> (lib/consent-boot.ts), which sets <html data-intro> before the
  * first paint; without that attribute (or without JavaScript) this renders hidden.
  *
@@ -21,7 +22,9 @@ const LOGO = "/brand/ceaz-logo-white.png"
 const SEEN_KEY = "ceaz_intro"
 /** When the canvas starts to wipe away, and how long the wipe takes (ms). */
 const WIPE_AT = 3850
-const WIPE_FOR = 900
+const WIPE_FOR = 800
+/** Longest wait for the logo to decode before starting, so the whole run stays under 5 seconds. */
+const DECODE_WAIT = 200
 
 /** Status chip text over time (ms), like a collaborator's live status. */
 const STATUS: [number, string][] = [
@@ -64,6 +67,27 @@ export function SiteIntro() {
     const timers: number[] = []
     let raf = 0
     let finished = false
+    // Tell the boot script's no-JavaScript fallback (lib/consent-boot.ts) that this component is in charge now.
+    ;(window as Window & { __ceazIntro?: boolean }).__ceazIntro = true
+
+    // While it plays, everything else on the page is inert, so focus can't wander behind the
+    // overlay (WCAG 2.4.11). The cookie banner stays reachable.
+    // Marked with data-intro-inert, so any finish or cleanup releases every one of them.
+    for (let node: HTMLElement | null = el; node && node !== document.body; node = node.parentElement) {
+      for (const sib of Array.from(node.parentElement?.children ?? [])) {
+        if (sib === node || !(sib instanceof HTMLElement) || sib.inert) continue
+        if (sib.matches(".consent-banner") || sib.querySelector(".consent-banner")) continue
+        sib.inert = true
+        sib.dataset.introInert = ""
+      }
+    }
+    const release = () =>
+      document.querySelectorAll<HTMLElement>("[data-intro-inert]").forEach((n) => {
+        n.inert = false
+        delete n.dataset.introInert
+      })
+    let alive = true
+    el.querySelector<HTMLElement>(".ci-skip")?.focus({ preventScroll: true })
 
     const finish = () => {
       if (finished) return
@@ -71,8 +95,12 @@ export function SiteIntro() {
       try {
         sessionStorage.setItem(SEEN_KEY, "1")
       } catch {}
+      release()
+      const hadFocus = el.contains(document.activeElement)
       html.removeAttribute("data-intro")
       setDone(true)
+      // Focus was on "Skip intro": hand it to the page rather than losing it.
+      if (hadFocus) document.getElementById("main")?.focus({ preventScroll: true })
     }
     const leave = (ms: number) => {
       el.classList.add("is-leaving")
@@ -81,7 +109,7 @@ export function SiteIntro() {
     }
 
     const start = () => {
-      if (finished || el.classList.contains("is-playing")) return
+      if (!alive || finished || el.classList.contains("is-playing")) return
       el.classList.add("is-playing")
       const t0 = performance.now()
       const tick = (now: number) => {
@@ -95,30 +123,41 @@ export function SiteIntro() {
       timers.push(window.setTimeout(() => leave(WIPE_FOR), WIPE_AT))
     }
 
-    // Start once the logo has decoded, so its parts don't arrive late; never wait more than 700ms.
+    // Start once the logo has decoded, so its parts don't arrive late; never wait long.
     const img = new Image()
     img.src = LOGO
     img.decode().then(start, start)
-    timers.push(window.setTimeout(start, 700))
+    timers.push(window.setTimeout(start, DECODE_WAIT))
 
     const skip = () => {
       if (!finished && !el.classList.contains("is-leaving")) leave(400)
     }
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && skip()
+    // Escape skips; so does Tab, since there's nothing else to reach until the page is shown.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Tab") {
+        if (e.key === "Tab") e.preventDefault()
+        skip()
+      }
+    }
     el.addEventListener("click", skip)
     window.addEventListener("keydown", onKey)
+    // Leaving the page mid-intro (back/forward cache) must not leave the page inert.
+    window.addEventListener("pagehide", release)
     return () => {
+      alive = false
       timers.forEach(clearTimeout)
       cancelAnimationFrame(raf)
+      release()
       el.removeEventListener("click", skip)
       window.removeEventListener("keydown", onKey)
+      window.removeEventListener("pagehide", release)
     }
   }, [])
 
   if (done) return null
 
   return (
-    <div ref={root} className="ceaz-intro">
+    <div ref={root} className="ceaz-intro" role="dialog" aria-modal="true" aria-label="Introduction">
       <div className="ci-stage" aria-hidden>
         {(Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((k) => (
           // eslint-disable-next-line @next/next/no-img-element -- one small PNG, clipped into layers

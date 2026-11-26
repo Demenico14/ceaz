@@ -12,7 +12,7 @@ import { ChevronDown } from "@/components/site/icons"
  */
 
 const inputCls =
-  "mt-2 block min-h-12 w-full rounded-md border border-input bg-card px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-150 hover:border-muted-foreground focus:border-primary focus:shadow-[0_0_0_3px_rgb(95_4_3/0.16)] focus-visible:outline-none aria-[invalid=true]:border-destructive aria-[invalid=true]:shadow-[0_0_0_3px_rgb(194_65_12/0.14)]"
+  "mt-2 block min-h-12 w-full rounded-md border border-input bg-card px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-150 hover:border-muted-foreground focus:border-primary focus:shadow-[0_0_0_3px_rgb(95_4_3/0.16)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:shadow-[0_0_0_3px_rgb(194_65_12/0.14)]"
 
 type Common = {
   name: string
@@ -305,13 +305,19 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
  */
 export function ErrorSummary({ count, message }: { count: number; message?: string }) {
   if (count === 0 && !message) return null
+  // The server's own explanation (e.g. "already registered", "join the waiting list") is shown
+  // alongside the count, unless it only repeats "check the highlighted fields" (WCAG 3.3.3).
+  const extra = count > 0 && message && !/check the highlighted fields/i.test(message) ? message : null
   return (
-    <p className="rounded-md bg-error-soft p-4 text-[15px] text-destructive">
-      {count > 0
-        ? `${count === 1 ? "One answer needs" : `${count} answers need`} your attention. Please check the highlighted ${
-            count === 1 ? "field" : "fields"
-          }.`
-        : message}
-    </p>
+    <div className="rounded-md bg-error-soft p-4 text-[15px] text-destructive">
+      <p>
+        {count > 0
+          ? `${count === 1 ? "One answer needs" : `${count} answers need`} your attention. Please check the highlighted ${
+              count === 1 ? "field" : "fields"
+            }.`
+          : message}
+      </p>
+      {extra && <p className="mt-2">{extra}</p>}
+    </div>
   )
 }

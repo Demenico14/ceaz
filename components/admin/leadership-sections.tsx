@@ -102,6 +102,7 @@ export function SectionHeader({
 export function PersonMenu({ id, name, first, last }: { id: string; name: string; first: boolean; last: boolean }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
+  const [said, setSaid] = useState("")
   const [pending, start] = useTransition()
   const move = (direction: "up" | "down") =>
     start(async () => {
@@ -109,7 +110,10 @@ export function PersonMenu({ id, name, first, last }: { id: string; name: string
       if (!r.ok) setError(r.error)
       else {
         setError(null)
+        setSaid(`Moved ${name} ${direction}.`)
         router.refresh()
+        // Keep focus on this person's menu button at their new place in the list.
+        requestAnimationFrame(() => document.getElementById(`pm-${id}`)?.querySelector<HTMLElement>("button")?.focus())
       }
     })
   const items: MenuItem[] = [
@@ -118,9 +122,12 @@ export function PersonMenu({ id, name, first, last }: { id: string; name: string
   ]
   if (items.length === 0) return null
   return (
-    <div className={cn("flex shrink-0 items-center gap-2", pending && "opacity-50")}>
+    <div id={`pm-${id}`} className={cn("flex shrink-0 items-center gap-2", pending && "opacity-50")}>
+      <span role="status" className="sr-only">
+        {said}
+      </span>
       {error && (
-        <span role="alert" className="text-xs text-ws-danger">
+        <span role="alert" className="text-[13px] text-ws-danger">
           {error}
         </span>
       )}

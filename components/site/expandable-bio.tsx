@@ -29,10 +29,11 @@ export function ExpandableBio({ paragraphs, name }: { paragraphs: string[]; name
         ref={box}
         id={id}
         className={cn(
-          "space-y-3 text-[15px] leading-relaxed text-muted-foreground",
-          // One clamp across all paragraphs: the box is cut at a fixed height and fades out.
+          "space-y-3 text-base leading-relaxed text-foreground/80",
+          // One clamp across all paragraphs: the box is cut at a fixed height and fades out,
+          // but only partly, so the last visible line stays readable.
           !open && "max-h-[calc(1.625em*5)] overflow-hidden sm:max-h-[calc(1.625em*6)]",
-          !open && clipped && "[mask-image:linear-gradient(to_bottom,black_65%,transparent)]",
+          !open && clipped && "[mask-image:linear-gradient(to_bottom,black_70%,rgb(0_0_0/0.35))]",
         )}
       >
         {paragraphs.map((p) => (
@@ -44,8 +45,16 @@ export function ExpandableBio({ paragraphs, name }: { paragraphs: string[]; name
           type="button"
           aria-expanded={open}
           aria-controls={id}
-          onClick={() => setOpen((o) => !o)}
-          className="mt-2 text-sm font-medium text-primary underline underline-offset-4 hover:no-underline"
+          onClick={() => {
+            const closing = open
+            setOpen(!open)
+            // Collapsing a long bio can leave the reader below the card: bring its top back into view.
+            if (closing) {
+              const card = box.current?.closest("article")
+              if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start", behavior: "smooth" })
+            }
+          }}
+          className="mt-1 inline-flex min-h-11 items-center text-[15px] font-medium text-primary underline underline-offset-4 hover:no-underline"
         >
           {open ? "Show less" : "Read more"}
           <span className="sr-only"> about {name}</span>

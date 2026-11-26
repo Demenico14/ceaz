@@ -12,7 +12,7 @@ export async function SiteFooter() {
   const contact = await getContact()
   const year = new Date().getFullYear()
   return (
-    <footer className="inverse bg-inverse-deep text-inverse-foreground">
+    <footer id="site-footer" className="inverse bg-inverse-deep text-inverse-foreground">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
         <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-2 lg:mb-16 lg:grid-cols-4 lg:gap-8">
           <div className="col-span-2 md:col-span-2 lg:col-span-1">

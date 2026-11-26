@@ -180,7 +180,7 @@ export function MembershipForm({ accountsEmail }: { accountsEmail: string }) {
         All fields are required unless marked optional.
       </p>
 
-      <div ref={statusRef} tabIndex={-1} aria-live="assertive" className="outline-none">
+      <div ref={statusRef} tabIndex={-1} aria-live="polite" className="outline-none">
         <ErrorSummary count={errorCount} message={state.status === "error" ? state.message : undefined} />
       </div>
 

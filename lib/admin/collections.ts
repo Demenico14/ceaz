@@ -126,11 +126,37 @@ export const collections: Record<Collection["key"], Collection> = {
       { name: "location", label: "Venue", kind: "text", required: true, placeholder: "Venue and town, or Online" },
       { name: "excerpt", label: "Summary", kind: "textarea", required: true, hint: "One or two sentences for the events list." },
       {
+        name: "registration_mode",
+        label: "Registration",
+        kind: "select",
+        required: true,
+        options: [
+          { value: "form", label: "Form on the website" },
+          { value: "link", label: "Link to another website" },
+          { value: "email", label: "Email the office" },
+          { value: "none", label: "No registration needed" },
+        ],
+        hint: "How people sign up. With the website form, registrations arrive in the dashboard under Registrations.",
+      },
+      {
+        name: "capacity",
+        label: "Places",
+        kind: "number",
+        placeholder: "No limit",
+        hint: "Website form only. The most people who can attend; the form closes when it's full. Leave empty for no limit.",
+      },
+      {
+        name: "registration_closes",
+        label: "Registration closes",
+        kind: "date",
+        hint: "Website form only. The last day to register. Leave empty to take registrations until the event.",
+      },
+      {
         name: "registration_url",
         label: "Registration link",
         kind: "url",
         placeholder: "https://…",
-        hint: "Leave empty if people register by email.",
+        hint: "Only for “Link to another website”: the page where people register.",
       },
       {
         name: "image_url",

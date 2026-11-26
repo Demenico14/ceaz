@@ -50,6 +50,7 @@ const sections: { title: string; items: Item[] }[] = [
     items: [
       { href: "/admin/applications", label: "Applications", Icon: IdentificationCard, count: "applications" },
       { href: "/admin/messages", label: "Messages", Icon: EnvelopeSimple, count: "messages" },
+      { href: "/admin/registrations", label: "Registrations", Icon: ClipboardText },
       { href: "/admin/contacts", label: "Contacts", Icon: AddressBook },
       { href: "/admin/membership-fees", label: "Membership fees", Icon: Tag, adminOnly: true },
     ],

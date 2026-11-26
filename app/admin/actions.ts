@@ -106,11 +106,21 @@ export async function saveEntry(
   const fileFields = collections[key].fields.filter((f) => f.kind === "file").map((f) => f.name)
   const watched = [...fileFields, ...(bodyName ? [bodyName] : [])]
   const before = id && watched.length ? (((await supabase.from(table).select(watched.join(", ")).eq("id", id).maybeSingle()).data ?? {}) as unknown as Record<string, string | null>) : {}
-  const query = id
-    ? supabase.from(table).update(row).eq("id", id).select("id, slug").single()
-    : supabase.from(table).insert(row).select("id, slug").single()
-  const { data, error } = await query
+  const write = (r: Record<string, unknown>) =>
+    id ? supabase.from(table).update(r).eq("id", id).select("id, slug").single() : supabase.from(table).insert(r).select("id, slug").single()
+  let { data, error } = await write(row)
+  // Registration settings need migration 20261127000030. Until it runs, save everything else.
+  let pendingMigration = false
+  if (error && key === "events" && /registration_mode|capacity|registration_closes/.test(error.message)) {
+    const { registration_mode: _m, capacity: _c, registration_closes: _r, ...rest } = row
+    void _m
+    void _c
+    void _r
+    ;({ data, error } = await write(rest))
+    pendingMigration = !error
+  }
   if (error) return { ok: false, error: explain(error), fields: error.message.includes("slug") ? { slug: explain(error) } : undefined }
+  if (!data) return { ok: false, error: "Couldn't save. Please try again." }
 
   const { deleteUnusedFiles } = await import("@/lib/admin/media")
   const stillInBody = new Set(bodyName ? bodyFileUrls(row[bodyName] as string) : [])
@@ -120,7 +130,8 @@ export async function saveEntry(
   ])
   await refreshSite()
   const message =
-    intent === "publish" ? "Published. It's on the site now." : intent === "unpublish" ? "Moved back to draft. It's off the site." : "Saved."
+    (intent === "publish" ? "Published. It's on the site now." : intent === "unpublish" ? "Moved back to draft. It's off the site." : "Saved.") +
+    (pendingMigration ? " The registration settings weren't saved yet: they need a one-off database update (migration 20261127000030). Ask the developer." : "")
   return { ok: true, id: data.id, slug: data.slug, message }
 }
 

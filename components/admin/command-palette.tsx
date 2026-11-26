@@ -27,6 +27,7 @@ const pages = (isAdmin: boolean) =>
     ["Settings", "/admin/settings", "account tour password two-step people audit contact legal"],
     ["Applications", "/admin/applications"],
     ["Messages", "/admin/messages"],
+    ["Registrations", "/admin/registrations", "event bookings attendees sign up rsvp places"],
     ["Contacts", "/admin/contacts"],
     ["News", "/admin/news"],
     ["Events", "/admin/events"],
