@@ -77,7 +77,7 @@ export default async function LeadershipPage() {
               {g.people.map((p, i) =>
                 gi === 0 ? (
                   <Reveal as="li" key={i} delay={(i % 3) * 0.08}>
-                    <PersonCard person={p} />
+                    <PersonCard person={p} showBio />
                   </Reveal>
                 ) : (
                   <li key={i}>

@@ -22,6 +22,7 @@ export function PersonCard({
   person,
   large = false,
   compact = false,
+  showBio = false,
   showName = true,
   headingAs: Heading = "h3",
 }: {
@@ -29,6 +30,8 @@ export function PersonCard({
   large?: boolean
   /** A short row (small initials or photo beside the name) for long lists such as committees. */
   compact?: boolean
+  /** Show the person's short bio under their name (the presidium). */
+  showBio?: boolean
   /** Hide the name when a nearby heading already shows it. */
   showName?: boolean
   headingAs?: "h2" | "h3" | "p"
@@ -102,7 +105,7 @@ export function PersonCard({
   )
 
   return (
-    <article className="flex items-center gap-5 sm:block">
+    <article className="flex flex-wrap items-center gap-5 sm:block">
       <div
         className="photo relative aspect-square w-24 shrink-0 rounded-full sm:mb-5 sm:aspect-[4/5] sm:w-full sm:rounded-xl"
         style={preview ? { backgroundColor: preview.color } : undefined}
@@ -124,6 +127,14 @@ export function PersonCard({
           <Text value={person.organisation} />
         </p>
       </div>
+      {showBio && person.bio.length > 0 && (
+        // Full width under the photo row on phones; under the name from sm up.
+        <div className="basis-full space-y-3 text-[15px] leading-relaxed text-muted-foreground sm:mt-4">
+          {person.bio.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      )}
     </article>
   )
 }
