@@ -5,7 +5,7 @@ export const home = {
   hero: {
     title: "The employers' voice in Zimbabwe's catering and hospitality industry",
     intro:
-      "We negotiate the industry's collective agreements on behalf of employers, and help hotels, restaurants, fast-food outlets, clubs and caterers comply with them.",
+      "We represent employers in labour relations and collective bargaining, and support hotels, restaurants, fast-food outlets, clubs and caterers to meet the industry's employment requirements.",
     primaryCta: { label: "Become a member", href: "/membership#apply" },
     secondaryCta: { label: "View CBAs and wages", href: "/labour-desk/cba-library" },
     /** Short fact under the buttons. */
@@ -38,12 +38,16 @@ export const home = {
       icon: "Mail",
     },
   ] as const,
+  /**
+   * Wording follows the President's 2026 AGM report (Clause 3 mandates and 2026 work).
+   * CEAZ is the employers' association; the workers' unions and the NEC are separate bodies.
+   */
   role: {
     title: "At the bargaining table for employers",
     body: [
-      "CEAZ sits opposite the Zimbabwe Catering and Hotel Workers' Union in the National Employment Council for the Catering Industry. Together we agree the wages and conditions that apply across the industry.",
-      "CEAZ was established in the 1930s and officially registered in 1979. The agreement grades every establishment as Class 1A, 1 or 2 and sets a standard 45-hour week.",
+      "CEAZ represents employers in the National Employment Council for the Catering Industry (NEC). There, employers and the workers' unions negotiate the collective agreement that sets wages and conditions across the industry, and CEAZ speaks for the employers' side.",
+      "Our work rests on two mandates in the CEAZ Constitution: representing and protecting employers' interests in labour relations, collective bargaining and dispute resolution; and developing the industry through skills, workplace standards and responsible employment practices. In 2026 this meant supporting the industry's wage settlements, taking part in NEC decisions on exemption applications and supporting the reopening of the NEC office in Kariba.",
     ],
-    photo: photos.kitchenTeam,
+    photo: photos.bargainingTable,
   },
 }

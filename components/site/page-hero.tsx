@@ -9,7 +9,8 @@ export type Crumb = { label: string; href?: string }
 /**
  * Inner-page hero: a soft tinted band (easy on the eyes) with breadcrumbs,
  * a bold title and a short intro. With `photo`, the page gets a human face
- * on the right, framed so text never sits on top of the image.
+ * on the right, framed so text never sits on top of the image. `media` puts
+ * something else in that place instead, such as a photo carousel.
  */
 export function PageHero({
   title,
@@ -17,6 +18,8 @@ export function PageHero({
   breadcrumbs,
   children,
   photo,
+  media,
+  mediaFullWidth = false,
 }: {
   /** @deprecated Kicker labels are no longer rendered. */
   eyebrow?: string
@@ -25,12 +28,17 @@ export function PageHero({
   breadcrumbs?: Crumb[]
   children?: React.ReactNode
   photo?: PhotoData
+  /** Shown on the right instead of `photo` (for example a carousel). */
+  media?: React.ReactNode
+  /** Show `media` full width under the title and intro, instead of beside them. */
+  mediaFullWidth?: boolean
 }) {
+  const side = Boolean(photo || (media && !mediaFullWidth))
   return (
     <section className="bg-tint px-6 pt-28 pb-14 lg:px-8 lg:pt-36 lg:pb-20">
       <div
         className={
-          photo
+          side
             ? "mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16"
             : "mx-auto max-w-7xl"
         }
@@ -79,7 +87,8 @@ export function PageHero({
             {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
           </div>
         </div>
-        {photo && (
+        {media && !mediaFullWidth && <div className="min-w-0">{media}</div>}
+        {photo && !media && (
           <Photo
             photo={photo}
             priority
@@ -88,6 +97,7 @@ export function PageHero({
           />
         )}
       </div>
+      {media && mediaFullWidth && <div className="mx-auto mt-10 max-w-7xl lg:mt-14">{media}</div>}
     </section>
   )
 }

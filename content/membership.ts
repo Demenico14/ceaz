@@ -17,16 +17,16 @@ export const benefits = [
     body: "A regular update on industry matters, including new wage schedules, circulars and agreements, with plain-language summaries.",
   },
   {
-    title: "Compliance help for smaller businesses",
-    body: "Practical help with NEC registration, contracts and levies, written for owners without an HR department.",
+    title: "Guidance on compliance",
+    body: "Plain-language guidance on NEC registration, contracts, levies and the collective agreements, written for owners without an HR department.",
   },
   {
     title: "Policy advocacy",
     body: "CEAZ works with HAZ, TBCZ and other bodies on tax, levies, licensing and skills issues that affect your costs.",
   },
   {
-    title: "Training and events",
-    body: "Seminars on labour matters and productivity, briefings on new agreements, and industry forums with partner associations.",
+    title: "Skills capacitation and events",
+    body: "Seminars on labour matters and productivity that build skills across the industry, briefings on new agreements, and industry forums with partner associations.",
   },
 ]
 

@@ -7,7 +7,7 @@ export const memberOptions = [
   { value: "unsure", label: "Not sure" },
 ] as const
 
-/** Most people one form can book; bigger groups email the office. */
+/** Most people one form can book; a larger group sends a second form. */
 export const MAX_ATTENDEES = 10
 
 /** Fields for each extra person on a group booking: person1Name, person1JobTitle, person1Email … person10*. */
@@ -42,7 +42,7 @@ const bookingSchema = z.object({
     .number({ error: "Enter how many people are coming, as a number" })
     .int("Enter a whole number")
     .min(1, "At least 1 person")
-    .max(MAX_ATTENDEES, `Up to ${MAX_ATTENDEES} people per form. For a larger group, email us.`),
+    .max(MAX_ATTENDEES, `Up to ${MAX_ATTENDEES} people per form. For a larger group, send a second form for the others.`),
   member: z.enum(["yes", "no", "unsure"], { error: "Choose whether your organisation is a CEAZ member" }),
   needs: optionalText("dietary or access needs", 500),
   consentPrivacy: requiredCheckbox("You must agree to the privacy notice so we can register you"),

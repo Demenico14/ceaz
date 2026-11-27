@@ -8,6 +8,8 @@
  */
 export {
   ArrowLeft,
+  Pause,
+  Play,
   ArrowRight,
   ArrowSquareOut as ExternalLink,
   ArrowUpRight,

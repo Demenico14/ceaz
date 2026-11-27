@@ -1,9 +1,9 @@
-import { photos } from "@/content/images"
-import { Check, X } from "@/components/site/icons"
-import { classes, covered, excluded } from "@/content/coverage"
+import { Check, ChevronRight, X } from "@/components/site/icons"
+import { classes, covered, coverageSlides, excluded } from "@/content/coverage"
+import { CoverageCarousel } from "@/components/site/coverage-carousel"
 import { getCurrentMainAgreement } from "@/content/documents"
 import { pageMetadata } from "@/lib/seo"
-import { PageHero } from "@/components/site/page-hero"
+import { BreadcrumbJsonLd } from "@/components/site/json-ld"
 import { Section, SectionHeading } from "@/components/site/section"
 import { Reveal } from "@/components/site/reveal"
 import { Notice } from "@/components/site/notice"
@@ -23,15 +23,31 @@ export default async function WhoIsCoveredPage() {
   const currentMainAgreement = await getCurrentMainAgreement()
   return (
     <>
-      <PageHero
-        title="Who is covered?"
-        photo={photos.kitchenTeam}
-        breadcrumbs={[{ label: "Who is covered?" }]}
-        intro={
-          <p>
-            The catering industry agreement covers most businesses that serve food, drink or lodging. Here is how to
-            tell if it applies to you.
-          </p>
+      {/* The page opens as one dark stage: breadcrumb and title, then the photos. */}
+      <BreadcrumbJsonLd items={[{ label: "Who is covered?" }]} />
+      <CoverageCarousel
+        slides={coverageSlides}
+        label="Kinds of business the agreement covers"
+        cta={{ href: "#checklist", label: "Check if you're covered" }}
+        heading={
+          <>
+            <nav aria-label="Breadcrumb" className="mb-3">
+              <ol className="flex flex-wrap items-center gap-1 text-sm text-inverse-muted">
+                <li>
+                  <Link href="/" className="inline-flex min-h-11 min-w-11 items-center hover:text-white hover:underline">
+                    Home
+                  </Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <ChevronRight aria-hidden className="h-3.5 w-3.5" />
+                  <span aria-current="page" className="inline-flex min-h-11 items-center font-medium text-white">
+                    Who is covered?
+                  </span>
+                </li>
+              </ol>
+            </nav>
+            <h1 className="text-4xl leading-[1.08] text-white md:text-5xl lg:text-[3.5rem]">Who is covered?</h1>
+          </>
         }
       />
 

@@ -1159,3 +1159,25 @@ html:has(.floating-event:not([hidden])) #site-footer {
     margin-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* Coverage carousel (components/site/coverage-carousel.tsx): the text and the big background word fade in per slide. */
+@keyframes cc-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes cc-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cc-caption {
+    animation: cc-caption-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  .cc-word {
+    animation: cc-word-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}

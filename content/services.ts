@@ -39,8 +39,8 @@ export const services: Service[] = [
   },
   {
     slug: "sme-compliance",
-    title: "Compliance help for small businesses",
-    summary: "Plain-language help for small and family businesses with the rules that apply to them.",
+    title: "Guidance on compliance",
+    summary: "Guidance for employers on the industry's employment requirements and collective agreements, written in plain language for businesses of every size.",
     points: [
       "Registering with the NEC",
       "Contracts for permanent, part-time and casual staff",
@@ -73,8 +73,8 @@ export const services: Service[] = [
   },
   {
     slug: "training",
-    title: "Training and skills",
-    summary: "Seminars and training on labour matters and productivity, and learning opportunities with industry partners.",
+    title: "Skills capacitation",
+    summary: "Supporting skills development and capacity building in the catering and hospitality industry, through seminars, training and learning opportunities with industry partners.",
     points: [
       "Seminars on labour matters and productivity",
       "Labour-law training for members",

@@ -9,6 +9,8 @@
  * - Photos in public/images (and subfolders): at most 1280px wide, JPEG
  *   quality 78 (mozjpeg). The widest photo on the site is about 600px on
  *   screen, so 1280 covers sharp (2×) screens.
+ * - Photos in public/images/wide/ (shown about 1050px wide, e.g. the Who is
+ *   covered? carousel): at most 2048px wide.
  * - The first time a photo is shrunk, the untouched original is copied to
  *   assets/photo-originals/ (not published). Already small photos are skipped.
  *
@@ -19,6 +21,7 @@ import path from "node:path"
 import sharp from "sharp"
 
 const MAX_WIDTH = 1280
+const WIDE_MAX_WIDTH = 2048
 const QUALITY = 78
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -33,12 +36,13 @@ let saved = 0
 for (const file of files) {
   const src = path.join(dir, file)
   const before = (await stat(src)).size
+  const max = file.startsWith("wide/") ? WIDE_MAX_WIDTH : MAX_WIDTH
   const { width = 0 } = await sharp(src).metadata()
-  if (width <= MAX_WIDTH && before < 250_000) continue
+  if (width <= max && before < (max === MAX_WIDTH ? 250_000 : 450_000)) continue
 
   const out = await sharp(src)
     .rotate() // respect camera orientation before metadata is dropped
-    .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+    .resize({ width: max, withoutEnlargement: true })
     .jpeg({ quality: QUALITY, mozjpeg: true, progressive: true })
     .toBuffer()
   if (out.length >= before) continue

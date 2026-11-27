@@ -9,7 +9,7 @@ import { CtaBand } from "@/components/site/cta-band"
 export const metadata = pageMetadata({
   title: "Services for catering and hospitality employers",
   description:
-    "Collective bargaining, labour-relations and disciplinary advice, help for small businesses, policy advocacy and training for catering and hospitality employers in Zimbabwe.",
+    "Collective bargaining, labour-relations and disciplinary advice, guidance on compliance, policy advocacy and skills capacitation for catering and hospitality employers in Zimbabwe.",
   path: "/services",
 })
 
@@ -31,7 +31,7 @@ export default function ServicesPage() {
         body="Members can contact the CEAZ Labour Desk for guidance on the agreement and disputes."
         primary={{ label: "Ask the Labour Desk", href: "/contact" }}
         secondary={{ label: "Become a member", href: "/membership#apply" }}
-        photo={photos.waiter}
+        photo={photos.labourDeskManager}
       />
     </>
   )
