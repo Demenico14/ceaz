@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { emailField, optionalCheckbox, optionalText, phoneField, requiredCheckbox, requiredText } from "./common"
+import { emailField, optionalCheckbox, optionalText, phoneField, requiredCheckbox, requiredText } from "./common.ts"
 
 export const memberOptions = [
   { value: "yes", label: "Yes" },
@@ -68,17 +68,27 @@ const peopleCheck = z.looseObject({}).superRefine((raw, ctx) => {
   }
 })
 
-export const registrationSchema = z
-  .intersection(bookingSchema, peopleCheck)
-  .transform((r) => {
-    const rec = r as unknown as Record<string, string | undefined>
-    const others: Person[] = Array.from({ length: extraPeople(r.attendees, r.notAttending) }, (_, k) => ({
-      name: rec[`person${k + 1}Name`]!,
-      jobTitle: rec[`person${k + 1}JobTitle`] || undefined,
-      email: rec[`person${k + 1}Email`]?.toLowerCase() || undefined,
-    }))
-    const booker: Person = { name: r.name, jobTitle: r.jobTitle, email: r.email.toLowerCase() }
-    return { ...r, people: r.notAttending ? others : [booker, ...others] }
-  })
+/**
+ * Both checks run on the raw form and their errors are reported together; the cleaned-up
+ * values (numbers, true/false, normalised phone) come from the booking check alone.
+ * Not z.intersection: that merges both checks' outputs and throws ("Unmergable intersection")
+ * when one has converted a value the other left as typed, e.g. attendees "2" → 2.
+ */
+export const registrationSchema = z.unknown().transform((raw, ctx) => {
+  const booking = bookingSchema.safeParse(raw)
+  const people = peopleCheck.safeParse(raw)
+  const issues = [...(booking.success ? [] : booking.error.issues), ...(people.success ? [] : people.error.issues)]
+  for (const issue of issues) ctx.addIssue({ code: "custom", path: issue.path, message: issue.message })
+  if (!booking.success || issues.length) return z.NEVER
+  const r = booking.data
+  const rec = r as unknown as Record<string, string | undefined>
+  const others: Person[] = Array.from({ length: extraPeople(r.attendees, r.notAttending) }, (_, k) => ({
+    name: rec[`person${k + 1}Name`]!,
+    jobTitle: rec[`person${k + 1}JobTitle`] || undefined,
+    email: rec[`person${k + 1}Email`]?.toLowerCase() || undefined,
+  }))
+  const booker: Person = { name: r.name, jobTitle: r.jobTitle, email: r.email.toLowerCase() }
+  return { ...r, people: r.notAttending ? others : [booker, ...others] }
+})
 
 export type Registration = z.output<typeof registrationSchema>
