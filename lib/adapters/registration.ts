@@ -60,6 +60,24 @@ export async function registerForEvent(r: Registration): Promise<RegisterResult>
   }
   const res = data as { ok: boolean; reason?: string; id?: string; reference?: string; places_left?: number | null; waitlisted?: boolean }
   if (!res.ok) return { ok: false, reason: (res.reason ?? "unavailable") as Exclude<RegisterResult, { ok: true }>["reason"], placesLeft: res.places_left ?? undefined }
+  // Each person attending gets a row (migration 032). If that fails, undo the registration so
+  // nobody is booked without names; the visitor is asked to try again.
+  const rows = r.people.map((person, i) => ({
+    registration_id: res.id!,
+    position: i + 1,
+    name: person.name,
+    job_title: person.jobTitle ?? null,
+    email: person.email ?? null,
+    is_booker: !r.notAttending && i === 0,
+  }))
+  const { error: e2 } = await db.from("event_attendees").insert(rows)
+  // Before migration 032 there is no attendees table: keep the registration (names are in the emails).
+  const tableMissing = e2 && (e2.code === "42P01" || e2.code === "PGRST205" || /event_attendees/.test(e2.message) && /not find|does not exist/i.test(e2.message))
+  if (e2 && !tableMissing) {
+    console.error("[registration] could not save attendees:", e2.message)
+    await db.from("event_registrations").delete().eq("id", res.id!)
+    return { ok: false, reason: "unavailable" }
+  }
   return { ok: true, id: res.id!, reference: res.reference!, placesLeft: res.places_left ?? null, waitlisted: Boolean(res.waitlisted) }
 }
 

@@ -1,10 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { CalendarCheck, CheckCircle2 } from "@/components/site/icons"
 import { submitRegistration } from "@/app/actions/registration"
 import { HONEYPOT_FIELD } from "@/lib/schemas/common"
-import { memberOptions, registrationSchema } from "@/lib/schemas/registration"
+import { extraPeople, memberOptions, registrationSchema } from "@/lib/schemas/registration"
 import { useValidatedForm } from "@/lib/use-validated-form"
 import { Turnstile } from "./turnstile"
 import { CheckboxField, ErrorSummary, Honeypot, SelectField, SubmitButton, TextAreaField, TextField } from "./fields"
@@ -31,6 +32,16 @@ export function RegistrationForm({
     registrationSchema,
     submitRegistration,
   )
+
+  // Live count of name cards: everyone coming, minus the booker when they're attending.
+  const [count, setCount] = useState(() => Number(v.attendees ?? 1) || 1)
+  const [notAttending, setNotAttending] = useState(v.notAttending === "on")
+  const cards = extraPeople(count, notAttending)
+  const track = (e: React.FormEvent<HTMLFormElement>) => {
+    const t = e.target as HTMLInputElement
+    if (t.name === "attendees") setCount(Number(t.value) || 1)
+    if (t.name === "notAttending") setNotAttending(t.checked)
+  }
 
   if (state.status === "success") {
     return (
@@ -74,8 +85,14 @@ export function RegistrationForm({
       action={formAction}
       onSubmit={onSubmit}
       onBlur={onBlur}
-      onInput={onInput}
-      onChange={onInput}
+      onInput={(e) => {
+        track(e)
+        onInput(e)
+      }}
+      onChange={(e) => {
+        track(e)
+        onInput(e)
+      }}
       noValidate
       className="relative space-y-6"
     >
@@ -110,13 +127,13 @@ export function RegistrationForm({
         />
         <TextField
           name="attendees"
-          label="How many people, including you"
+          label="How many people are coming"
           type="number"
           inputMode="numeric"
           required
           defaultValue={v.attendees ?? "1"}
           error={errors.attendees}
-          hint="Up to 10 per form."
+          hint="Including you, if you're attending. Up to 10 per form."
         />
         <SelectField
           name="member"
@@ -126,18 +143,45 @@ export function RegistrationForm({
           defaultValue={v.member}
           error={errors.member}
         />
+        <div className="sm:col-span-2">
+          <CheckboxField name="notAttending" defaultChecked={v.notAttending === "on"}>
+            I&rsquo;m registering other people and won&rsquo;t attend myself
+          </CheckboxField>
+        </div>
+        {cards > 0 && (
+          <div className="space-y-4 sm:col-span-2">
+            <p className="text-[15px] text-muted-foreground">
+              Add the name of {cards === 1 ? "the other person" : `each of the other ${cards} people`} attending, as it should appear on the sign-in sheet.
+            </p>
+            {Array.from({ length: cards }, (_, k) => {
+              const i = k + 1
+              const label = `Person ${i + (notAttending ? 0 : 1)}`
+              return (
+                <fieldset key={i} className="rounded-2xl border border-border p-4 sm:p-5">
+                  <legend className="px-1 text-[15px] font-semibold">{label}</legend>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <TextField name={`person${i}Name`} label="Full name" required autoComplete="off" defaultValue={v[`person${i}Name`]} error={errors[`person${i}Name`]} className="sm:col-span-2" />
+                    <TextField name={`person${i}JobTitle`} label="Job title" autoComplete="off" defaultValue={v[`person${i}JobTitle`]} error={errors[`person${i}JobTitle`]} />
+                    <TextField name={`person${i}Email`} label="Email" type="email" autoComplete="off" defaultValue={v[`person${i}Email`]} error={errors[`person${i}Email`]} hint="So we can send them the details." />
+                  </div>
+                </fieldset>
+              )
+            })}
+          </div>
+        )}
         <TextAreaField
           name="needs"
           label="Dietary or access needs"
           rows={3}
           defaultValue={v.needs}
           error={errors.needs}
-          hint="For example vegetarian meals, or step-free access."
+          hint="For anyone in your group. For example vegetarian meals, or step-free access."
           className="sm:col-span-2"
         />
       </div>
       <CheckboxField name="consentPrivacy" required defaultChecked={v.consentPrivacy === "on"} error={errors.consentPrivacy}>
-        I agree that CEAZ may use these details to manage my registration and contact me about this event, as explained in the{" "}
+        I agree that CEAZ may use these details to manage this registration and contact us about this event
+        {cards > 0 && ", and the people I've named know I'm registering them"}, as explained in the{" "}
         <Link href="/privacy" className="text-primary underline underline-offset-4" target="_blank">
           privacy notice<span className="sr-only"> (opens in a new tab)</span>
         </Link>

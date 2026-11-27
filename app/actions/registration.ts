@@ -81,6 +81,7 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
   const base = (process.env.NEXT_PUBLIC_SITE_URL || site.url).replace(/\/$/, "")
   const when = [event.date ? formatDate(event.date) : (event.dateLabel ?? "Date to be confirmed"), event.time].filter(Boolean).join(", ")
   const people = r.attendees === 1 ? "1 person" : `${r.attendees} people`
+  const names = `Attending: ${r.people.map((x) => clean(x.name, 80)).join(", ")}.`
 
   sendEmailLater({
     to: r.email,
@@ -95,6 +96,7 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
       : [
           `Hello ${clean(r.name, 60)}, thank you for registering for ${event.title} (${people} from ${clean(r.organisation, 80)}).`,
           `When: ${when}. Where: ${event.location}.`,
+          names,
           ...(event.date ? [`Add it to your calendar: ${base}/events/${event.slug}/calendar.ics`] : []),
           `Your reference is ${result.reference}. If your plans change, contact CEAZ and quote your reference.`,
         ],
@@ -108,6 +110,7 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
         result.waitlisted
           ? `${clean(r.organisation, 80)} joined the waiting list for ${event.title} (${people}).`
           : `${clean(r.organisation, 80)} registered ${people} for ${event.title}.${result.placesLeft !== null ? ` ${result.placesLeft} ${result.placesLeft === 1 ? "place" : "places"} left.` : ""}`,
+        names,
         `Reference ${result.reference}. The attendee list is on the event's Registrations tab in the dashboard.`,
       ],
       button: { label: "Open registrations", href: dashboardLink(`/admin/registrations/${event.slug}`) },

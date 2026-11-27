@@ -43,6 +43,12 @@ export async function EventRegistrations({ ev, isAdmin }: { ev: EventRow; isAdmi
     .eq("event_id", ev.id)
     .order("created_at", { ascending: true })
   const regs = (data ?? []) as Reg[]
+  // The people attending under each registration (migration 032; empty before it runs).
+  const { data: attendeeRows } = regs.length
+    ? await supabase.from("event_attendees").select("registration_id, position, name, job_title").in("registration_id", regs.map((r) => r.id)).order("position")
+    : { data: [] }
+  const namesFor = (id: string) =>
+    (attendeeRows ?? []).filter((p) => p.registration_id === id).map((p) => (p.job_title ? `${p.name} (${p.job_title})` : p.name))
   const active = regs.filter((r) => r.status === "registered" || r.status === "attended")
   const people = active.reduce((n, r) => n + r.attendees, 0)
   const waiting = regs.filter((r) => r.status === "waitlisted").reduce((n, r) => n + r.attendees, 0)
@@ -65,9 +71,14 @@ export async function EventRegistrations({ ev, isAdmin }: { ev: EventRow; isAdmi
         </p>
         <div className="flex flex-wrap gap-2">
           {regs.length > 0 && (
-            <a href={`/admin/registrations/${slug}/export.csv`} className={buttonClass("outline")} download>
-              Download list (CSV)
-            </a>
+            <>
+              <a href={`/admin/registrations/${slug}/export.csv?per=person`} className={buttonClass("outline")} download>
+                Sign-in sheet (CSV)
+              </a>
+              <a href={`/admin/registrations/${slug}/export.csv`} className={buttonClass("quiet")} download>
+                Bookings (CSV)
+              </a>
+            </>
           )}
           <a href={`/events/${slug}#register`} target="_blank" rel="noopener noreferrer" className={buttonClass("quiet")}>
             View the form <ArrowSquareOut aria-hidden className="h-4 w-4" />
@@ -122,6 +133,7 @@ export async function EventRegistrations({ ev, isAdmin }: { ev: EventRow; isAdmi
                   {r.phone}
                 </a>
               </p>
+              {namesFor(r.id).length > 0 && <p className="text-[13px]">Attending: {namesFor(r.id).join(", ")}</p>}
               {r.needs && <p className="text-[13px]">Needs: {r.needs}</p>}
               <p className="mt-1 text-[12px] text-ws-muted tabular-nums">
                 {r.reference} · {shortDate(r.created_at, { relative: true })}
@@ -154,6 +166,7 @@ export async function EventRegistrations({ ev, isAdmin }: { ev: EventRow; isAdmi
                     <span className="block text-[13px] text-ws-muted">
                       {[r.job_title, r.organisation].filter(Boolean).join(", ")} · {memberLabel[r.member]}
                     </span>
+                    {namesFor(r.id).length > 0 && <span className="mt-1 block text-[13px]">Attending: {namesFor(r.id).join(", ")}</span>}
                     {r.needs && <span className="mt-1 block text-[13px]">Needs: {r.needs}</span>}
                   </td>
                   <td className="px-2.5 py-3 align-top">
