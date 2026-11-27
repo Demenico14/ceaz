@@ -32,7 +32,7 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
   // Generous per connection (a whole office may register from one Wi-Fi); the per-email limit is tighter.
   const ip = await clientIp()
   if (!rateLimit(`registration-ip:${ip}`, 20, 60 * 60_000).ok) {
-    return { status: "error", message: `We've received a lot of registrations from your connection this hour. Please try again later, or email ${office}.`, values: raw }
+    return { status: "error", message: "We've received a lot of registrations from your connection this hour. Please try again later.", values: raw }
   }
 
   const human = await verifyTurnstile(raw[TURNSTILE_FIELD], ip, "registration")
@@ -46,7 +46,7 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
   const r = parsed.data
 
   if (!rateLimit(`registration-email:${r.email.toLowerCase()}`, 5, 60 * 60_000).ok) {
-    return { status: "error", message: `Please wait a little before registering again, or email ${office}.`, values: raw }
+    return { status: "error", message: "Please wait a little before registering again.", values: raw }
   }
 
   const event = await getEvent(r.event)
@@ -55,15 +55,16 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
   const result = await registerForEvent(r)
   if (!result.ok) {
     const message = {
-      duplicate: "This email address is already registered for this event. Check your inbox for the confirmation, or email us to make a change.",
+      duplicate: "This email address is already registered for this event. Check your inbox for your confirmation and reference.",
+      // Older database without the waiting list: the event is full.
       full:
         result.placesLeft && result.placesLeft > 0
-          ? `Only ${result.placesLeft} ${result.placesLeft === 1 ? "place is" : "places are"} left. Lower the number of people, or email ${office} to join the waiting list.`
-          : `Sorry, this event is now full. Email ${office} to join the waiting list.`,
-      closed: `Registration for this event has closed. Email ${office} if you'd still like to attend.`,
-      not_open: `This event doesn't take registrations on the website. Email ${office} to register.`,
+          ? `Only ${result.placesLeft} ${result.placesLeft === 1 ? "place is" : "places are"} left. Lower the number of people and register again.`
+          : "Sorry, this event is now full.",
+      closed: "Registration for this event has closed.",
+      not_open: "This event doesn't take registrations on this website.",
       not_found: "We couldn't find this event. It may have been changed. Please reload the page.",
-      unavailable: `Sorry, we couldn't register you just now. Please try again, or email ${office}.`,
+      unavailable: "Sorry, we couldn't register you just now. Please try again in a few minutes.",
     }[result.reason]
     return {
       status: "error",
@@ -84,27 +85,35 @@ export async function submitRegistration(_prev: FormState, formData: FormData): 
   sendEmailLater({
     to: r.email,
     replyTo: office,
-    subject: `You're registered: ${event.title}`,
-    paragraphs: [
-      `Hello ${clean(r.name, 60)}, thank you for registering for ${event.title} (${people} from ${clean(r.organisation, 80)}).`,
-      `When: ${when}. Where: ${event.location}.`,
-      ...(event.date ? [`Add it to your calendar: ${base}/events/${event.slug}/calendar.ics`] : []),
-      `Your reference is ${result.reference}. If your plans change, email ${office} and quote your reference.`,
-    ],
+    subject: result.waitlisted ? `On the waiting list: ${event.title}` : `You're registered: ${event.title}`,
+    paragraphs: result.waitlisted
+      ? [
+          `Hello ${clean(r.name, 60)}, ${event.title} is full, so we've added you to the waiting list (${people} from ${clean(r.organisation, 80)}).`,
+          `When: ${when}. Where: ${event.location}.`,
+          `If a place frees up, CEAZ will contact you to confirm it. Your reference is ${result.reference}.`,
+        ]
+      : [
+          `Hello ${clean(r.name, 60)}, thank you for registering for ${event.title} (${people} from ${clean(r.organisation, 80)}).`,
+          `When: ${when}. Where: ${event.location}.`,
+          ...(event.date ? [`Add it to your calendar: ${base}/events/${event.slug}/calendar.ics`] : []),
+          `Your reference is ${result.reference}. If your plans change, contact CEAZ and quote your reference.`,
+        ],
     button: { label: "Event details", href: `${base}/events/${event.slug}` },
   })
   if (await alertsLeftToday("event_registrations"))
     sendEmailLater({
       to: notifyInbox(),
-      subject: `New registration: ${clean(event.title, 60)}`,
+      subject: `${result.waitlisted ? "Waiting list" : "New registration"}: ${clean(event.title, 60)}`,
       paragraphs: [
-        `${clean(r.organisation, 80)} registered ${people} for ${event.title}.${result.placesLeft !== null ? ` ${result.placesLeft} ${result.placesLeft === 1 ? "place" : "places"} left.` : ""}`,
-        `Reference ${result.reference}. The attendee list is in the dashboard.`,
+        result.waitlisted
+          ? `${clean(r.organisation, 80)} joined the waiting list for ${event.title} (${people}).`
+          : `${clean(r.organisation, 80)} registered ${people} for ${event.title}.${result.placesLeft !== null ? ` ${result.placesLeft} ${result.placesLeft === 1 ? "place" : "places"} left.` : ""}`,
+        `Reference ${result.reference}. The attendee list is on the event's Registrations tab in the dashboard.`,
       ],
       button: { label: "Open registrations", href: dashboardLink(`/admin/registrations/${event.slug}`) },
     })
 
   // Places left on the event page (and the site's event lists) move on.
   revalidatePath(`/events/${event.slug}`)
-  return { status: "success", reference: result.reference, email: r.email }
+  return { status: "success", reference: result.reference, email: r.email, waitlisted: result.waitlisted }
 }

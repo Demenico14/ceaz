@@ -91,6 +91,8 @@ export type FormState = {
   reference?: string
   /** On success: the email address a confirmation was sent to. */
   email?: string
+  /** On success: added to an event's waiting list rather than given a place. */
+  waitlisted?: boolean
 }
 
 export const initialFormState: FormState = { status: "idle" }

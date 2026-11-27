@@ -8,7 +8,7 @@ import type { ActionResult } from "./actions"
 
 /** Event registrations in the dashboard: mark attended or cancelled, and clear an event's list. */
 
-const statusSchema = z.enum(["registered", "attended", "cancelled"])
+const statusSchema = z.enum(["registered", "waitlisted", "attended", "cancelled"])
 
 export async function setRegistrationStatus(id: string, status: string): Promise<ActionResult> {
   const staff = await getStaff()
@@ -22,8 +22,16 @@ export async function setRegistrationStatus(id: string, status: string): Promise
   // A cancellation frees places on the event page.
   const { data: ev } = await supabase.from("events").select("slug").eq("id", data.event_id).maybeSingle()
   if (ev) revalidatePath(`/events/${ev.slug}`)
-  revalidatePath("/admin/registrations", "layout")
-  return { ok: true, message: s.data === "cancelled" ? "Marked as cancelled. Their places are free again." : "Updated." }
+  revalidatePath("/admin/events", "layout")
+  return {
+    ok: true,
+    message:
+      s.data === "cancelled"
+        ? "Marked as cancelled. Their places are free again."
+        : s.data === "registered"
+          ? "Given a place. Let them know it's confirmed."
+          : "Updated.",
+  }
 }
 
 /** Deletes every registration for one event (personal data no longer needed). Admins only. */
@@ -37,7 +45,7 @@ export async function deleteEventRegistrations(eventId: string): Promise<ActionR
   if (error) return { ok: false, error: "Couldn't delete them. Please try again." }
   const { data: ev } = await supabase.from("events").select("slug").eq("id", eventId).maybeSingle()
   if (ev) revalidatePath(`/events/${ev.slug}`)
-  revalidatePath("/admin/registrations", "layout")
+  revalidatePath("/admin/events", "layout")
   const n = data?.length ?? 0
   return { ok: true, message: n === 1 ? "1 registration deleted." : `${n} registrations deleted.` }
 }

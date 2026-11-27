@@ -55,11 +55,11 @@ export const entrySchemas = {
     excerpt: z.string().trim().min(20, "Add a one- or two-sentence summary (at least 20 characters)"),
     body: z.string().trim().min(1, "Add the details"),
     registration_url: optionalUrl,
-    // Empty for events saved before the setting existed: filled in below from the old behaviour.
-    registration_mode: z
-      .enum(["form", "link", "email", "none"], { error: "Choose how people register" })
-      .nullish()
-      .or(z.literal("").transform(() => null)),
+    // Empty, or "email" (no longer offered), for older events: the website form.
+    registration_mode: z.preprocess(
+      (v) => (v === "email" || v === "" ? null : v),
+      z.enum(["form", "link", "none"], { error: "Choose how people register" }).nullish(),
+    ),
     capacity: z
       .union([z.number(), z.string()])
       .nullish()
@@ -71,7 +71,7 @@ export const entrySchemas = {
     image_credit: optional.refine((v) => v === null || v.length <= 120, "Keep the credit under 120 characters"),
     is_sample: bool.default(false),
   })
-    .transform((e) => ({ ...e, registration_mode: e.registration_mode ?? (e.registration_url ? "link" : "email") }))
+    .transform((e) => ({ ...e, registration_mode: e.registration_mode ?? (e.registration_url ? "link" : "form") }))
     .refine((e) => e.registration_mode !== "link" || e.registration_url !== null, {
       path: ["registration_url"],
       message: "Add the registration link, or choose another way to register",

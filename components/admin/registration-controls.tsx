@@ -12,6 +12,7 @@ import { Trash } from "./icons"
 
 const statuses = [
   { value: "registered", label: "Registered" },
+  { value: "waitlisted", label: "Waiting list" },
   { value: "attended", label: "Attended" },
   { value: "cancelled", label: "Cancelled" },
 ]
@@ -57,6 +58,7 @@ export function RegistrationStatus({ id, status, name, place = "t" }: { id: stri
           "w-auto cursor-pointer py-1 text-[13px] font-medium",
           value === "attended" && "text-ws-live-ink",
           value === "cancelled" && "text-ws-muted line-through",
+          value === "waitlisted" && "text-ws-check-ink",
         )}
       >
         {statuses.map((s) => (
@@ -88,9 +90,9 @@ export function DeleteRegistrations({ eventId, count, title }: { eventId: string
         className={buttonClass("danger")}
         onClick={async () => {
           const ok = await confirmAction({
-            title: `Delete all ${count} registrations for “${title}”?`,
+            title: count === 1 ? `Delete the registration for “${title}”?` : `Delete all ${count} registrations for “${title}”?`,
             body: "Names, emails and phone numbers for this event are deleted for good. Export the list first if you still need it. This can't be undone.",
-            action: `Delete ${count} registrations`,
+            action: count === 1 ? "Delete 1 registration" : `Delete ${count} registrations`,
           })
           if (!ok) return
           start(async () => {

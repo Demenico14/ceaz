@@ -23,7 +23,7 @@ export const auditAreas: Record<string, { label: string; href?: (rowId: string) 
   legal_pages: { label: "Legal pages", href: (slug) => `/admin/legal/${slug}` },
   membership_applications: { label: "Applications", href: (id) => `/admin/applications/${id}` },
   contact_messages: { label: "Messages", href: (id) => `/admin/messages/${id}` },
-  event_registrations: { label: "Registrations", href: () => "/admin/registrations" },
+  event_registrations: { label: "Event registrations", href: () => "/admin/events" },
   profiles: { label: "People", href: () => "/admin/people" },
   accounts: { label: "Accounts", href: () => "/admin/people" },
 }

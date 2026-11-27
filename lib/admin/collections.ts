@@ -132,18 +132,17 @@ export const collections: Record<Collection["key"], Collection> = {
         required: true,
         options: [
           { value: "form", label: "Form on the website" },
-          { value: "link", label: "Link to another website" },
-          { value: "email", label: "Email the office" },
+          { value: "link", label: "A partner's own registration page" },
           { value: "none", label: "No registration needed" },
         ],
-        hint: "How people sign up. With the website form, registrations arrive in the dashboard under Registrations.",
+        hint: "How people sign up. The website form is the usual choice: registrations appear on this event's Registrations tab, and when it's full people join a waiting list.",
       },
       {
         name: "capacity",
         label: "Places",
         kind: "number",
         placeholder: "No limit",
-        hint: "Website form only. The most people who can attend; the form closes when it's full. Leave empty for no limit.",
+        hint: "Website form only. The most people who can attend; once it's full, the form takes a waiting list. Leave empty for no limit.",
       },
       {
         name: "registration_closes",
@@ -156,7 +155,7 @@ export const collections: Record<Collection["key"], Collection> = {
         label: "Registration link",
         kind: "url",
         placeholder: "https://…",
-        hint: "Only for “Link to another website”: the page where people register.",
+        hint: "Only for “A partner's own registration page”: the page where people register.",
       },
       {
         name: "image_url",

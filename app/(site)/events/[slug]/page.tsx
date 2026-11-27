@@ -26,7 +26,6 @@ import { Notice } from "@/components/site/notice";
 import { Text } from "@/components/site/text";
 import { ButtonLink } from "@/components/site/button-link";
 import { JsonLd } from "@/components/site/json-ld";
-import { getContact } from "@/content/site-settings";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -58,7 +57,6 @@ export default async function EventPage({ params }: Props) {
   const { slug } = await params;
   const item = await getEvent(slug);
   if (!item) notFound();
-  const contact = await getContact();
   const dateText = item.date
     ? formatDate(item.date)
     : (item.dateLabel ?? "Date to be confirmed");
@@ -66,13 +64,12 @@ export default async function EventPage({ params }: Props) {
     !item.isSample && item.date && !isPlaceholder(item.location);
   const today = todayInHarare();
   const isPast = Boolean(item.date && item.date < today);
-  const cta = registerLink(item, contact.emails.general);
+  const cta = registerLink(item);
   const mode = registrationModeOf(item);
   // The website form: is it open, closed or full (and how many places are left)?
   const reg = mode === "form" && !isPast ? await registrationState(item, today) : null;
-  const waitlist = `mailto:${contact.emails.general}?subject=${encodeURIComponent(`Waiting list: ${item.title}`)}`;
   // What the main buttons say and do. "No registration needed" events have none.
-  const showCta = !isPast && mode !== "none" && !(reg && (reg.state === "full" || reg.state === "closed"));
+  const showCta = !isPast && mode !== "none" && !(reg && reg.state === "closed");
   const crumbs = [{ label: "Events", href: "/events" }, { label: item.title }];
   return (
     <>
@@ -147,15 +144,11 @@ export default async function EventPage({ params }: Props) {
                   variant="light"
                   external={cta.external}
                 >
-                  {cta.label}
+                  {reg?.state === "waitlist" ? "Join the waiting list" : cta.label}
                 </ButtonLink>
               ) : (
                 <p className="inline-flex min-h-12 items-center rounded-md border border-white/30 px-5 text-[15px] font-semibold">
-                  {mode === "none"
-                    ? "No registration needed"
-                    : reg?.state === "full"
-                      ? "This event is full"
-                      : "Registration has closed"}
+                  {mode === "none" ? "No registration needed" : "Registration has closed"}
                 </p>
               )}
             </div>
@@ -235,7 +228,7 @@ export default async function EventPage({ params }: Props) {
                     external={cta.external}
                     className="w-full"
                   >
-                    {cta.label}
+                    {reg?.state === "waitlist" ? "Join the waiting list" : cta.label}
                   </ButtonLink>
                 )}
                 {item.date && (
@@ -259,45 +252,30 @@ export default async function EventPage({ params }: Props) {
           >
             <div className="max-w-3xl">
               <h2 id="register-title" className="text-3xl tracking-[-0.02em]">
-                {reg.state === "full" ? "This event is full" : reg.state === "closed" ? "Registration has closed" : "Register"}
+                {reg.state === "waitlist"
+                  ? "Join the waiting list"
+                  : reg.state === "closed"
+                    ? "Registration has closed"
+                    : reg.state === "unavailable"
+                      ? "Registration opens soon"
+                      : "Register"}
               </h2>
-              {reg.state === "open" && (
-                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
-                  Book your place{reg.placesLeft !== null ? ` (${reg.placesLeft} ${reg.placesLeft === 1 ? "place" : "places"} left)` : ""}. You can register up to 10 people from your organisation on one form.
-                  {item.registrationCloses && ` Registration closes on ${formatDate(item.registrationCloses)}.`}
-                </p>
-              )}
-              {reg.state === "full" && (
-                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
-                  All places are taken.{" "}
-                  <a href={waitlist} className="font-medium text-primary underline underline-offset-4">
-                    Email us to join the waiting list
-                  </a>
-                  .
-                </p>
-              )}
-              {reg.state === "closed" && (
-                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
-                  Online registration for this event has closed.{" "}
-                  <a href={waitlist} className="font-medium text-primary underline underline-offset-4">
-                    Email us
-                  </a>{" "}
-                  if you&rsquo;d still like to attend.
-                </p>
-              )}
-              {reg.state === "unavailable" && (
-                <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
-                  Online registration isn&rsquo;t available just now.{" "}
-                  <a href={cta.href.startsWith("mailto:") ? cta.href : `mailto:${contact.emails.general}?subject=${encodeURIComponent(`Registration: ${item.title}`)}`} className="font-medium text-primary underline underline-offset-4">
-                    Email us to register
-                  </a>
-                  .
-                </p>
-              )}
+              <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">
+                {reg.state === "open" && (
+                  <>
+                    Book your place{reg.placesLeft !== null ? ` (${reg.placesLeft} ${reg.placesLeft === 1 ? "place" : "places"} left)` : ""}. You can register up to 10 people from your organisation on one form.
+                    {item.registrationCloses && ` Registration closes on ${formatDate(item.registrationCloses)}.`}
+                  </>
+                )}
+                {reg.state === "waitlist" &&
+                  "All places are taken. Add your details below and you'll go on the waiting list; if a place frees up, CEAZ will contact you to confirm it."}
+                {reg.state === "closed" && "Online registration for this event has closed."}
+                {reg.state === "unavailable" && "The registration form isn't available just yet. Please check back soon."}
+              </p>
             </div>
-            {reg.state === "open" && (
+            {(reg.state === "open" || reg.state === "waitlist") && (
               <div className="mt-8 max-w-3xl">
-                <RegistrationForm slug={item.slug} title={item.title} hasDate={Boolean(item.date)} />
+                <RegistrationForm slug={item.slug} title={item.title} hasDate={Boolean(item.date)} waitlist={reg.state === "waitlist"} />
               </div>
             )}
           </section>

@@ -17,11 +17,14 @@ export function RegistrationForm({
   slug,
   title,
   hasDate,
+  waitlist = false,
 }: {
   slug: string
   title: string
   /** An "Add to calendar" link only makes sense once the date is fixed. */
   hasDate: boolean
+  /** The event is full: the same form joins the waiting list. */
+  waitlist?: boolean
 }) {
   const { state, errors, pending, formAction, onSubmit, onBlur, onInput, formRef, statusRef, values: v } = useValidatedForm(
     "registration",
@@ -33,9 +36,11 @@ export function RegistrationForm({
     return (
       <div ref={statusRef} tabIndex={-1} role="status" className="rounded-2xl bg-success-soft p-6 outline-none sm:p-8">
         <CheckCircle2 aria-hidden className="mb-4 h-8 w-8 stroke-[1.25] text-success" />
-        <h3 className="mb-2 text-2xl font-semibold">You&rsquo;re registered</h3>
+        <h3 className="mb-2 text-2xl font-semibold">{state.waitlisted ? "You\u2019re on the waiting list" : "You\u2019re registered"}</h3>
         <p className="text-[15px] leading-relaxed">
-          We&rsquo;ve saved your place for {title}.
+          {state.waitlisted
+            ? `${title} is full, so we\u2019ve added you to the waiting list. If a place frees up, CEAZ will contact you to confirm it.`
+            : `We\u2019ve saved your place for ${title}.`}
           {state.email ? (
             <>
               {" "}
@@ -48,7 +53,7 @@ export function RegistrationForm({
             Your reference: <strong className="tabular-nums">{state.reference}</strong>
           </p>
         )}
-        {hasDate && (
+        {hasDate && !state.waitlisted && (
           <a
             href={`/events/${slug}/calendar.ics`}
             className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/40 bg-card px-5 text-[15px] font-semibold text-primary hover:border-primary"
@@ -142,7 +147,7 @@ export function RegistrationForm({
         Send me CEAZ news and future event invitations by email. I can unsubscribe at any time. (Optional)
       </CheckboxField>
       <Turnstile action="registration" resetKey={state} />
-      <SubmitButton pending={pending}>Register</SubmitButton>
+      <SubmitButton pending={pending}>{waitlist ? "Join the waiting list" : "Register"}</SubmitButton>
     </form>
   )
 }

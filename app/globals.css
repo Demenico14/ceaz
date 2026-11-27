@@ -701,6 +701,8 @@ html[data-intro] .ceaz-intro {
   clip-path: inset(0 0 0 0);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* Its own layer: animating inside it never makes the browser re-lay-out or repaint the page. */
+  contain: strict;
 }
 .ceaz-intro *,
 .ceaz-intro *::before {
@@ -813,16 +815,24 @@ html[data-intro] .ceaz-intro {
 .ci-frame-word { animation: ci-frame 1400ms linear 1510ms both; }
 .ci-frame-tag { animation: ci-frame 1010ms linear 2630ms both; }
 
-/* The collaborator's cursor, positioned in stage percentages. */
+/*
+ * The collaborator's cursor. Its track is the stage's size, so translating the track by % moves
+ * the cursor by % of the stage: transform and opacity only (no layout work per frame).
+ */
+.ci-cursor-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ci-cursor 3780ms cubic-bezier(0.45, 0, 0.2, 1) 170ms both;
+}
 .ci-cursor {
   position: absolute;
-  left: 112%;
-  top: 170%;
+  left: 0;
+  top: 0;
   display: flex;
   align-items: flex-start;
   gap: 2px;
-  pointer-events: none;
-  animation: ci-cursor 3780ms cubic-bezier(0.45, 0, 0.2, 1) 170ms both;
 }
 .ci-cursor svg {
   fill: var(--white, #fff);
@@ -842,16 +852,16 @@ html[data-intro] .ceaz-intro {
   line-height: 1.6;
 }
 @keyframes ci-cursor {
-  0% { left: 112%; top: 170%; opacity: 0; }
+  0% { transform: translate(112%, 170%); opacity: 0; }
   10% { opacity: 1; }
-  13% { left: 0.4%; top: 3%; }
-  29% { left: 25.4%; top: 84%; }
-  36% { left: 28.2%; top: 11%; }
-  60% { left: 98.5%; top: 77%; }
-  66% { left: 28.2%; top: 85%; }
-  84% { left: 98.5%; top: 94%; }
+  13% { transform: translate(0.4%, 3%); }
+  29% { transform: translate(25.4%, 84%); }
+  36% { transform: translate(28.2%, 11%); }
+  60% { transform: translate(98.5%, 77%); }
+  66% { transform: translate(28.2%, 85%); }
+  84% { transform: translate(98.5%, 94%); }
   94% { opacity: 1; }
-  100% { left: 114%; top: 150%; opacity: 0; }
+  100% { transform: translate(114%, 150%); opacity: 0; }
 }
 
 /* Corner furniture: live status (bottom left), count (bottom right), skip (top right). */
@@ -919,6 +929,31 @@ html[data-intro] .ceaz-intro {
   transform: translateY(-14vh);
   opacity: 0;
 }
+
+/*
+ * Lite intro (html[data-intro="lite"]: low-memory or low-core devices, 3G). Same sequence, but
+ * nothing costly to draw: no blur, no textured background, no shadows, a plain fade for the logo.
+ */
+html[data-intro="lite"] .ceaz-intro {
+  background-image: none;
+}
+@keyframes ci-land-lite {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes ci-drop-lite {
+  from {
+    opacity: 0;
+    transform: translateY(16%);
+  }
+}
+html[data-intro="lite"] .ci-mark { animation-name: ci-land-lite; }
+html[data-intro="lite"] :is(.ci-c, .ci-e, .ci-a, .ci-z) { animation-name: ci-drop-lite; }
+html[data-intro="lite"] .ci-cursor svg { filter: none; }
+html[data-intro="lite"] .ci-dot { animation: none; }
+html[data-intro="lite"] .ceaz-intro.is-leaving .ci-stage { transition: opacity 0.3s ease-out; transform: none; }
 
 /*
  * The next-event card floating bottom-right on the homepage (components/site/floating-event.tsx).
@@ -1035,8 +1070,8 @@ html:has(.floating-event:not([hidden])) #site-footer {
   border-radius: 999px;
   background: var(--clay);
 }
+/* display comes from the "grid" utility in the markup, so responsive "sm:hidden" can still hide one. */
 .fe-close {
-  display: grid;
   width: 44px;
   height: 44px;
   place-items: center;

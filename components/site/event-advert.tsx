@@ -38,19 +38,15 @@ export const eventTypeStyle: Record<EventType, { label: string; Icon: typeof Use
 
 /**
  * Where an event's main button goes, by how it takes registrations (set per
- * event in the dashboard): the form on its own page, an outside page, an email
- * to the office, or (no registration needed) simply the event's details.
+ * event in the dashboard): the registration form on its own page, a partner's
+ * page, or (no registration needed) simply the event's details. There is no
+ * email registration.
  */
-export function registerLink(item: EventItem, email: string): { href: string; label: string; external: boolean } {
+export function registerLink(item: EventItem): { href: string; label: string; external: boolean } {
   const mode = registrationModeOf(item)
-  if (mode === "form") return { href: `/events/${item.slug}#register`, label: "Register", external: false }
   if (mode === "link" && item.registrationUrl) return { href: item.registrationUrl, label: "Register", external: true }
   if (mode === "none") return { href: `/events/${item.slug}`, label: "Event details", external: false }
-  return {
-    href: `mailto:${email}?subject=${encodeURIComponent(`Registration: ${item.title}`)}`,
-    label: "Register by email",
-    external: false,
-  }
+  return { href: `/events/${item.slug}#register`, label: "Register", external: false }
 }
 
 /** "What you'll cover": the first bullet list in the event's details, if it has one. */
@@ -245,8 +241,8 @@ function Highlights({ items, light = false }: { items: string[]; light?: boolean
 }
 
 /** The next event as a full-width advert: photo or brand panel beside a maroon copy block. */
-export function EventHeroAd({ item, email }: { item: EventItem; email: string }) {
-  const cta = registerLink(item, email)
+export function EventHeroAd({ item }: { item: EventItem; /** No longer used (no email registration). */ email?: string }) {
+  const cta = registerLink(item)
   const highlights = item.type === "Training" || item.type === "Briefing" ? eventHighlights(item, 3) : []
   return (
     <article className="signature-edge grid overflow-hidden rounded-xl bg-inverse text-inverse-foreground shadow-raised lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -281,8 +277,8 @@ export function EventHeroAd({ item, email }: { item: EventItem; email: string })
 }
 
 /** An upcoming event as an advert card: visual with date tile, label, title, facts and buttons. */
-export function EventAdCard({ item, email }: { item: EventItem; email: string }) {
-  const cta = registerLink(item, email)
+export function EventAdCard({ item }: { item: EventItem; /** No longer used (no email registration). */ email?: string }) {
+  const cta = registerLink(item)
   const highlights = item.type === "Training" ? eventHighlights(item, 3) : []
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-card transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised">
@@ -330,8 +326,8 @@ export function EventAdCard({ item, email }: { item: EventItem; email: string })
  * and venue, and the register link. Text only, so it stays light on slow
  * connections. The title link covers the card; the register link sits above it.
  */
-export function EventMiniCard({ item, email }: { item: EventItem; email: string }) {
-  const cta = registerLink(item, email)
+export function EventMiniCard({ item }: { item: EventItem; /** No longer used (no email registration). */ email?: string }) {
+  const cta = registerLink(item)
   return (
     <article className="group relative flex h-full gap-5 rounded-xl bg-card p-5 shadow-card transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised sm:p-6">
       <EventDateTile item={item} className="shrink-0 self-start" />

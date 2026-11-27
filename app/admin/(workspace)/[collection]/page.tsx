@@ -55,6 +55,32 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const noun: [string, string] = [c.singular, c.label === "News" ? "stories" : `${c.singular}s`]
   const rows = (data ?? []) as unknown as Row[]
 
+  // Events: how many are coming and waiting, shown on each row.
+  const regLabel = new Map<string, string>()
+  if (c.key === "events" && rows.length) {
+    const ids = rows.map((r) => r.id)
+    const [{ data: evs }, { data: regs }] = await Promise.all([
+      supabase.from("events").select("*").in("id", ids),
+      supabase.from("event_registrations").select("event_id, attendees, status").in("event_id", ids),
+    ])
+    for (const e of (evs ?? []) as { id: string; registration_mode?: string; capacity?: number | null }[]) {
+      if (e.registration_mode === "none") {
+        regLabel.set(e.id, "No registration needed")
+        continue
+      }
+      if (e.registration_mode === "link") {
+        regLabel.set(e.id, "Registers on a partner's page")
+        continue
+      }
+      const mine = (regs ?? []).filter((r) => r.event_id === e.id)
+      const sum = (st: string[]) => mine.filter((r) => st.includes(r.status)).reduce((n, r) => n + r.attendees, 0)
+      const coming = sum(["registered", "attended"])
+      const waiting = sum(["waitlisted"])
+      const full = e.capacity && coming >= e.capacity
+      regLabel.set(e.id, `${coming} coming${e.capacity ? ` of ${e.capacity}` : ""}${full ? " · Full" : ""}${waiting ? ` · ${waiting} waiting` : ""}`)
+    }
+  }
+
   const filters = [
     { value: "", label: "All" },
     { value: "published", label: "Published" },
@@ -109,6 +135,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             { key: "title", label: "Title", sortable: true },
             { key: "status", label: "Status", sortable: true, className: "w-40" },
             { key: "date", label: c.key === "documents" ? "Date" : c.key === "events" ? "Event date" : "Date", sortable: true, className: "w-36" },
+            ...(c.key === "events" ? [{ key: "registrations", label: "Registrations", className: "w-52" }] : []),
             { key: "edited", label: "Last edited", sortable: true, className: "w-36" },
           ]}
           rows={rows.map((r) => ({
@@ -119,6 +146,15 @@ export default async function CollectionPage({ params, searchParams }: Props) {
               status: <StatusPill status={r.status === "published" ? "published" : r.review_requested_at ? "review" : "draft"} />,
               date: <span className="text-sm text-ws-muted">{r[c.dateColumn] ? shortDate(String(r[c.dateColumn])) : "No date"}</span>,
               edited: <span className="text-sm text-ws-muted">{shortDate(r.updated_at, { relative: true })}</span>,
+              ...(c.key === "events"
+                ? {
+                    registrations: (
+                      <Link href={`/admin/events/${r.id}?tab=registrations`} className="relative z-10 text-sm text-ws-muted underline-offset-4 hover:text-ws-ink hover:underline">
+                        {regLabel.get(r.id) ?? ""}
+                      </Link>
+                    ),
+                  }
+                : {}),
             },
           }))}
         />
@@ -135,7 +171,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
                     {r.title || "Untitled"}
                   </span>
                   <span className="mt-0.5 block truncate text-[13px] text-ws-muted">
-                    {r[c.dateColumn] ? shortDate(String(r[c.dateColumn])) : "No date"} · edited {editedLabel(r.updated_at)}
+                    {r[c.dateColumn] ? shortDate(String(r[c.dateColumn])) : "No date"}
+                    {regLabel.has(r.id) && ` · ${regLabel.get(r.id)}`} · edited {editedLabel(r.updated_at)}
                   </span>
                 </span>
                 <StatusPill status={r.status === "published" ? "published" : r.review_requested_at ? "review" : "draft"} />

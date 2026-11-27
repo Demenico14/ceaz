@@ -24,7 +24,8 @@ const SEEN_KEY = "ceaz_intro"
 const WIPE_AT = 3850
 const WIPE_FOR = 800
 /** Longest wait for the logo to decode before starting, so the whole run stays under 5 seconds. */
-const DECODE_WAIT = 200
+/** How long to wait for the logo (preloaded by the boot script). Not ready by then: skip the intro. */
+const DECODE_WAIT = 400
 
 /** Status chip text over time (ms), like a collaborator's live status. */
 const STATUS: [number, string][] = [
@@ -55,7 +56,6 @@ const FRAMES = [
 
 export function SiteIntro() {
   const root = useRef<HTMLDivElement>(null)
-  const [count, setCount] = useState(0)
   const [status, setStatus] = useState(STATUS[0][1])
   const [done, setDone] = useState(false)
 
@@ -108,14 +108,20 @@ export function SiteIntro() {
       timers.push(window.setTimeout(finish, ms))
     }
 
+    let started = false
     const start = () => {
-      if (!alive || finished || el.classList.contains("is-playing")) return
+      if (!alive || finished || started) return
+      started = true
       el.classList.add("is-playing")
+      // The counter is written straight into the page (no React re-render per frame), only when it changes.
+      const out = el.querySelector<HTMLElement>(".ci-count")
       const t0 = performance.now()
+      let shown = -1
       const tick = (now: number) => {
         const p = Math.min(1, (now - t0) / (WIPE_AT - 150))
         // Ease-out, so the count slows as the logo settles.
-        setCount(Math.round(100 * (1 - Math.pow(1 - p, 3))))
+        const n = Math.round(100 * (1 - Math.pow(1 - p, 3)))
+        if (n !== shown && out) out.textContent = String((shown = n)).padStart(3, "0")
         if (p < 1) raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
@@ -123,11 +129,15 @@ export function SiteIntro() {
       timers.push(window.setTimeout(() => leave(WIPE_FOR), WIPE_AT))
     }
 
-    // Start once the logo has decoded, so its parts don't arrive late; never wait long.
+    // Start once the logo is ready (the boot script preloaded it). If it isn't ready soon, the
+    // connection is slow: skip the intro rather than show a canvas with pieces missing.
     const img = new Image()
     img.src = LOGO
-    img.decode().then(start, start)
-    timers.push(window.setTimeout(start, DECODE_WAIT))
+    if (img.complete && img.naturalWidth) start()
+    else {
+      img.decode().then(start, () => finish())
+      timers.push(window.setTimeout(() => !started && finish(), DECODE_WAIT))
+    }
 
     const skip = () => {
       if (!finished && !el.classList.contains("is-leaving")) leave(400)
@@ -143,6 +153,9 @@ export function SiteIntro() {
     window.addEventListener("keydown", onKey)
     // Leaving the page mid-intro (back/forward cache) must not leave the page inert.
     window.addEventListener("pagehide", release)
+    // Switched to another tab: no point animating unseen; just show the page.
+    const onHidden = () => document.visibilityState === "hidden" && finish()
+    document.addEventListener("visibilitychange", onHidden)
     return () => {
       alive = false
       timers.forEach(clearTimeout)
@@ -151,6 +164,7 @@ export function SiteIntro() {
       el.removeEventListener("click", skip)
       window.removeEventListener("keydown", onKey)
       window.removeEventListener("pagehide", release)
+      document.removeEventListener("visibilitychange", onHidden)
     }
   }, [])
 
@@ -172,11 +186,14 @@ export function SiteIntro() {
             <span className="ci-size">{f.label}</span>
           </span>
         ))}
-        <span className="ci-cursor">
-          <svg viewBox="0 0 16 20" width="16" height="20" aria-hidden>
-            <path d="M1 1l13 10.5-6.2.9 3.6 6.4-2.4 1.2-3.6-6.5L1 17.6z" />
-          </svg>
-          <span className="ci-cursor-name">CEAZ</span>
+        {/* The track is the stage's size, so moving it by % moves the cursor by % of the stage, with transforms only. */}
+        <span className="ci-cursor-track">
+          <span className="ci-cursor">
+            <svg viewBox="0 0 16 20" width="16" height="20" aria-hidden>
+              <path d="M1 1l13 10.5-6.2.9 3.6 6.4-2.4 1.2-3.6-6.5L1 17.6z" />
+            </svg>
+            <span className="ci-cursor-name">CEAZ</span>
+          </span>
         </span>
       </div>
 
@@ -185,7 +202,7 @@ export function SiteIntro() {
         {status}
       </p>
       <p className="ci-count" aria-hidden>
-        {String(count).padStart(3, "0")}
+        000
       </p>
       <button type="button" className="ci-skip">
         Skip intro

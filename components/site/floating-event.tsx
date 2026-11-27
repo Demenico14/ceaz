@@ -115,12 +115,12 @@ export function FloatingEvent({ item, more = 0 }: { item: EventItem; more?: numb
 
       {/* Open: the card. */}
       <article className="fe-card group relative">
-        <div className="flex items-center justify-between gap-3 px-0.5 pb-1.5 max-sm:hidden">
+        <div className="relative z-10 flex items-center justify-between gap-3 px-0.5 pb-1.5 max-sm:hidden">
           <span className="fe-badge">
             <span className="fe-dot" aria-hidden />
             Next event
           </span>
-          <button type="button" onClick={() => set("pill")} className="fe-close -mr-1" aria-label="Minimise next event">
+          <button type="button" onClick={() => set("pill")} className="fe-close -mr-1 grid" aria-label="Minimise next event">
             <ChevronDown aria-hidden className="h-5 w-5" />
           </button>
         </div>
@@ -174,7 +174,7 @@ export function FloatingEvent({ item, more = 0 }: { item: EventItem; more?: numb
         </div>
 
         {/* Phones: minimise sits in the card's corner. */}
-        <button type="button" onClick={() => set("pill")} className="fe-close absolute top-1 right-1 z-10 sm:hidden" aria-label="Minimise next event">
+        <button type="button" onClick={() => set("pill")} className="fe-close absolute top-1 right-1 z-10 grid sm:hidden" aria-label="Minimise next event">
           <ChevronDown aria-hidden className="h-5 w-5" />
         </button>
       </article>

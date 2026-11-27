@@ -17,7 +17,7 @@ import { supabaseConfigured } from "@/lib/supabase/env"
  */
 
 export type RegisterResult =
-  | { ok: true; id: string; reference: string; placesLeft: number | null }
+  | { ok: true; id: string; reference: string; placesLeft: number | null; waitlisted: boolean }
   | { ok: false; reason: "not_found" | "not_open" | "closed" | "full" | "duplicate" | "unavailable"; placesLeft?: number }
 
 function newReference() {
@@ -58,19 +58,20 @@ export async function registerForEvent(r: Registration): Promise<RegisterResult>
     console.error("[registration] could not register:", error.message)
     return { ok: false, reason: "unavailable" }
   }
-  const res = data as { ok: boolean; reason?: string; id?: string; reference?: string; places_left?: number | null }
+  const res = data as { ok: boolean; reason?: string; id?: string; reference?: string; places_left?: number | null; waitlisted?: boolean }
   if (!res.ok) return { ok: false, reason: (res.reason ?? "unavailable") as Exclude<RegisterResult, { ok: true }>["reason"], placesLeft: res.places_left ?? undefined }
-  return { ok: true, id: res.id!, reference: res.reference!, placesLeft: res.places_left ?? null }
+  return { ok: true, id: res.id!, reference: res.reference!, placesLeft: res.places_left ?? null, waitlisted: Boolean(res.waitlisted) }
 }
 
 /**
- * Whether an event's form is open, for the event page: open, closed (date
- * passed or past the closing day), or full; with places left when there's a limit.
+ * Whether an event's form is open, for the event page: open, waitlist (full:
+ * the form joins the waiting list), closed (date passed or past the closing
+ * day) or unavailable; with places left when there's a limit.
  */
 export async function registrationState(
   event: EventItem,
   today: string,
-): Promise<{ state: "open" | "closed" | "full" | "unavailable"; placesLeft: number | null }> {
+): Promise<{ state: "open" | "waitlist" | "closed" | "unavailable"; placesLeft: number | null }> {
   if ((event.date && event.date < today) || (event.registrationCloses && event.registrationCloses < today)) {
     return { state: "closed", placesLeft: null }
   }
@@ -84,7 +85,7 @@ export async function registrationState(
     const { data: taken, error } = await db.rpc("event_places_taken", { p_event: ev.id })
     if (error) return { state: "open", placesLeft: null }
     const left = Math.max(0, event.capacity - Number(taken ?? 0))
-    return { state: left > 0 ? "open" : "full", placesLeft: left }
+    return { state: left > 0 ? "open" : "waitlist", placesLeft: left }
   } catch {
     return { state: "open", placesLeft: null }
   }

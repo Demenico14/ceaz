@@ -52,7 +52,7 @@ export type NewsItem = z.output<typeof newsSchema> & { slug: string }
 /* ---------- Events ---------- */
 
 export const eventTypes = ["AGM", "Training", "Forum", "Briefing"] as const
-export const registrationModes = ["form", "link", "email", "none"] as const
+export const registrationModes = ["form", "link", "none"] as const
 export type RegistrationMode = (typeof registrationModes)[number]
 
 export const eventSchema = z.object({
@@ -65,14 +65,14 @@ export const eventSchema = z.object({
   type: z.enum(eventTypes),
   excerpt: z.string().trim().min(20, "Add a one- or two-sentence summary"),
   body: z.string().trim().min(1, "Add the details"),
-  /** External registration link, or null if registration is by email. */
+  /** A partner's registration page, used when registrationMode is "link". */
   registrationUrl: optionalUrl,
   /**
-   * How people register: CEAZ's own form on the event page, an outside link,
-   * an email to the office, or not needed. Missing (older data): a link if
-   * there is one, otherwise email.
+   * How people register: CEAZ's own form on the event page (the default), a
+   * partner's own page, or not needed. There is no email registration: older
+   * entries saved as "email" are treated as the form.
    */
-  registrationMode: z.enum(registrationModes).nullish(),
+  registrationMode: z.preprocess((v) => (v === "email" ? "form" : v), z.enum(registrationModes).nullish()),
   /** Most people who can attend; empty for no limit. */
   capacity: z.number().int().positive().nullish(),
   /** Last day to register (inclusive); empty for "until the event". */
@@ -85,9 +85,9 @@ export const eventSchema = z.object({
 })
 export type EventItem = z.output<typeof eventSchema> & { slug: string }
 
-/** How an event takes registrations, filling in older entries that predate the setting. */
+/** How an event takes registrations: the website form unless it's set to a partner's link or none. */
 export function registrationModeOf(e: Pick<EventItem, "registrationMode" | "registrationUrl">): RegistrationMode {
-  return e.registrationMode ?? (e.registrationUrl ? "link" : "email")
+  return e.registrationMode ?? (e.registrationUrl ? "link" : "form")
 }
 
 /* ---------- CBA library ---------- */
