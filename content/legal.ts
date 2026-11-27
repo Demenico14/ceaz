@@ -13,7 +13,8 @@ import type { Block } from "./schema"
 export type LegalSection = { heading: string; blocks: Block[] }
 export type LegalDoc = { title: string; intro: string; lastUpdated: string; isDraft: boolean; sections: LegalSection[] }
 
-const dpo = { name: "{{DPO name}}", email: "{{DPO email}}" }
+// The Data Protection Officer is referred to by role only, never by name.
+const dpo = { email: "{{DPO email}}" }
 const UPDATED = "2026-11-15"
 const p = (text: string): Block => ({ type: "p", text })
 const ul = (...items: string[]): Block => ({ type: "ul", items })
@@ -54,7 +55,7 @@ export const privacyNotice: LegalDoc = {
         p(
           "We have appointed a Data Protection Officer who is responsible for overseeing our compliance with the Act. Any request, query or complaint relating to this Policy or to your personal information should be addressed to:",
         ),
-        ul(`Name: ${dpo.name}`, `Email: ${dpo.email}`),
+        ul("The Data Protection Officer", `Email: ${dpo.email}`),
       ],
     },
     {

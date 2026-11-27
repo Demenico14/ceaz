@@ -89,7 +89,7 @@ export function LegalEditor({ slug, initial, canEdit }: { slug: string; initial:
 
       <p className="mb-8 max-w-[62ch] text-[13px] leading-relaxed text-ws-muted">
         Words in double braces fill in from <Link href="/admin/contact-details" className="underline underline-offset-4 hover:text-ws-ink">Contact details</Link>:{" "}
-        <code className="text-ws-ink">{"{{DPO name}}"}</code>, <code className="text-ws-ink">{"{{DPO email}}"}</code>,{" "}
+        <code className="text-ws-ink">{"{{DPO email}}"}</code>,{" "}
         <code className="text-ws-ink">{"{{POTRAZ licence}}"}</code>, <code className="text-ws-ink">{"{{address}}"}</code>,{" "}
         <code className="text-ws-ink">{"{{email}}"}</code> and <code className="text-ws-ink">{"{{phone}}"}</code>.
       </p>

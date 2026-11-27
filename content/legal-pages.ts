@@ -3,6 +3,8 @@ import { z } from "zod"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
 import { cookieNotice, privacyNotice, terms, type LegalDoc } from "./legal"
+import privacyFinal from "./data/legal/legal-privacy.json"
+import termsFinal from "./data/legal/legal-terms.json"
 import { fullAddress, getContact } from "./site-settings"
 import type { Block } from "./schema"
 
@@ -35,14 +37,14 @@ export function blocksToMarkdown(blocks: Block[]) {
 /**
  * Words in double braces are filled in from the contact details (Dashboard →
  * Contact details), so the legal pages always show the current ones:
- * {{DPO name}}, {{DPO email}}, {{POTRAZ licence}}, {{address}}, {{email}}, {{phone}}.
+ * {{DPO email}}, {{POTRAZ licence}}, {{address}}, {{email}}, {{phone}}. The Data Protection
+ * Officer is named by role only, never by name.
  */
-export const legalTokens = ["DPO name", "DPO email", "POTRAZ licence", "address", "email", "phone"] as const
+export const legalTokens = ["DPO email", "POTRAZ licence", "address", "email", "phone"] as const
 
 async function fillTokens(page: LegalPageContent): Promise<LegalPageContent> {
   const c = await getContact()
   const values: Record<string, string> = {
-    "dpo name": c.dpo.name,
     "dpo email": c.dpo.email,
     "potraz licence": c.potrazLicence,
     address: fullAddress(c),
@@ -59,6 +61,9 @@ export async function getLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
 
 async function loadLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
   if (!supabaseConfigured()) {
+    // The final Privacy Policy and Terms of Use (content/data/legal/); the Cookie Notice from content/legal.ts.
+    if (slug === "privacy") return legalPageSchema.parse(privacyFinal)
+    if (slug === "terms") return legalPageSchema.parse(termsFinal)
     const doc = fallbacks[slug]
     return {
       ...doc,

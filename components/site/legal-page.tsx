@@ -11,7 +11,7 @@ export function LegalPage({ doc, children }: { doc: LegalPageContent; children?:
   return (
     <>
       <LongRead />
-      <PageHero title={doc.title} breadcrumbs={[{ label: doc.title }]} intro={<p>{doc.intro}</p>} />
+      <PageHero title={doc.title} breadcrumbs={[{ label: doc.title }]} intro={<Markdown>{doc.intro}</Markdown>} />
       <Section narrow>
         {doc.isDraft && (
           <Notice kind="draft" title="Draft — to be reviewed" className="mb-10">

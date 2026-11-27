@@ -274,10 +274,8 @@ export function ContactEditor({ initial, canEdit }: { initial: Contact; canEdit:
       <p className="mb-2 max-w-[62ch] text-sm text-ws-muted">
         Shown in the Privacy Policy and Cookie Notice. While empty, those pages show &ldquo;to be supplied&rdquo;.
       </p>
-      <Row label="Data Protection Officer" htmlFor="c-dpo">
-        <input id="c-dpo" value={c.dpo.name} onChange={(e) => set({ dpo: { ...c.dpo, name: e.target.value } })} placeholder="Full name" className={input} />
-      </Row>
-      <Row label="DPO email" htmlFor="c-dpo-email">
+      {/* The Data Protection Officer is named by role only on the website, so there's no name field. */}
+      <Row label="Data Protection Officer's email" htmlFor="c-dpo-email">
         <input id="c-dpo-email" type="email" value={c.dpo.email} onChange={(e) => set({ dpo: { ...c.dpo, email: e.target.value } })} placeholder="e.g. dpo@ceaz.co.zw" className={input} />
       </Row>
       <Row label="POTRAZ licence number" htmlFor="c-licence">
