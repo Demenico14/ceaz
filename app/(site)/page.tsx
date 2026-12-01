@@ -126,7 +126,13 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_400px]">
           <div>
             <SectionHeading id="latest-news" title="Latest from CEAZ" />
-            {first && <NewsTeaser item={first} large />}
+            {first ? (
+              <NewsTeaser item={first} large />
+            ) : (
+              <p className="max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">
+                No news yet. Updates on agreements, wages and the industry will appear here.
+              </p>
+            )}
             {others.length > 0 && (
               <div className="mt-8 divide-y divide-border border-t border-border">
                 {others.map((n) => (

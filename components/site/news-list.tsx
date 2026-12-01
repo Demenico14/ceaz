@@ -65,6 +65,20 @@ export function NewsList({ items, aside }: { items: NewsItem[]; aside?: React.Re
   ]
   const countLabel = `${shown.length} ${category === "all" ? "" : `${category} `}${shown.length === 1 ? "story" : "stories"}`
 
+  if (items.length === 0) {
+    return (
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
+        <div className="min-w-0">
+          <NewsRuleHeading>News</NewsRuleHeading>
+          <p className="mt-5 max-w-[52ch] leading-relaxed text-muted-foreground">
+            No news yet. Updates on agreements, wages, advocacy and the industry will appear here.
+          </p>
+        </div>
+        {aside}
+      </div>
+    )
+  }
+
   return (
     <div>
       {filters.length > 2 && (
