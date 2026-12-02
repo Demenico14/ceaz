@@ -1,4 +1,5 @@
 import "server-only"
+import { keepValid } from "@/lib/content-guard"
 import { readSingle } from "@/lib/content-store"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
@@ -74,9 +75,11 @@ async function load(): Promise<{ current: WageSchedule | null; archived: WageSch
   })
   const rows = data as ScheduleRow[]
   const current = rows.find((r) => r.status === "current")
+  // A schedule that fails its checks is never shown: no figures beats wrong figures.
+  const name = (r: ScheduleRow) => `Wage schedule "${r.title || r.code}"`
   return {
-    current: current ? toSchedule(current) : null,
-    archived: rows.filter((r) => r.status === "superseded").map(toSchedule),
+    current: current ? (keepValid("/labour-desk/wages", [current], name, toSchedule)[0] ?? null) : null,
+    archived: keepValid("/labour-desk/wages", rows.filter((r) => r.status === "superseded"), name, toSchedule),
   }
 }
 

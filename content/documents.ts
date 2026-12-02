@@ -1,4 +1,5 @@
 import "server-only"
+import { keepValid } from "@/lib/content-guard"
 import { readCollection } from "@/lib/content-store"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
@@ -21,7 +22,7 @@ async function load(): Promise<CbaDocument[]> {
     )
     .eq("status", "published")
   if (error) throw new Error(`Could not load the CBA library from Supabase: ${error.message}`)
-  return data.map((r) => ({
+  return keepValid("/labour-desk/cba-library", data, (r) => `CBA library document "${r.title || r.slug}"`, (r) => ({
     ...documentSchema.parse({
       title: r.title,
       type: r.type,

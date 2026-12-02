@@ -1,4 +1,5 @@
 import "server-only"
+import { keepValid } from "@/lib/content-guard"
 import { readCollection } from "@/lib/content-store"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
@@ -24,7 +25,7 @@ async function load(): Promise<EventItem[]> {
     .eq("status", "published")
     .eq("is_sample", false)
   if (error) throw new Error(`Could not load events from Supabase: ${error.message}`)
-  return data.map((r) => ({
+  return keepValid("/events", data, (r) => `Event "${r.title || r.slug}"`, (r) => ({
     ...eventSchema.parse({
       ...r,
       dateLabel: r.date_label,

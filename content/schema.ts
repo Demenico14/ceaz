@@ -247,7 +247,11 @@ export type Faq = FaqGroup["items"][number]
 export const leaderSchema = z.object({
   name: z.string().trim().min(1),
   role: z.string().trim().min(1),
-  organisation: z.string().trim().min(1),
+  /** Blank for Secretariat staff, who don't represent a member business. */
+  organisation: z
+    .string()
+    .nullish()
+    .transform((v) => v?.trim() ?? ""),
   bio: z
     .array(z.string())
     .nullish()

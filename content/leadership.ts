@@ -1,4 +1,5 @@
 import "server-only"
+import { keepValid, reportBadEntry } from "@/lib/content-guard"
 import { readSingle } from "@/lib/content-store"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
@@ -52,11 +53,14 @@ export async function getLeadership(): Promise<Leadership> {
     url && ((supabase && url.startsWith(`${supabase}/storage/v1/object/public/images/`)) || /^\/images\/[\w./-]+$/.test(url)) ? url : null
   const toLeader = (r: (typeof leaders.data)[number]) =>
     leaderSchema.parse({ ...r, photo: safePhoto(r.photo_url), approvalNote: r.approval_note })
-  const bySection = (s: string) => leaders.data.filter((r) => r.section === s).map(toLeader)
+  const bySection = (s: string) =>
+    keepValid("/about/leadership", leaders.data.filter((r) => r.section === s), (r) => `Leadership entry "${r.name || "(no name)"}"`, toLeader)
   const president = bySection("president")[0] ?? leaderSchema.parse({ name: "[CEAZ to supply: President]", role: "President", organisation: "-" })
-  const presidentQuote = leadershipFileSchema.shape.presidentQuote.parse(
-    quote.data?.value ?? { text: "[CEAZ to supply: quote]", attribution: "President" },
-  )
+  const quoteSchema = leadershipFileSchema.shape.presidentQuote
+  const placeholderQuote = { text: "[CEAZ to supply: quote]", attribution: "President" }
+  const parsedQuote = quoteSchema.safeParse(quote.data?.value ?? placeholderQuote)
+  if (!parsedQuote.success) reportBadEntry("/about/leadership", "The President's quote", parsedQuote.error)
+  const presidentQuote = parsedQuote.success ? parsedQuote.data : quoteSchema.parse(placeholderQuote)
   return {
     presidentTitle: sections.data.find((s) => s.key === "president")?.title ?? "President",
     president,

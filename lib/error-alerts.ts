@@ -27,6 +27,8 @@ export type ErrorReport = {
   routeType?: string
   environment?: string
   at?: Date
+  /** "content": a bad entry was left off a page that still loaded (lib/content-guard.ts). */
+  kind?: "content"
 }
 
 const SAME_ERROR_EVERY_MS = 6 * 3600_000
@@ -84,6 +86,22 @@ export function formatAlert(r: ErrorReport): { subject: string; text: string } {
     hour: "2-digit",
     minute: "2-digit",
   })
+  if (r.kind === "content") {
+    return {
+      subject: `CEAZ site: an entry was left off ${where}`.slice(0, 150),
+      text: [
+        `An entry in the dashboard has a problem, so the CEAZ website left it off the page.`,
+        `The page itself still loaded for visitors.`,
+        "",
+        `When:   ${when} (Harare time)`,
+        `Where:  ${where}`,
+        `Problem: ${what}`,
+        ...(r.environment ? [`Site:   ${r.environment}`] : []),
+        "",
+        "Fix the entry in the dashboard and it will show again. The same problem won't be emailed again for 6 hours.",
+      ].join("\n"),
+    }
+  }
   const kind = r.routeType === "action" ? "a dashboard or form action" : r.routeType === "route" ? "a server route" : r.routeType === "proxy" ? "the sign-in gate" : "a page"
   return {
     subject: `CEAZ site error: ${where}`.slice(0, 150),

@@ -1,4 +1,5 @@
 import "server-only"
+import { reportBadEntry } from "@/lib/content-guard"
 import { z } from "zod"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
@@ -59,22 +60,28 @@ export async function getLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
   return fillTokens(await loadLegalPage(slug))
 }
 
-async function loadLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
-  if (!supabaseConfigured()) {
-    // The final Privacy Policy and Terms of Use (content/data/legal/); the Cookie Notice from content/legal.ts.
-    if (slug === "privacy") return legalPageSchema.parse(privacyFinal)
-    if (slug === "terms") return legalPageSchema.parse(termsFinal)
-    const doc = fallbacks[slug]
-    return {
-      ...doc,
-      sections: doc.sections.map((s) => ({ heading: s.heading, body: blocksToMarkdown(s.blocks) })),
-    }
+/** The final Privacy Policy and Terms of Use (content/data/legal/); the Cookie Notice from content/legal.ts. */
+function builtInLegalPage(slug: LegalSlug): LegalPageContent {
+  if (slug === "privacy") return legalPageSchema.parse(privacyFinal)
+  if (slug === "terms") return legalPageSchema.parse(termsFinal)
+  const doc = fallbacks[slug]
+  return {
+    ...doc,
+    sections: doc.sections.map((s) => ({ heading: s.heading, body: blocksToMarkdown(s.blocks) })),
   }
+}
+
+async function loadLegalPage(slug: LegalSlug): Promise<LegalPageContent> {
+  if (!supabaseConfigured()) return builtInLegalPage(slug)
   const { data, error } = await publicClient()
     .from("legal_pages")
     .select("title, intro, last_updated, is_draft, sections")
     .eq("slug", slug)
     .single()
   if (error) throw new Error(`Could not load the ${slug} page from Supabase: ${error.message}`)
-  return legalPageSchema.parse({ ...data, lastUpdated: data.last_updated, isDraft: data.is_draft })
+  const parsed = legalPageSchema.safeParse({ ...data, lastUpdated: data.last_updated, isDraft: data.is_draft })
+  if (parsed.success) return parsed.data
+  // A broken saved version must not take the page down: show the built-in text instead.
+  reportBadEntry(`/${slug}`, `The saved ${slug} page`, parsed.error)
+  return builtInLegalPage(slug)
 }

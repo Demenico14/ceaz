@@ -50,3 +50,15 @@ test("the alert says when, where, what and how to find it", () => {
   assert.ok(text.includes("fetch failed second line"), "one line only")
   assert.ok(text.includes("2715188214"))
 })
+
+test("a skipped dashboard entry says the page still loaded", () => {
+  const { subject, text } = formatAlert({
+    kind: "content",
+    message: 'Leadership entry "A Person": organisation: Too small',
+    path: "/about/leadership",
+  })
+  assert.match(subject, /left off \/about\/leadership/)
+  assert.match(text, /still loaded/)
+  assert.match(text, /A Person/)
+  assert.doesNotMatch(text, /error page/)
+})

@@ -69,9 +69,11 @@ export function PersonCard({
           <p className="text-[15px] font-medium text-primary">
             <Text value={person.role} />
           </p>
-          <p className="text-sm text-muted-foreground">
-            <Text value={person.organisation} />
-          </p>
+          {person.organisation && (
+            <p className="text-sm text-muted-foreground">
+              <Text value={person.organisation} />
+            </p>
+          )}
         </div>
       </article>
     )
@@ -140,9 +142,11 @@ export function PersonCard({
           <p className="mb-1 font-medium text-primary">
             <Text value={person.role} />
           </p>
-          <p className="text-sm text-muted-foreground">
-            <Text value={person.organisation} />
-          </p>
+          {person.organisation && (
+            <p className="text-sm text-muted-foreground">
+              <Text value={person.organisation} />
+            </p>
+          )}
         </div>
         {person.bio.length > 0 && (
           <div className="col-span-2 sm:col-span-1 sm:col-start-2">
@@ -172,9 +176,11 @@ export function PersonCard({
         <p className="mb-1 font-medium text-primary">
           <Text value={person.role} />
         </p>
-        <p className="text-sm text-muted-foreground">
-          <Text value={person.organisation} />
-        </p>
+        {person.organisation && (
+          <p className="text-sm text-muted-foreground">
+            <Text value={person.organisation} />
+          </p>
+        )}
       </div>
     </article>
   )

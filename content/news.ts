@@ -1,4 +1,5 @@
 import "server-only"
+import { keepValid } from "@/lib/content-guard"
 import { readCollection } from "@/lib/content-store"
 import { publicClient } from "@/lib/supabase/public"
 import { supabaseConfigured } from "@/lib/supabase/env"
@@ -22,7 +23,7 @@ async function load(): Promise<NewsItem[]> {
     .eq("status", "published")
     .eq("is_sample", false)
   if (error) throw new Error(`Could not load news from Supabase: ${error.message}`)
-  return data.map((r) => ({
+  return keepValid("/news", data, (r) => `News story "${r.title || r.slug}"`, (r) => ({
     ...newsSchema.parse({
       ...r,
       isSample: r.is_sample,
