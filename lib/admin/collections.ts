@@ -21,6 +21,8 @@ export type Field = {
   /** For "file": which storage bucket and what to accept. */
   bucket?: "documents" | "images"
   accept?: string
+  /** For "file" images: skip the small thumbnail when the page shows its own preview. */
+  noThumbnail?: boolean
 }
 
 export type Collection = {

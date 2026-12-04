@@ -202,8 +202,10 @@ function FileControl({
             className="inline-flex min-w-0 items-center gap-1.5 text-[15px] text-primary underline underline-offset-4"
           >
             {field.bucket === "images" ? (
-              // eslint-disable-next-line @next/next/no-img-element -- small preview of the uploaded photo
-              <img src={value} alt="" className="h-10 w-14 shrink-0 rounded object-cover" />
+              field.noThumbnail ? null : (
+                // eslint-disable-next-line @next/next/no-img-element -- small preview of the uploaded photo
+                <img src={value} alt="" className="h-10 w-14 shrink-0 rounded object-cover" />
+              )
             ) : (
               <FilePdf className="h-4 w-4 shrink-0" aria-hidden />
             )}

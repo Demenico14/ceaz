@@ -231,13 +231,13 @@ export function PartnersEditor({ initial, canEdit, lastSaved }: { initial: Partn
                     </dt>
                     <dd className="flex flex-wrap items-center gap-3">
                       {p.logo && (
-                        <span className="grid h-14 w-24 place-items-center rounded-md bg-white p-1.5 ring-1 ring-ws-line">
-                          <Image src={p.logo} alt="" width={96} height={56} className="h-full w-full object-contain" />
+                        <span className="grid h-14 w-24 shrink-0 place-items-center overflow-hidden rounded-md bg-white p-1.5 ring-1 ring-ws-line">
+                          <Image src={p.logo} alt="" width={84} height={44} className="h-11 w-[84px] object-contain" />
                         </span>
                       )}
                       {canEdit && (
                         <PropertyControl
-                          field={{ name: "logo", label: "Logo", kind: "file", bucket: "images", accept: "image/jpeg,image/png,image/webp" }}
+                          field={{ name: "logo", label: "Logo", kind: "file", bucket: "images", accept: "image/jpeg,image/png,image/webp", noThumbnail: true }}
                           id={`partner-logo-${i}`}
                           value={p.logo ?? ""}
                           onChange={(v) => edit(i, { logo: String(v) || null })}
