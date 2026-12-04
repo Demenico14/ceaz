@@ -114,7 +114,7 @@ In Vercel → Project → Settings → Environment Variables, add (Production an
 
 | Name | Where to find it |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API: `https://fmkqhmbqqskuoxjcdmex.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → Data API: `https://piiwzkdfozcbcouiytqw.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → publishable key (`sb_publishable_…`) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare → Turnstile → your widget. Spam check on the membership and contact forms (see security-audit.md) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → **secret** key. Server-only: never prefix it with `NEXT_PUBLIC_`. Needed to store membership applications and contact messages, and to invite or remove people |
