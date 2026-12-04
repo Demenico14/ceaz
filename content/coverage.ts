@@ -38,7 +38,7 @@ export const covered = [
   {
     title: "Licensed premises",
     body: "Premises licensed under the Liquor Act or the Lotteries and Gaming Act.",
-    examples: ["Hotels", "Restaurants", "Bars", "Night clubs", "Airport licences"],
+    examples: ["Hotels", "Restaurants", "Bars", "Night clubs", "Airport canteens"],
   },
   {
     title: "Canteens",
