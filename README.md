@@ -13,7 +13,7 @@ content, files and staff accounts, Resend for email, and Vercel for hosting.
 - **Content still needed from CEAZ:** see [`CONTENT_TODO.md`](CONTENT_TODO.md).
 - **What's left:** see [What's left](#whats-left).
 
----
+--
 
 ## Run it
 
