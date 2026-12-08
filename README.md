@@ -189,7 +189,7 @@ pnpm placeholders
 The first shrinks new photos to at most 1280px wide (a phone-friendly file size) and keeps
 the untouched original in `assets/photo-originals/`, which is not published.
 
-This regenerates `content/photo-placeholders.ts`: a 20px blurred preview and average colour
+The second regenerates `content/photo-placeholders.ts`: a 20px blurred preview and average colour
 for each photo. On slow connections the frame shows that preview with a soft shimmer, then
 the real photo fades in. A photo without a preview still works; it just shows a plain tint
 while loading.
