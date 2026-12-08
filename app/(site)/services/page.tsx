@@ -9,7 +9,7 @@ import { CtaBand } from "@/components/site/cta-band"
 export const metadata = pageMetadata({
   title: "Services for catering and hospitality employers",
   description:
-    "Collective bargaining, labour-relations and disciplinary advice, guidance on compliance, policy advocacy and skills capacitation for catering and hospitality employers in Zimbabwe.",
+    "Collective bargaining, labour-relations and disciplinary advice, compliance guidance, advocacy and training for catering and hospitality employers in Zimbabwe.",
   path: "/services",
 })
 

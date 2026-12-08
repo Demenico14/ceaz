@@ -11,7 +11,7 @@ import { Text } from "@/components/site/text"
 import { getContact } from "@/content/site-settings"
 
 export const metadata = pageMetadata({
-  title: "Contact",
+  title: "Contact CEAZ: email, phone and office",
   description:
     "Contact the Catering Employers' Association of Zimbabwe by email or phone. NEC Catering contact details are listed separately.",
   path: "/contact",

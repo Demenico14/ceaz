@@ -10,7 +10,31 @@ import { isAiBot } from "@/lib/ai-bots"
  */
 const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/forgot-password", "/admin/auth"]
 
+/**
+ * Search engines should only ever see the real domain. Once NEXT_PUBLIC_SITE_URL
+ * is set to it (e.g. https://ceaz.co.zw), production visits to a *.vercel.app
+ * address are sent there with a permanent redirect, so Google never indexes the
+ * site twice. Preview deployments, the dashboard and the API are left alone.
+ */
+function realDomainRedirect(request: NextRequest): NextResponse | null {
+  if (process.env.VERCEL_ENV !== "production") return null
+  const { pathname, search } = request.nextUrl
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api/")) return null
+  let target: URL
+  try {
+    target = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "")
+  } catch {
+    return null
+  }
+  const host = request.headers.get("host")?.toLowerCase() ?? ""
+  if (!host.endsWith(".vercel.app") || target.hostname.endsWith(".vercel.app")) return null
+  return NextResponse.redirect(new URL(`${pathname}${search}`, target.origin), 308)
+}
+
 export async function proxy(request: NextRequest) {
+  const redirect = realDomainRedirect(request)
+  if (redirect) return redirect
+
   // AI scrapers are refused everywhere, robots.txt aside (so they can read that they're not welcome).
   if (request.nextUrl.pathname !== "/robots.txt" && isAiBot(request.headers.get("user-agent"))) {
     return new NextResponse("Automated collection of this site's content for AI is not permitted.", {

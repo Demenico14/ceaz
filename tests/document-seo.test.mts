@@ -38,3 +38,14 @@ test("seoTitle: documents without an SI number keep their title", () => {
     "Catering Industry HIV-AIDS and TB Policy",
   )
 })
+
+test("seoTitle: the Catering and Hotels Industry name is shortened and the trailing year dropped", () => {
+  assert.equal(
+    seoTitle({
+      title: "Collective Bargaining Agreement: Catering and Hotels Industry (General Conditions), 2026",
+      type: "main-agreement",
+      siNumber: "S.I. 53 of 2026",
+    }),
+    "S.I. 53 of 2026: Catering CBA (General Conditions)",
+  )
+})

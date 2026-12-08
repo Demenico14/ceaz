@@ -10,7 +10,7 @@ import { PartnerLogo } from "@/components/site/partners-strip"
 export const metadata = pageMetadata({
   title: "Partners: NEC Catering, CIPF, HAZ, TBCZ, ROAZ and EMCOZ",
   description:
-    "CEAZ works with NEC Catering, the Catering Industry Pension Fund, the Hospitality Association of Zimbabwe, the Tourism Business Council of Zimbabwe, ROAZ and EMCOZ on bargaining and advocacy.",
+    "CEAZ works with NEC Catering, the Catering Industry Pension Fund, HAZ, the Tourism Business Council of Zimbabwe, ROAZ and EMCOZ on bargaining and advocacy.",
   path: "/about/partners",
 })
 

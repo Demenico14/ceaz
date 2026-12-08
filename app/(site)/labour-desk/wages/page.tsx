@@ -12,12 +12,19 @@ import Link from "next/link"
 import { RelatedLinks } from "@/components/site/related-links"
 import { relatedPages } from "@/content/related"
 
-export const metadata = pageMetadata({
-  title: "Catering industry minimum wages and allowances",
-  description:
-    "Minimum wages and allowances for Zimbabwe's catering industry by grade and establishment class (1A, 1 and 2), with effective dates and source instruments.",
-  path: "/labour-desk/wages",
-})
+const wagesDescription =
+  "NEC minimum wages and allowances for Zimbabwe's catering and hotel industry by grade and establishment class (1A, 1 and 2), with effective dates and sources."
+
+/** The current schedule's year goes in the title: people search for "NEC catering wages 2026". */
+export async function generateMetadata() {
+  const current = await getCurrentWageSchedule()
+  const year = current?.effectiveFrom?.slice(0, 4)
+  return pageMetadata({
+    title: year ? `NEC catering minimum wages ${year}: grades and allowances` : "NEC catering minimum wages and allowances",
+    description: wagesDescription,
+    path: "/labour-desk/wages",
+  })
+}
 
 export default async function WagesPage() {
   const currentWageSchedule = await getCurrentWageSchedule()
