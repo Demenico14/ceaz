@@ -79,7 +79,7 @@ app/globals.css   THEME: all colours and fonts in one place
 **News, events, the CBA library, wages, FAQs, leadership, membership fees, conditions, contact
 details and the legal pages are edited in the content dashboard at `/admin`** (Supabase-backed,
 live in seconds, no redeploy). Setup and how-to:
-[docs/content-dashboard.md](docs/content-dashboard.md). The files in `content/` below are the
+[docs/content-dashboard.md](docs/content-dashboard.md). The files in `content/` are the
 fallback when Supabase isn't connected, and hold the text that isn't in the dashboard yet.
 
 Everything else (home page text, services, navigation, contact details and so on):
