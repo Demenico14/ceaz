@@ -63,7 +63,18 @@ const topics: Topic[] = [
       <>Or press <B>Video</B>: paste a YouTube or Facebook link and press <B>Add video link</B>, or upload a short MP4 clip (up to 50 MB).</>,
       <>Each photo or video shows as a box in the text. Type a caption in the box underneath it.</>,
       <>To take one out, press <B>Remove</B> on its box (or the × on a gallery photo). When you save, the file is removed too.</>,
-      <>To move one, drag it by its label (&ldquo;Photo&rdquo;, &ldquo;Gallery&rdquo;, &ldquo;YouTube video&rdquo;) to a new place in the text.</>,
+      <>To move one, use the up and down arrows on its box, or drag its label to a new place in the text. Each arrow moves it past the neighbouring paragraph, heading, list or media item.</>,
+    ],
+  },
+  {
+    q: "Upload documents to a story or event",
+    show: "/admin/news/new?tour=story",
+    steps: [
+      <>Open a news story or event and click in the body where the document link should go.</>,
+      <>Press <B>Documents</B> on the toolbar. Optionally enter the link text, then press <B>Upload PDF</B> and choose a PDF up to 25 MB.</>,
+      <>Repeat to add more documents. Use <B>Preview</B> to check the links, then save your changes.</>,
+      <>To move a document, click in its link and use <B>Move block up</B> or <B>Move block down</B> on the toolbar. Save to keep the new order.</>,
+      <>Published stories and events show the document links to visitors. To change or remove a link, select it and press the <B>Link</B> button, or delete its text.</>,
     ],
   },
   {

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
-import { EditorContent, Node, NodeViewWrapper, ReactNodeViewRenderer, mergeAttributes, useEditor, type NodeViewProps } from "@tiptap/react"
+import { EditorContent, Node, NodeViewWrapper, ReactNodeViewRenderer, mergeAttributes, useEditor, useEditorState, type NodeViewProps } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { Placeholder } from "@tiptap/extensions"
 import { Markdown } from "@/components/site/markdown"
@@ -9,11 +9,16 @@ import { classifyMedia } from "@/lib/media-embed"
 import { cleanPastedHtml, docToMarkdown, markdownToDoc, type MediaItem } from "@/lib/admin/rich-text"
 import { cn } from "@/lib/utils"
 import { MediaPanel, uploadFile } from "./media-panel"
+import { DocumentPanel } from "./document-panel"
+import { moveBlock, selectedBlockPosition } from "@/lib/admin/move-block"
 import { confirmAction } from "./safety"
 import {
   ArrowClockwise,
   ArrowCounterClockwise,
+  ArrowUp,
+  ArrowDown,
   CircleNotch,
+  FilePdf,
   Images,
   LinkSimple,
   ListBullets,
@@ -76,14 +81,20 @@ const captionInput =
 function CardFrame({
   selected,
   label,
+  editor,
+  getPos,
   onRemove,
   children,
 }: {
   selected: boolean
   label: string
+  editor: NodeViewProps["editor"]
+  getPos: NodeViewProps["getPos"]
   onRemove: () => void
   children: React.ReactNode
 }) {
+  // Neighbour changes can enable or disable movement even when this card is unchanged.
+  useEditorState({ editor, selector: ({ editor }) => editor.state })
   return (
     <NodeViewWrapper
       contentEditable={false}
@@ -92,17 +103,35 @@ function CardFrame({
         selected ? "border-primary shadow-[0_0_0_3px_rgb(95_4_3/0.12)]" : "border-ws-line",
       )}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <span data-drag-handle className="cursor-grab text-[13px] font-medium text-ws-muted" title="Drag to move">
           {label}
         </span>
+        <div className="flex items-center gap-1">
+          {(["up", "down"] as const).map((direction) => {
+            const pos = getPos()
+            const enabled = editor.isEditable && typeof pos === "number" && Boolean(moveBlock(editor.state, pos, direction))
+            const Icon = direction === "up" ? ArrowUp : ArrowDown
+            return (
+              <button key={direction} type="button" disabled={!enabled} aria-label={`Move ${label.toLowerCase()} ${direction}`} title={`Move ${direction}`} className="inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md text-ws-muted hover:bg-ws-hover hover:text-ws-ink disabled:opacity-40" onClick={() => {
+                const position = getPos()
+                if (!editor.isEditable || typeof position !== "number") return
+                const tr = moveBlock(editor.state, position, direction)
+                if (tr) { editor.view.dispatch(tr); editor.view.focus() }
+              }}>
+                <Icon className="h-4 w-4" aria-hidden />
+              </button>
+            )
+          })}
         <button
           type="button"
+          disabled={!editor.isEditable}
           onClick={onRemove}
           className="inline-flex h-8 pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-sm text-ws-muted hover:bg-ws-hover hover:text-ws-ink"
         >
           <Trash className="h-4 w-4" aria-hidden /> Remove
         </button>
+        </div>
       </div>
       {children}
     </NodeViewWrapper>
@@ -117,7 +146,7 @@ async function confirmRemove(what: string) {
   })
 }
 
-function MediaCard({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
+function MediaCard({ node, updateAttributes, deleteNode, selected, editor, getPos }: NodeViewProps) {
   const src = String(node.attrs.src ?? "")
   const caption = String(node.attrs.caption ?? "")
   const media = classifyMedia(src)
@@ -129,6 +158,8 @@ function MediaCard({ node, updateAttributes, deleteNode, selected, editor }: Nod
     <CardFrame
       selected={selected}
       label={label}
+      editor={editor}
+      getPos={getPos}
       onRemove={async () => {
         if (!editable) return
         if (media?.kind === "youtube" || media?.kind === "facebook" || (await confirmRemove(media?.kind === "video" ? "video" : "photo"))) deleteNode()
@@ -174,7 +205,7 @@ function MediaCard({ node, updateAttributes, deleteNode, selected, editor }: Nod
   )
 }
 
-function GalleryCard({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
+function GalleryCard({ node, updateAttributes, deleteNode, selected, editor, getPos }: NodeViewProps) {
   const items = (node.attrs.items ?? []) as MediaItem[]
   const editable = editor.isEditable
   const [busy, setBusy] = useState<string | null>(null)
@@ -202,6 +233,8 @@ function GalleryCard({ node, updateAttributes, deleteNode, selected, editor }: N
     <CardFrame
       selected={selected}
       label={`Gallery of ${items.length} photos`}
+      editor={editor}
+      getPos={getPos}
       onRemove={async () => {
         if (editable && (await confirmRemove("gallery"))) deleteNode()
       }}
@@ -342,7 +375,7 @@ const contentClass = cn(
   "[&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-ws-muted [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
 )
 
-type Panel = "photos" | "video" | "link" | null
+type Panel = "photos" | "video" | "documents" | "link" | null
 
 const noop = () => () => {}
 
@@ -361,7 +394,7 @@ export function BodyEditor({
   invalid?: boolean
   error?: string
   label?: string
-  /** Offer "Photos" and "Video" buttons that place media in the text. */
+  /** Offer photos, videos and PDF document uploads in the text. */
   media?: boolean
 }) {
   const id = useId()
@@ -496,6 +529,7 @@ export function BodyEditor({
                 [
                   ["photos", "Photos", Images],
                   ["video", "Video", VideoCamera],
+                  ["documents", "Documents", FilePdf],
                 ] as const
               ).map(([key, text, Icon]) => (
                 <button
@@ -517,6 +551,18 @@ export function BodyEditor({
             </>
           )}
           <span aria-hidden className="mx-1 my-1.5 w-px bg-ws-line" />
+          {media && (["up", "down"] as const).map((direction) => {
+            const Icon = direction === "up" ? ArrowUp : ArrowDown
+            return (
+              <button key={direction} type="button" disabled={!can || !editor || !moveBlock(editor.state, selectedBlockPosition(editor.state), direction)} title={`Move block ${direction}`} aria-label={`Move block ${direction}`} className={iconButton} onMouseDown={(e) => e.preventDefault()} onClick={() => {
+                if (!editor?.isEditable) return
+                const tr = moveBlock(editor.state, selectedBlockPosition(editor.state), direction)
+                if (tr) { editor.view.dispatch(tr); editor.view.focus() }
+              }}>
+                <Icon className="h-[18px] w-[18px]" aria-hidden />
+              </button>
+            )
+          })}
           <button
             type="button"
             disabled={!can || !editor?.can().undo()}
@@ -588,6 +634,19 @@ export function BodyEditor({
         )
       )}
       {(panel === "photos" || panel === "video") && <MediaPanel kind={panel} onInsert={insertMedia} onClose={() => setPanel(null)} />}
+      {panel === "documents" && editor && (
+        <DocumentPanel
+          onInsert={({ url, label }) => {
+            if (!editor.isEditable) return
+            editor.chain().focus().insertContent({
+              type: "paragraph",
+              content: [{ type: "text", text: label, marks: [{ type: "link", attrs: { href: url } }] }],
+            }).run()
+            setPanel(null)
+          }}
+          onClose={() => setPanel(null)}
+        />
+      )}
 
       {preview ? (
         <div className="min-h-40 py-1">

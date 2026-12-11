@@ -1,6 +1,27 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { cleanPastedHtml, docToMarkdown, markdownToDoc } from "../lib/admin/rich-text.ts"
+import { bodyFileUrls } from "../lib/media-embed.ts"
+
+test("uploaded document links survive saving and reopening, and are tracked for file cleanup", () => {
+  const previous = process.env.NEXT_PUBLIC_SUPABASE_URL
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://ceaz-test.supabase.co"
+  try {
+    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/documents/2026-12-11/Programme-12345678.pdf`
+    const label = "Download programme [final] (PDF)"
+    const doc = { type: "doc", content: [{ type: "paragraph", content: [
+      { type: "text", text: label, marks: [{ type: "link", attrs: { href: url } }] },
+    ] }] }
+    const saved = docToMarkdown(doc)
+    assert.deepEqual(markdownToDoc(saved), doc)
+    assert.deepEqual(bodyFileUrls(saved), [url])
+    assert.deepEqual(bodyFileUrls(`${saved}\n\n${saved}`), [url])
+    assert.deepEqual(bodyFileUrls("Document removed."), [])
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = previous
+  }
+})
 
 /** Saving in the Word-like editor must not change what the website shows. */
 function roundTrip(md: string) {

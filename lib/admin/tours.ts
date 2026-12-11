@@ -73,13 +73,13 @@ function editorSteps(kind: "story" | "event" | "document"): TourStep[] {
     })
     steps.push({
       target: button("Photos"),
-      title: "Add photos or a video",
-      body: "Click in the text where it should go, then press Photos (choose several for a gallery) or Video (a YouTube or Facebook link, or a short MP4).",
+      title: "Add photos, videos or documents",
+      body: "Click in the text where it should go, then press Photos (choose several for a gallery), Video (a YouTube or Facebook link, or a short MP4), or Documents (upload a PDF up to 25 MB).",
     })
     steps.push({
       target: { css: '.ProseMirror' },
       title: kind === "story" ? "Write the story" : "Write the details",
-      body: "Type here. Photos and videos show as boxes in the text, each with a caption and a Remove button.",
+      body: "Type here. Photos and videos show as boxes with captions, up/down arrows and Remove. To move a document link, click in it and use Move block up or Move block down on the toolbar. Save to keep the order.",
     })
     steps.push({
       target: { css: '[role="group"][aria-label="View"]' },
